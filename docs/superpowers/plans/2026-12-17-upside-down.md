@@ -249,7 +249,7 @@ Declare `WRITE_SETTINGS` and `POST_NOTIFICATIONS` in the manifest. Explain Modif
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.permission.PermissionGateTest" :app:assembleDebug`  
 Expected: permission tests pass and the debug APK builds.
 
-- [ ] **Step 5: Commit the permission flow and UI**
+- [x] **Step 5: Commit the permission flow and UI**
 
 ```powershell
 git add app/src/main/java/app/upsidedown/rotation app/src/main/res app/src/test/java/app/upsidedown/rotation/permission
