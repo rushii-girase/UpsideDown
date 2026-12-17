@@ -384,7 +384,7 @@ Install with: `adb install -r .\app\build\outputs\apk\debug\app-debug.apk`
 
 Manually verify: permission denial/recovery; explicit Start in Auto; all five modes; notification Auto/Lock current/Stop; notification body opens the picker; Stop restores both saved rotation values; next Start begins in Auto; app remains active when backgrounded; reboot restoration or clear limitation; and no ads, account, or network permission.
 
-- [ ] **Step 4: Commit the command-line handoff (device verification pending)**
+- [x] **Step 4: Commit the command-line handoff (device verification pending)**
 
 ```powershell
 git add README.md .gitignore
