@@ -51,13 +51,16 @@ class SettingsActivity : Activity() {
             canWriteSettings = Settings.System.canWrite(this),
             canPostNotifications = apiLevel < 33 ||
                 checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
+                PackageManager.PERMISSION_GRANTED,
+            notificationsEnabled = getSystemService(android.app.NotificationManager::class.java)
+                .areNotificationsEnabled()
         )
         systemSettingsStatus.setText(
             if (readiness.canWriteSettings) R.string.permission_allowed else R.string.permission_needed
         )
         notificationsStatus.setText(
             when {
+                !readiness.notificationsEnabled -> R.string.notifications_disabled
                 apiLevel < 33 -> R.string.permission_not_required
                 readiness.canPostNotifications -> R.string.permission_allowed
                 else -> R.string.permission_needed

@@ -37,4 +37,16 @@ class PermissionGateTest {
 
         assertTrue(readiness.canStart)
     }
+
+    @Test
+    fun disabledNotificationsBlockStartOnAndroid12() {
+        val readiness = PermissionGate.readiness(
+            apiLevel = 31,
+            canWriteSettings = true,
+            canPostNotifications = false,
+            notificationsEnabled = false
+        )
+
+        assertFalse(readiness.canStart)
+    }
 }

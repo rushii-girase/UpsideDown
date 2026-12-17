@@ -1,7 +1,9 @@
 package app.upsidedown.rotation.service
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RotationCommandTest {
@@ -23,5 +25,13 @@ class RotationCommandTest {
     fun unknownActionIsRejected() {
         assertNull(RotationCommand.fromAction("unrecognized"))
         assertNull(RotationCommand.fromAction(null))
+    }
+
+    @Test
+    fun modeActionsRequireAnActiveSession() {
+        assertTrue(RotationCommand.SET_MODE.requiresActiveSession)
+        assertTrue(RotationCommand.LOCK_CURRENT.requiresActiveSession)
+        assertFalse(RotationCommand.START.requiresActiveSession)
+        assertFalse(RotationCommand.STOP.requiresActiveSession)
     }
 }

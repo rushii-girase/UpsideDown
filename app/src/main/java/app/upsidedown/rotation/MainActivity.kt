@@ -162,7 +162,13 @@ class MainActivity : Activity() {
         val canPostNotifications = apiLevel < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
-        readiness = PermissionGate.readiness(apiLevel, canWriteSettings, canPostNotifications)
+        val notificationsEnabled = notificationsEnabled()
+        readiness = PermissionGate.readiness(
+            apiLevel,
+            canWriteSettings,
+            canPostNotifications,
+            notificationsEnabled
+        )
         bootRestorePending = getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
             .getBoolean(BootRestorePolicy.KEY_RESTORE_PENDING, false)
 
@@ -189,7 +195,6 @@ class MainActivity : Activity() {
         systemSettingsStatus.setText(
             if (readiness.canWriteSettings) R.string.permission_allowed else R.string.permission_needed
         )
-        val notificationsEnabled = notificationsEnabled()
         notificationsStatus.setText(
             when {
                 !notificationsEnabled -> R.string.notifications_disabled

@@ -6,6 +6,9 @@ enum class RotationCommand {
     LOCK_CURRENT,
     STOP;
 
+    val requiresActiveSession: Boolean
+        get() = this == SET_MODE || this == LOCK_CURRENT
+
     companion object {
         const val ACTION_START = "app.upsidedown.rotation.action.START"
         const val ACTION_SET_MODE = "app.upsidedown.rotation.action.SET_MODE"

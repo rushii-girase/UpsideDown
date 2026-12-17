@@ -47,6 +47,13 @@ class RotationForegroundService : Service() {
             showFailure(IllegalArgumentException(getString(app.upsidedown.rotation.R.string.unknown_command)))
             return START_STICKY
         }
+        if (command.requiresActiveSession && sessionStore.load() == null) {
+            clearBootRestorePending()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            notifyStateChanged(null)
+            return START_STICKY
+        }
 
         when (command) {
             RotationCommand.START -> handleStart()
@@ -85,7 +92,8 @@ class RotationForegroundService : Service() {
         val permissionsReady = PermissionGate.readiness(
             apiLevel = apiLevel,
             canWriteSettings = Settings.System.canWrite(this),
-            canPostNotifications = hasNotificationPermission && notificationsEnabled
+            canPostNotifications = hasNotificationPermission,
+            notificationsEnabled = notificationsEnabled
         ).canStart
         if (!permissionsReady) {
             handleResult(RotationOperationResult.PermissionRequired)

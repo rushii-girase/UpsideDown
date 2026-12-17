@@ -39,8 +39,9 @@ class BootReceiver : BroadcastReceiver() {
         val permissionsReady = PermissionGate.readiness(
             apiLevel = apiLevel,
             canWriteSettings = Settings.System.canWrite(context),
-            canPostNotifications = hasNotificationPermission && notificationsEnabled
-        ).canStart && notificationsEnabled
+            canPostNotifications = hasNotificationPermission,
+            notificationsEnabled = notificationsEnabled
+        ).canStart
         if (!BootRestorePolicy.shouldRestore(session, permissionsReady)) return
 
         try {
