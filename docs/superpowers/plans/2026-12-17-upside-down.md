@@ -6,7 +6,7 @@
 
 **Architecture:** A single native Activity owns permission setup and the XML UI. A pure Kotlin rotation coordinator captures and restores system state through a small Android settings adapter and persists the active session; a foreground service owns ongoing control and notification actions, and a boot receiver attempts to restore an active session after reboot.
 
-**Tech Stack:** Kotlin, Android platform Views/XML, Gradle Wrapper, Android Gradle Plugin 9.5.3, Gradle 9.6.0, JDK 17, Android SDK 37, JUnit 4. Use platform APIs and SharedPreferences; no AndroidX or runtime libraries unless implementation proves one necessary.
+**Tech Stack:** Kotlin, Android platform Views/XML, Gradle Wrapper, Android Gradle Plugin 9.5.3, Gradle 9.6.0, JDK 17, Android SDK 36, JUnit 4. Use platform APIs and SharedPreferences; no AndroidX or runtime libraries unless implementation proves one necessary.
 
 **Spec:** `docs/superpowers/specs/2026-12-17-upside-down-design.md`
 
@@ -36,7 +36,7 @@
 
 ## Implementation defaults to confirm during plan review
 
-- Use `minSdk = 26`, `compileSdk = 37`, and `targetSdk = 37`. The user's Android version and device/OEM are not yet known; revise the minimum if the user's phone needs an older baseline.
+- Use `minSdk = 26`, `compileSdk = 36`, and `targetSdk = 36`. The user confirmed Android 12 (API 31); the exact device/OEM is unknown, and the proposed minimum supports Android 12.
 - Use AGP 9.5.3 with Gradle 9.6.0 and JDK 17. The installed JDK is 25, which is not the documented JDK baseline for this AGP line.
 - Use `app.upsidedown.rotation` as a provisional application ID; change it before any public release if the user wants a different permanent identifier.
 - Use the `specialUse` foreground-service type on Android 14+ for this user-visible, long-running controller, with subtype text `User-started global screen-rotation control with a persistent notification.` Verify the current platform requirements during implementation. The app is not being published to Google Play in this scope.
@@ -103,22 +103,22 @@ Keep the Settings screen limited to permission status, permission recovery links
 - Create: Gradle Wrapper files under `gradle/wrapper/`, `gradlew`, and `gradlew.bat`
 
 **Interfaces:**
-- Produces: an installable empty application with namespace/application ID `app.upsidedown.rotation`; AGP 9.5.3, Gradle 9.6.0, JDK 17, `minSdk = 26`, `compileSdk = 37`, and `targetSdk = 37`.
+- Produces: an installable empty application with namespace/application ID `app.upsidedown.rotation`; AGP 9.5.3, Gradle 9.6.0, JDK 17, `minSdk = 26`, `compileSdk = 36`, and `targetSdk = 36`.
 - Produces: a platform-only Kotlin/XML app module and JUnit 4 test support. Do not add Compose, AndroidX, ads, or network permissions.
 
-- [ ] **Step 1: Set up command-line prerequisites**
+- [x] **Step 1: Set up command-line prerequisites**
 
-Install/use JDK 17 and Android SDK Command-Line Tools under `%LOCALAPPDATA%\Android\Sdk`. Set `ANDROID_HOME` and `ANDROID_SDK_ROOT`, accept SDK licenses, and install `platform-tools`, `platforms;android-37`, and `build-tools;37.0.0` with `sdkmanager.bat`. Do not install Android Studio.
+Install/use JDK 17 and Android SDK Command-Line Tools under `%LOCALAPPDATA%\Android\Sdk`. Set `ANDROID_HOME` and `ANDROID_SDK_ROOT`, accept SDK licenses, and install `platform-tools`, `platforms;android-36`, and `build-tools;36.0.0` with `sdkmanager.bat`. Do not install Android Studio.
 
-- [ ] **Step 2: Create the Gradle project and wrapper**
+- [x] **Step 2: Create the Gradle project and wrapper**
 
-Use the official Gradle 9.6.0 distribution once to generate the wrapper. Pin AGP 9.5.3 and Gradle 9.6.0; use AGP's built-in Kotlin support. Set the SDK values and provisional application ID above. Create `.gitignore` entries for `local.properties`, `.gradle/`, build output, and signing files, then run `git init` in `D:\UpsideDown`.
+Use the official Gradle 9.6.0 distribution once to generate the wrapper. Pin AGP 9.5.3 and Gradle 9.6.0; use AGP's built-in Kotlin support. Set the SDK values and provisional application ID above. Create `.gitignore` entries for `local.properties`, `.gradle/`, build output, and signing files.
 
-- [ ] **Step 3: Add a minimal launchable Activity and layout**
+- [x] **Step 3: Add a minimal launchable Activity and layout**
 
 Create a platform `Activity` that inflates `activity_main.xml` and displays the UpsideDown app name. Keep the starter screen intentionally small; the product UI is added in Task 3.
 
-- [ ] **Step 4: Build the starter APK**
+- [x] **Step 4: Build the starter APK**
 
 Run: `.\gradlew.bat :app:assembleDebug`  
 Expected: `BUILD SUCCESSFUL` and `app\build\outputs\apk\debug\app-debug.apk` exists.
@@ -400,4 +400,4 @@ Do not configure a GitHub remote or push until the user selects the repository a
 - [Android Gradle Plugin 9.5 release notes](https://developer.android.com/build/releases/agp-9-5-0-release-notes) — AGP, Gradle, JDK, and maximum SDK compatibility.
 - [Foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types) and [background-start restrictions](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start) — service declarations, special-use constraints, and boot behavior.
 - [Notification runtime permission](https://developer.android.com/develop/ui/views/notifications/notification-permission) — Android 13+ notification permission and foreground-service notification visibility.
-- [Android 17 SDK setup](https://developer.android.com/about/versions/17/setup-sdk) — compile and target SDK 37.
+- [Android 16 SDK setup](https://developer.android.com/about/versions/16/setup-sdk) — compile and target SDK 36.
