@@ -97,6 +97,7 @@ class RotationForegroundService : Service() {
     private fun handleStop() {
         when (val result = coordinator.stop()) {
             RotationOperationResult.Success -> {
+                clearBootRestorePending()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
                 notifyStateChanged(null)
@@ -143,13 +144,23 @@ class RotationForegroundService : Service() {
     private fun updateNotification() {
         val session = sessionStore.load()
         if (session == null) {
+            clearBootRestorePending()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         } else {
             getSystemService(android.app.NotificationManager::class.java)
                 .notify(RotationNotification.NOTIFICATION_ID, rotationNotification.build(session))
+            clearBootRestorePending()
         }
         notifyStateChanged(null)
+    }
+
+    private fun clearBootRestorePending() {
+        val saved = getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
+            .edit()
+            .putBoolean(BootRestorePolicy.KEY_RESTORE_PENDING, false)
+            .commit()
+        check(saved) { "Unable to update the boot restoration state." }
     }
 
     private fun currentDisplayRotation(): Int =

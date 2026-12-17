@@ -11,12 +11,15 @@
     <string name="current_mode_label">Current mode</string>
     <string name="start_in_auto">Start in Auto</string>
     <string name="stop_control">Stop control</string>
+    <string name="resume_control">Resume control</string>
     <string name="choose_mode">Choose a mode</string>
     <string name="mode_hint_stopped">Available after Start</string>
     <string name="mode_hint_active">Changes apply immediately while active</string>
     <string name="mode_hint_permission_needed">Restore permissions to change modes</string>
     <string name="mode_hint_attention">The selected mode is not applied. Stop control to restore your previous settings.</string>
     <string name="mode_hint_unavailable">Unable to verify the current control state</string>
+    <string name="mode_hint_notifications_disabled">Enable notifications to resume rotation control</string>
+    <string name="mode_hint_resume_control">Rotation was saved. Tap Resume control to restore it.</string>
     <string name="mode_auto">Auto</string>
     <string name="mode_auto_option">Auto - follows your phone sensor</string>
     <string name="mode_portrait">Portrait</string>
@@ -35,6 +38,7 @@
     <string name="permission_allowed">Allowed</string>
     <string name="permission_needed">Required to start</string>
     <string name="permission_not_required">Not required on this Android version</string>
+    <string name="notifications_disabled">Notifications are disabled in system settings</string>
     <string name="open_system_settings">Open system settings</string>
     <string name="allow_notifications">Allow notifications</string>
     <string name="notification_permission_needed">Notifications are needed</string>

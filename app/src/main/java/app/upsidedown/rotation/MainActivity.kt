@@ -24,6 +24,7 @@ import app.upsidedown.rotation.rotation.SharedPreferencesRotationSessionStore
 import app.upsidedown.rotation.rotation.SystemRotationSettings
 import app.upsidedown.rotation.service.RotationCommand
 import app.upsidedown.rotation.service.RotationForegroundService
+import app.upsidedown.rotation.service.BootRestorePolicy
 
 class MainActivity : Activity() {
     private lateinit var sessionStore: SharedPreferencesRotationSessionStore
@@ -46,6 +47,7 @@ class MainActivity : Activity() {
     private var systemStateReadFailed = false
     private var sessionModeApplied = false
     private var serviceStateReceiverRegistered = false
+    private var bootRestorePending = false
 
     private val serviceStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -84,7 +86,11 @@ class MainActivity : Activity() {
         }
         primaryAction.setOnClickListener {
             sendServiceCommand(
-                if (session == null) RotationCommand.ACTION_START else RotationCommand.ACTION_STOP
+                if (session == null || bootRestorePending || !sessionModeApplied) {
+                    RotationCommand.ACTION_START
+                } else {
+                    RotationCommand.ACTION_STOP
+                }
             )
         }
         modeGroup.setOnCheckedChangeListener { _, checkedId ->
@@ -150,6 +156,8 @@ class MainActivity : Activity() {
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
         readiness = PermissionGate.readiness(apiLevel, canWriteSettings, canPostNotifications)
+        bootRestorePending = getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
+            .getBoolean(BootRestorePolicy.KEY_RESTORE_PENDING, false)
 
         sessionReadFailed = false
         session = try {
@@ -174,23 +182,46 @@ class MainActivity : Activity() {
         systemSettingsStatus.setText(
             if (readiness.canWriteSettings) R.string.permission_allowed else R.string.permission_needed
         )
+        val notificationsEnabled = notificationsEnabled()
         notificationsStatus.setText(
             when {
+                !notificationsEnabled -> R.string.notifications_disabled
                 apiLevel < 33 -> R.string.permission_not_required
                 readiness.canPostNotifications -> R.string.permission_allowed
                 else -> R.string.permission_needed
             }
         )
-        notificationPermissionButton.visibility =
-            if (apiLevel >= 33 && !readiness.canPostNotifications) View.VISIBLE else View.GONE
+        notificationPermissionButton.visibility = if (
+            !notificationsEnabled || (apiLevel >= 33 && !readiness.canPostNotifications)
+        ) View.VISIBLE else View.GONE
+        notificationPermissionButton.setText(
+            if (apiLevel >= 33 && !readiness.canPostNotifications) {
+                R.string.allow_notifications
+            } else {
+                R.string.open_notification_settings
+            }
+        )
+        notificationPermissionButton.setOnClickListener {
+            if (apiLevel >= 33 && !readiness.canPostNotifications) {
+                requestNotificationPermission()
+            } else {
+                openNotificationSettings()
+            }
+        }
 
         val activeSession = session
-        val canShowActive = activeSession != null && readiness.canStart && sessionModeApplied
+        val canShowActive = activeSession != null &&
+            readiness.canStart &&
+            notificationsEnabled &&
+            sessionModeApplied &&
+            !bootRestorePending
         statusText.setText(
             when {
                 sessionReadFailed || systemStateReadFailed -> R.string.state_unavailable
                 canShowActive -> R.string.state_active
                 activeSession != null && !readiness.canStart -> R.string.state_permission_needed
+                activeSession != null && bootRestorePending -> R.string.state_needs_attention
+                activeSession != null && !notificationsEnabled -> R.string.state_needs_attention
                 activeSession != null -> R.string.state_needs_attention
                 else -> R.string.state_stopped
             }
@@ -201,10 +232,16 @@ class MainActivity : Activity() {
         currentModeDescription.setText(modeDescription(currentMode))
 
         primaryAction.setText(
-            if (activeSession == null) R.string.start_in_auto else R.string.stop_control
+            when {
+                activeSession == null -> R.string.start_in_auto
+                bootRestorePending || !sessionModeApplied -> R.string.resume_control
+                else -> R.string.stop_control
+            }
         )
         primaryAction.isEnabled = !sessionReadFailed && if (activeSession == null) {
-            readiness.canStart && !systemStateReadFailed
+            readiness.canStart && notificationsEnabled && !systemStateReadFailed
+        } else if (bootRestorePending || !sessionModeApplied) {
+            readiness.canStart && notificationsEnabled && !systemStateReadFailed
         } else {
             readiness.canWriteSettings
         }
@@ -222,6 +259,8 @@ class MainActivity : Activity() {
                 sessionReadFailed || systemStateReadFailed -> R.string.mode_hint_unavailable
                 activeSession == null -> R.string.mode_hint_stopped
                 !readiness.canStart -> R.string.mode_hint_permission_needed
+                !notificationsEnabled -> R.string.mode_hint_notifications_disabled
+                bootRestorePending -> R.string.mode_hint_resume_control
                 !sessionModeApplied -> R.string.mode_hint_attention
                 else -> R.string.mode_hint_active
             }
@@ -237,12 +276,18 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun notificationsEnabled(): Boolean =
+        getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()
+
     private fun sendServiceCommand(action: String, mode: RotationMode? = null) {
         val intent = Intent(this, RotationForegroundService::class.java).setAction(action)
         if (mode != null) {
             intent.putExtra(RotationForegroundService.EXTRA_MODE, mode.name)
         }
         try {
+            if (session == null || bootRestorePending || !sessionModeApplied) {
+                intent.action = RotationCommand.ACTION_START
+            }
             startForegroundService(intent)
         } catch (cause: Exception) {
             showFailure(cause)

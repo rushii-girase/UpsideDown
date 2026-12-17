@@ -321,7 +321,7 @@ git commit -m "feat: add rotation foreground service and notification" -m "Co-au
 - Consumes: the persisted `ActiveRotationSession`, permission gate, and foreground service from earlier tasks.
 - Produces: `BootRestorePolicy.shouldRestore(session: ActiveRotationSession?, permissionsReady: Boolean): Boolean`; receiver starts restoration only for a previously active session and never captures a new pre-control snapshot.
 
-- [ ] **Step 1: Test boot restore policy**
+- [x] **Step 1: Test boot restore policy**
 
 Add `BootRestorePolicyTest.requiresSavedSessionAndPermissions`. Assert the policy is false for a null session or missing permissions, and true for an active session with permissions. Verify saved-mode and original-snapshot preservation in the on-device reboot check in Step 4.
 
@@ -337,12 +337,12 @@ Add `BootRestorePolicyTest.requiresSavedSessionAndPermissions`. Assert the polic
 }
 ```
 
-- [ ] **Step 2: Run policy tests and confirm they fail**
+- [x] **Step 2: Run policy tests and confirm they fail**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.service.BootRestorePolicyTest"`  
 Expected: FAIL because boot restoration policy is not implemented.
 
-- [ ] **Step 3: Implement process and boot restoration**
+- [x] **Step 3: Implement process and boot restoration**
 
 Register for `BOOT_COMPLETED`. If a persisted session exists and permissions remain available, restore its saved active mode and notification. On a service restart with a null intent, load the existing session rather than capturing the current system settings as a new baseline. If Android refuses a background service start, preserve the session and show a clear inactive/recovery state when the app next opens.
 
@@ -351,7 +351,7 @@ Register for `BOOT_COMPLETED`. If a persisted session exists and permissions rem
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.service.BootRestorePolicyTest" :app:assembleDebug`  
 Expected: tests pass and APK builds. Install on the user's phone, start control in a non-Auto mode, reboot, and verify either that the selected mode and notification return or that the app clearly explains why Android/OEM policy blocked restoration. Then tap Stop and verify the original full rotation state is restored.
 
-- [ ] **Step 5: Commit session restoration**
+- [x] **Step 5: Commit session restoration**
 
 ```powershell
 git add app/src/main/AndroidManifest.xml app/src/main/java/app/upsidedown/rotation
