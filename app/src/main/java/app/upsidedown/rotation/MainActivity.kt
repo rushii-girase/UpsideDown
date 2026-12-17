@@ -3,29 +3,31 @@ package app.upsidedown.rotation
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.RadioGroup
 import android.widget.TextView
-import android.widget.Toast
 import app.upsidedown.rotation.permission.PermissionGate
 import app.upsidedown.rotation.permission.PermissionReadiness
 import app.upsidedown.rotation.rotation.ActiveRotationSession
 import app.upsidedown.rotation.rotation.RotationMode
-import app.upsidedown.rotation.rotation.RotationOperationResult
-import app.upsidedown.rotation.rotation.RotationSessionCoordinator
 import app.upsidedown.rotation.rotation.SharedPreferencesRotationSessionStore
 import app.upsidedown.rotation.rotation.SystemRotationSettings
+import app.upsidedown.rotation.service.RotationCommand
+import app.upsidedown.rotation.service.RotationForegroundService
 
 class MainActivity : Activity() {
     private lateinit var sessionStore: SharedPreferencesRotationSessionStore
     private lateinit var systemRotationSettings: SystemRotationSettings
-    private lateinit var coordinator: RotationSessionCoordinator
     private lateinit var statusText: TextView
     private lateinit var currentModeText: TextView
     private lateinit var currentModeDescription: TextView
@@ -43,6 +45,16 @@ class MainActivity : Activity() {
     private var sessionReadFailed = false
     private var systemStateReadFailed = false
     private var sessionModeApplied = false
+    private var serviceStateReceiverRegistered = false
+
+    private val serviceStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            refreshUi()
+            intent?.getStringExtra(RotationForegroundService.EXTRA_ERROR)?.let {
+                showFailure(IllegalStateException(it))
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +64,6 @@ class MainActivity : Activity() {
             getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
         )
         systemRotationSettings = SystemRotationSettings(this)
-        coordinator = RotationSessionCoordinator(systemRotationSettings, sessionStore)
         statusText = findViewById(R.id.control_status)
         currentModeText = findViewById(R.id.current_mode)
         currentModeDescription = findViewById(R.id.current_mode_description)
@@ -72,14 +83,38 @@ class MainActivity : Activity() {
             requestNotificationPermission()
         }
         primaryAction.setOnClickListener {
-            val result = if (session == null) coordinator.start() else coordinator.stop()
-            handleOperationResult(result)
+            sendServiceCommand(
+                if (session == null) RotationCommand.ACTION_START else RotationCommand.ACTION_STOP
+            )
         }
         modeGroup.setOnCheckedChangeListener { _, checkedId ->
             if (!updatingModeSelection && checkedId != View.NO_ID) {
-                handleOperationResult(coordinator.setMode(modeFor(checkedId)))
+                sendServiceCommand(
+                    RotationCommand.ACTION_SET_MODE,
+                    modeFor(checkedId)
+                )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter(RotationForegroundService.ACTION_STATE_CHANGED)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(serviceStateReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(serviceStateReceiver, filter)
+        }
+        serviceStateReceiverRegistered = true
+    }
+
+    override fun onStop() {
+        if (serviceStateReceiverRegistered) {
+            unregisterReceiver(serviceStateReceiver)
+            serviceStateReceiverRegistered = false
+        }
+        super.onStop()
     }
 
     override fun onResume() {
@@ -202,6 +237,18 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun sendServiceCommand(action: String, mode: RotationMode? = null) {
+        val intent = Intent(this, RotationForegroundService::class.java).setAction(action)
+        if (mode != null) {
+            intent.putExtra(RotationForegroundService.EXTRA_MODE, mode.name)
+        }
+        try {
+            startForegroundService(intent)
+        } catch (cause: Exception) {
+            showFailure(cause)
+        }
+    }
+
     private fun openSystemSettings() {
         launchSettings(
             Intent(
@@ -223,20 +270,6 @@ class MainActivity : Activity() {
             startActivity(intent)
         } catch (cause: ActivityNotFoundException) {
             showFailure(cause)
-        }
-    }
-
-    private fun handleOperationResult(result: RotationOperationResult) {
-        when (result) {
-            RotationOperationResult.Success -> refreshUi()
-            RotationOperationResult.PermissionRequired -> {
-                refreshUi()
-                Toast.makeText(this, R.string.permission_required_message, Toast.LENGTH_LONG).show()
-            }
-            is RotationOperationResult.Failure -> {
-                refreshUi()
-                showFailure(result.cause)
-            }
         }
     }
 

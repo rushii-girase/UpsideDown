@@ -45,4 +45,11 @@
     <string name="unknown_error">An unexpected error occurred.</string>
     <string name="about">About</string>
     <string name="app_version_format">Version %1$s</string>
+    <string name="notification_channel_name">Rotation control</string>
+    <string name="notification_channel_description">Controls screen rotation while the controller is active.</string>
+    <string name="notification_title">UpsideDown is active</string>
+    <string name="notification_mode">Mode: %1$s</string>
+    <string name="lock_current">Lock current</string>
+    <string name="unknown_command">Unknown rotation control action.</string>
+    <string name="invalid_mode">The requested rotation mode is invalid.</string>
 </resources>

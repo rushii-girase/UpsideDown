@@ -270,7 +270,7 @@ git commit -m "feat: add permission flow and rotation dashboard" -m "Co-authored
 - Consumes: `RotationSessionCoordinator` and `PermissionGate`.
 - Produces: `RotationCommand.fromAction(action: String?): RotationCommand?` for `ACTION_START`, `ACTION_SET_MODE`, `ACTION_LOCK_CURRENT`, and `ACTION_STOP`; notification content opens the mode picker and its actions send the matching commands.
 
-- [ ] **Step 1: Test command parsing**
+- [x] **Step 1: Test command parsing**
 
 Add `RotationCommandTest.mapsEveryAction` and `unknownActionIsRejected`. Assert each of the four action strings maps to its matching command and an unknown or null string returns null.
 
@@ -281,12 +281,12 @@ Add `RotationCommandTest.mapsEveryAction` and `unknownActionIsRejected`. Assert 
 }
 ```
 
-- [ ] **Step 2: Run command tests and confirm they fail**
+- [x] **Step 2: Run command tests and confirm they fail**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.service.RotationCommandTest"`  
 Expected: FAIL because command parsing is not implemented.
 
-- [ ] **Step 3: Implement the foreground service and notification**
+- [x] **Step 3: Implement the foreground service and notification**
 
 Start the service only from an explicit user action after both permissions are ready. Create a notification channel, show an ongoing notification with the current mode, and provide Auto, Lock current, and Stop actions. Route all changes through the Task 2 coordinator. Stop must restore the full snapshot before clearing it or removing the notification; on failure, keep the error visible and do not claim Stopped successfully.
 
@@ -294,12 +294,12 @@ For Android 14+, declare `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`,
 
 If write access is revoked mid-session, do not report a mode change or Stop as successful; preserve the saved snapshot, keep an actionable error state, and re-check permissions when the Activity resumes. Never clear the recovery snapshot after a failed restore.
 
-- [ ] **Step 4: Run command tests and build**
+- [x] **Step 4: Run command tests and build**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.service.RotationCommandTest" :app:assembleDebug`  
 Expected: tests pass and the foreground-service manifest/package builds.
 
-- [ ] **Step 5: Commit the service and notification**
+- [x] **Step 5: Commit the service and notification**
 
 ```powershell
 git add app/src/main/AndroidManifest.xml app/src/main/java/app/upsidedown/rotation
