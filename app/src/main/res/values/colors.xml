@@ -2,4 +2,10 @@
     <color name="primary">#005159</color>
     <color name="surface">#F8FAFA</color>
     <color name="ink">#191C1D</color>
+    <color name="muted">#526062</color>
+    <color name="soft">#F2F4F4</color>
+    <color name="line">#C5CECF</color>
+    <color name="teal_soft">#CAE5E9</color>
+    <color name="teal_ink">#00363C</color>
+    <color name="white">#FFFFFF</color>
 </resources>

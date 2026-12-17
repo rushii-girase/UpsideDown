@@ -1,11 +1,289 @@
 package app.upsidedown.rotation
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
+import android.view.View
+import android.widget.Button
+import android.widget.RadioGroup
+import android.widget.TextView
+import android.widget.Toast
+import app.upsidedown.rotation.permission.PermissionGate
+import app.upsidedown.rotation.permission.PermissionReadiness
+import app.upsidedown.rotation.rotation.ActiveRotationSession
+import app.upsidedown.rotation.rotation.RotationMode
+import app.upsidedown.rotation.rotation.RotationOperationResult
+import app.upsidedown.rotation.rotation.RotationSessionCoordinator
+import app.upsidedown.rotation.rotation.SharedPreferencesRotationSessionStore
+import app.upsidedown.rotation.rotation.SystemRotationSettings
 
 class MainActivity : Activity() {
+    private lateinit var sessionStore: SharedPreferencesRotationSessionStore
+    private lateinit var systemRotationSettings: SystemRotationSettings
+    private lateinit var coordinator: RotationSessionCoordinator
+    private lateinit var statusText: TextView
+    private lateinit var currentModeText: TextView
+    private lateinit var currentModeDescription: TextView
+    private lateinit var systemSettingsStatus: TextView
+    private lateinit var notificationsStatus: TextView
+    private lateinit var primaryAction: Button
+    private lateinit var notificationPermissionButton: Button
+    private lateinit var modeGroup: RadioGroup
+    private var session: ActiveRotationSession? = null
+    private var readiness = PermissionReadiness(
+        canWriteSettings = false,
+        canPostNotifications = false
+    )
+    private var updatingModeSelection = false
+    private var sessionReadFailed = false
+    private var systemStateReadFailed = false
+    private var sessionModeApplied = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        sessionStore = SharedPreferencesRotationSessionStore(
+            getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
+        )
+        systemRotationSettings = SystemRotationSettings(this)
+        coordinator = RotationSessionCoordinator(systemRotationSettings, sessionStore)
+        statusText = findViewById(R.id.control_status)
+        currentModeText = findViewById(R.id.current_mode)
+        currentModeDescription = findViewById(R.id.current_mode_description)
+        systemSettingsStatus = findViewById(R.id.system_settings_status)
+        notificationsStatus = findViewById(R.id.notifications_status)
+        primaryAction = findViewById(R.id.primary_action)
+        notificationPermissionButton = findViewById(R.id.notification_permission_button)
+        modeGroup = findViewById(R.id.mode_group)
+
+        findViewById<Button>(R.id.settings_button).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        findViewById<Button>(R.id.system_settings_button).setOnClickListener {
+            openSystemSettings()
+        }
+        notificationPermissionButton.setOnClickListener {
+            requestNotificationPermission()
+        }
+        primaryAction.setOnClickListener {
+            val result = if (session == null) coordinator.start() else coordinator.stop()
+            handleOperationResult(result)
+        }
+        modeGroup.setOnCheckedChangeListener { _, checkedId ->
+            if (!updatingModeSelection && checkedId != View.NO_ID) {
+                handleOperationResult(coordinator.setMode(modeFor(checkedId)))
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshUi()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_NOTIFICATIONS) return
+
+        if (grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.notification_permission_needed)
+                .setMessage(R.string.notification_permission_recovery)
+                .setPositiveButton(R.string.open_notification_settings) { _, _ ->
+                    openNotificationSettings()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        refreshUi()
+    }
+
+    private fun refreshUi() {
+        val apiLevel = android.os.Build.VERSION.SDK_INT
+        val canWriteSettings = Settings.System.canWrite(this)
+        val canPostNotifications = apiLevel < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        readiness = PermissionGate.readiness(apiLevel, canWriteSettings, canPostNotifications)
+
+        sessionReadFailed = false
+        session = try {
+            sessionStore.load()
+        } catch (cause: Exception) {
+            sessionReadFailed = true
+            showFailure(cause)
+            null
+        }
+        systemStateReadFailed = false
+        sessionModeApplied = false
+        session?.let { activeSession ->
+            try {
+                sessionModeApplied =
+                    activeSession.mode.isAppliedTo(systemRotationSettings.readSnapshot())
+            } catch (cause: Exception) {
+                systemStateReadFailed = true
+                showFailure(cause)
+            }
+        }
+
+        systemSettingsStatus.setText(
+            if (readiness.canWriteSettings) R.string.permission_allowed else R.string.permission_needed
+        )
+        notificationsStatus.setText(
+            when {
+                apiLevel < 33 -> R.string.permission_not_required
+                readiness.canPostNotifications -> R.string.permission_allowed
+                else -> R.string.permission_needed
+            }
+        )
+        notificationPermissionButton.visibility =
+            if (apiLevel >= 33 && !readiness.canPostNotifications) View.VISIBLE else View.GONE
+
+        val activeSession = session
+        val canShowActive = activeSession != null && readiness.canStart && sessionModeApplied
+        statusText.setText(
+            when {
+                sessionReadFailed || systemStateReadFailed -> R.string.state_unavailable
+                canShowActive -> R.string.state_active
+                activeSession != null && !readiness.canStart -> R.string.state_permission_needed
+                activeSession != null -> R.string.state_needs_attention
+                else -> R.string.state_stopped
+            }
+        )
+
+        val currentMode = activeSession?.mode ?: RotationMode.AUTO
+        currentModeText.setText(modeName(currentMode))
+        currentModeDescription.setText(modeDescription(currentMode))
+
+        primaryAction.setText(
+            if (activeSession == null) R.string.start_in_auto else R.string.stop_control
+        )
+        primaryAction.isEnabled = !sessionReadFailed && if (activeSession == null) {
+            readiness.canStart && !systemStateReadFailed
+        } else {
+            readiness.canWriteSettings
+        }
+
+        val canChooseMode = canShowActive && !sessionReadFailed && !systemStateReadFailed
+        for (index in 0 until modeGroup.childCount) {
+            modeGroup.getChildAt(index).isEnabled = canChooseMode
+        }
+        updatingModeSelection = true
+        modeGroup.check(modeButtonId(currentMode))
+        updatingModeSelection = false
+
+        findViewById<TextView>(R.id.mode_hint).setText(
+            when {
+                sessionReadFailed || systemStateReadFailed -> R.string.mode_hint_unavailable
+                activeSession == null -> R.string.mode_hint_stopped
+                !readiness.canStart -> R.string.mode_hint_permission_needed
+                !sessionModeApplied -> R.string.mode_hint_attention
+                else -> R.string.mode_hint_active
+            }
+        )
+    }
+
+    private fun requestNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATIONS
+            )
+        }
+    }
+
+    private fun openSystemSettings() {
+        launchSettings(
+            Intent(
+                Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                Uri.parse("package:$packageName")
+            )
+        )
+    }
+
+    private fun openNotificationSettings() {
+        launchSettings(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        )
+    }
+
+    private fun launchSettings(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (cause: ActivityNotFoundException) {
+            showFailure(cause)
+        }
+    }
+
+    private fun handleOperationResult(result: RotationOperationResult) {
+        when (result) {
+            RotationOperationResult.Success -> refreshUi()
+            RotationOperationResult.PermissionRequired -> {
+                refreshUi()
+                Toast.makeText(this, R.string.permission_required_message, Toast.LENGTH_LONG).show()
+            }
+            is RotationOperationResult.Failure -> {
+                refreshUi()
+                showFailure(result.cause)
+            }
+        }
+    }
+
+    private fun showFailure(cause: Exception) {
+        val message = cause.message ?: getString(R.string.unknown_error)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.operation_failed)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun modeFor(buttonId: Int): RotationMode = when (buttonId) {
+        R.id.mode_auto -> RotationMode.AUTO
+        R.id.mode_portrait -> RotationMode.PORTRAIT
+        R.id.mode_landscape -> RotationMode.LANDSCAPE
+        R.id.mode_reverse_portrait -> RotationMode.REVERSE_PORTRAIT
+        R.id.mode_reverse_landscape -> RotationMode.REVERSE_LANDSCAPE
+        else -> throw IllegalArgumentException("Unknown rotation mode control.")
+    }
+
+    private fun modeButtonId(mode: RotationMode): Int = when (mode) {
+        RotationMode.AUTO -> R.id.mode_auto
+        RotationMode.PORTRAIT -> R.id.mode_portrait
+        RotationMode.LANDSCAPE -> R.id.mode_landscape
+        RotationMode.REVERSE_PORTRAIT -> R.id.mode_reverse_portrait
+        RotationMode.REVERSE_LANDSCAPE -> R.id.mode_reverse_landscape
+    }
+
+    private fun modeName(mode: RotationMode): Int = when (mode) {
+        RotationMode.AUTO -> R.string.mode_auto
+        RotationMode.PORTRAIT -> R.string.mode_portrait
+        RotationMode.LANDSCAPE -> R.string.mode_landscape
+        RotationMode.REVERSE_PORTRAIT -> R.string.mode_reverse_portrait
+        RotationMode.REVERSE_LANDSCAPE -> R.string.mode_reverse_landscape
+    }
+
+    private fun modeDescription(mode: RotationMode): Int = when (mode) {
+        RotationMode.AUTO -> R.string.mode_description_auto
+        RotationMode.PORTRAIT -> R.string.mode_description_portrait
+        RotationMode.LANDSCAPE -> R.string.mode_description_landscape
+        RotationMode.REVERSE_PORTRAIT -> R.string.mode_description_reverse_portrait
+        RotationMode.REVERSE_LANDSCAPE -> R.string.mode_description_reverse_landscape
+    }
+
+    private companion object {
+        const val REQUEST_NOTIFICATIONS = 100
+        const val SESSION_PREFERENCES = "rotation_session"
     }
 }

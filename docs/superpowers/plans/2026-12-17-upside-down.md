@@ -196,7 +196,7 @@ Map `AUTO` to system auto-rotate enabled. Map each fixed mode to auto-rotate dis
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.rotation.RotationModeTest" --tests "app.upsidedown.rotation.rotation.RotationSessionCoordinatorTest"`  
 Expected: PASS for all mode mappings, first-start capture, repeated Start, mode changes, complete Stop restoration, and restoration failure retention.
 
-- [ ] **Step 5: Commit the rotation domain**
+- [x] **Step 5: Commit the rotation domain**
 
 ```powershell
 git add app/src/main/java/app/upsidedown/rotation/rotation app/src/test/java/app/upsidedown/rotation/rotation
@@ -220,7 +220,7 @@ git commit -m "feat: add rotation state coordinator" -m "Co-authored-by: Copilot
 - Produces: `data class PermissionReadiness(val canWriteSettings: Boolean, val canPostNotifications: Boolean) { val canStart: Boolean }` and `PermissionGate.readiness(apiLevel: Int, canWriteSettings: Boolean, canPostNotifications: Boolean): PermissionReadiness`.
 - Produces: a dashboard with Stopped/Active status, explicit Start/Stop, five mode choices, permission explanation/recovery, and a Settings screen containing permission state and app version.
 
-- [ ] **Step 1: Test readiness rules**
+- [x] **Step 1: Test readiness rules**
 
 Add `PermissionGateTest.missingSystemWritePermissionBlocksStart`, `notificationPermissionBlocksStartOnApi33Plus`, and `notificationPermissionIsNotRequiredBeforeApi33`. Assert `canStart` is false when system-write access is missing; false when API 33+ notifications are denied; and true when write access is granted below API 33 even though no runtime notification grant exists.
 
@@ -235,16 +235,16 @@ Add `PermissionGateTest.missingSystemWritePermissionBlocksStart`, `notificationP
 }
 ```
 
-- [ ] **Step 2: Run permission-gate tests and confirm they fail**
+- [x] **Step 2: Run permission-gate tests and confirm they fail**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.permission.PermissionGateTest"`  
 Expected: FAIL because `PermissionGate` is not implemented.
 
-- [ ] **Step 3: Implement the permission gate and screens**
+- [x] **Step 3: Implement the permission gate and screens**
 
 Declare `WRITE_SETTINGS` and `POST_NOTIFICATIONS` in the manifest. Explain Modify system settings before opening `Settings.ACTION_MANAGE_WRITE_SETTINGS`. Request `POST_NOTIFICATIONS` on API 33+ and re-check grants when the Activity resumes. Do not start the controller automatically after granting permissions; Start remains an explicit user action. Keep mode controls disabled while stopped. Use the mockup's neutral surfaces, slate text, mineral-teal active state, sentence-case copy, 48 dp minimum touch targets, and platform typography.
 
-- [ ] **Step 4: Verify permission logic and build**
+- [x] **Step 4: Verify permission logic and build**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.permission.PermissionGateTest" :app:assembleDebug`  
 Expected: permission tests pass and the debug APK builds.
