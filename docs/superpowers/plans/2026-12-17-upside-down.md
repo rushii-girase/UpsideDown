@@ -123,7 +123,7 @@ Create a platform `Activity` that inflates `activity_main.xml` and displays the 
 Run: `.\gradlew.bat :app:assembleDebug`  
 Expected: `BUILD SUCCESSFUL` and `app\build\outputs\apk\debug\app-debug.apk` exists.
 
-- [ ] **Step 5: Commit the buildable baseline**
+- [x] **Step 5: Commit the buildable baseline**
 
 ```powershell
 git add .gitignore settings.gradle.kts build.gradle.kts gradle.properties app gradle gradlew gradlew.bat docs design
@@ -153,7 +153,7 @@ git commit -m "build: bootstrap UpsideDown Android app" -m "Co-authored-by: Copi
 - Produces: `RotationSessionCoordinator(settings: RotationSettings, store: RotationSessionStore)`.
 - Produces: `sealed interface RotationOperationResult` with `Success`, `PermissionRequired`, and `Failure(cause: Exception)` cases.
 
-- [ ] **Step 1: Write mode and coordinator tests**
+- [x] **Step 1: Write mode and coordinator tests**
 
 Add `RotationModeTest.mapsEveryDisplayRotation`:
 
@@ -182,16 +182,16 @@ Add `RotationSessionCoordinatorTest.stopRestoresBothSavedValues`, `startDoesNotR
 }
 ```
 
-- [ ] **Step 2: Run the targeted tests and confirm they fail**
+- [x] **Step 2: Run the targeted tests and confirm they fail**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.rotation.RotationModeTest" --tests "app.upsidedown.rotation.rotation.RotationSessionCoordinatorTest"`  
 Expected: FAIL because the rotation domain and coordinator are not implemented.
 
-- [ ] **Step 3: Implement the mode, settings, and persistence interfaces**
+- [x] **Step 3: Implement the mode, settings, and persistence interfaces**
 
 Map `AUTO` to system auto-rotate enabled. Map each fixed mode to auto-rotate disabled plus its corresponding `USER_ROTATION`. Capture both `ACCELEROMETER_ROTATION` and `USER_ROTATION`. Persist the original snapshot with a synchronous SharedPreferences commit before changing settings; an already-active Start must not replace it. When restoring a previously locked state, disable auto-rotate before restoring `USER_ROTATION`; when restoring Auto, restore `USER_ROTATION` before enabling auto-rotate. Clear the session only after restoration succeeds. Return typed results for missing permission and operation failure; do not report a successful change if a system write fails.
 
-- [ ] **Step 4: Run rotation unit tests**
+- [x] **Step 4: Run rotation unit tests**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.rotation.RotationModeTest" --tests "app.upsidedown.rotation.rotation.RotationSessionCoordinatorTest"`  
 Expected: PASS for all mode mappings, first-start capture, repeated Start, mode changes, complete Stop restoration, and restoration failure retention.
