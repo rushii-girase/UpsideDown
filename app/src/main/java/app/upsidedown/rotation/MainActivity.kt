@@ -1,5 +1,6 @@
 package app.upsidedown.rotation
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -103,14 +104,20 @@ class MainActivity : Activity() {
         }
     }
 
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     override fun onStart() {
         super.onStart()
         val filter = IntentFilter(RotationForegroundService.ACTION_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(serviceStateReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
-            @Suppress("DEPRECATION")
-            registerReceiver(serviceStateReceiver, filter)
+            // Before API 33, the signature permission protects this receiver instead.
+            registerReceiver(
+                serviceStateReceiver,
+                filter,
+                RotationForegroundService.INTERNAL_STATE_PERMISSION,
+                null
+            )
         }
         serviceStateReceiverRegistered = true
     }

@@ -349,7 +349,7 @@ Register for `BOOT_COMPLETED`. If a persisted session exists and permissions rem
 - [ ] **Step 4: Run unit tests and perform the reboot device check**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest --tests "app.upsidedown.rotation.service.BootRestorePolicyTest" :app:assembleDebug`  
-Expected: tests pass and APK builds. Install on the user's phone, start control in a non-Auto mode, reboot, and verify either that the selected mode and notification return or that the app clearly explains why Android/OEM policy blocked restoration. Then tap Stop and verify the original full rotation state is restored.
+Expected: tests pass and APK builds. Install on the user's phone, start control in a non-Auto mode, reboot, and verify either that the selected mode and notification return or that the app clearly explains why Android/OEM policy blocked restoration. Then tap Stop and verify the original full rotation state is restored. The device portion remains blocked until a phone is connected.
 
 - [x] **Step 5: Commit session restoration**
 
@@ -369,12 +369,12 @@ git commit -m "feat: restore active rotation after reboot" -m "Co-authored-by: C
 - Consumes: the completed app and Gradle Wrapper from Tasks 1–5.
 - Produces: command-line build/install instructions and a verified debug APK at `app\build\outputs\apk\debug\app-debug.apk`.
 
-- [ ] **Step 1: Run the complete automated checks**
+- [x] **Step 1: Run the complete automated checks**
 
 Run: `.\gradlew.bat :app:testDebugUnitTest :app:lint :app:assembleDebug`  
 Expected: all unit tests and lint pass; the debug APK exists.
 
-- [ ] **Step 2: Document setup, build, and install**
+- [x] **Step 2: Document setup, build, and install**
 
 In `README.md`, document the JDK 17 and command-line SDK setup, `sdkmanager.bat` packages and license acceptance, `.\gradlew.bat` build/test commands, APK output path, USB debugging, and `adb install -r`. State that Android Studio is not required. Do not include an SDK absolute path or signing secret.
 
@@ -384,7 +384,7 @@ Install with: `adb install -r .\app\build\outputs\apk\debug\app-debug.apk`
 
 Manually verify: permission denial/recovery; explicit Start in Auto; all five modes; notification Auto/Lock current/Stop; notification body opens the picker; Stop restores both saved rotation values; next Start begins in Auto; app remains active when backgrounded; reboot restoration or clear limitation; and no ads, account, or network permission.
 
-- [ ] **Step 4: Commit the verified handoff**
+- [ ] **Step 4: Commit the command-line handoff (device verification pending)**
 
 ```powershell
 git add README.md .gitignore

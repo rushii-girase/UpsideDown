@@ -173,12 +173,14 @@ class RotationForegroundService : Service() {
         sendBroadcast(
             Intent(ACTION_STATE_CHANGED)
                 .setPackage(packageName)
-                .putExtra(EXTRA_ERROR, error)
+                .putExtra(EXTRA_ERROR, error),
+            INTERNAL_STATE_PERMISSION
         )
     }
 
     companion object {
         const val ACTION_STATE_CHANGED = "app.upsidedown.rotation.STATE_CHANGED"
+        const val INTERNAL_STATE_PERMISSION = "app.upsidedown.rotation.permission.INTERNAL_STATE"
         const val EXTRA_MODE = "rotation_mode"
         const val EXTRA_ERROR = "rotation_error"
         private const val SESSION_PREFERENCES = "rotation_session"
