@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rotation utility - reference mockups</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #edf1f1;
+      --surface: #f8fafa;
+      --white: #fff;
+      --soft: #f2f4f4;
+      --soft-2: #e9eeee;
+      --ink: #191c1d;
+      --muted: #526062;
+      --line: #c5cecf;
+      --teal: #005159;
+      --teal-soft: #cae5e9;
+      --teal-ink: #00363c;
+      --alert: #8d3932;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .intro {
+      max-width: 1100px;
+      margin: 0 auto 24px;
+    }
+
+    .intro h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+    }
+
+    .intro p { margin: 0; color: var(--muted); }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(230px, 1fr));
+      gap: 18px;
+      max-width: 1400px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    .screen-column { min-width: 0; }
+
+    .screen-label {
+      margin: 0 0 8px 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .device {
+      width: 100%;
+      aspect-ratio: 390 / 820;
+      overflow: hidden;
+      border: 7px solid #252b2c;
+      border-radius: 30px;
+      background: var(--surface);
+      box-shadow: 0 10px 24px rgba(19, 34, 36, .12);
+    }
+
+    .screen {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .statusbar {
+      display: flex;
+      height: 30px;
+      flex: 0 0 30px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .status-icons { display: flex; align-items: center; gap: 5px; }
+    .signal { width: 12px; height: 9px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: skewY(-25deg); }
+    .wifi { width: 12px; height: 8px; border-top: 1.5px solid currentColor; border-radius: 50%; position: relative; }
+    .wifi::after { content: ""; position: absolute; left: 5px; bottom: -1px; width: 2px; height: 2px; border-radius: 50%; background: currentColor; }
+    .battery { width: 16px; height: 8px; border: 1px solid currentColor; border-radius: 2px; position: relative; }
+    .battery::before { content: ""; position: absolute; inset: 1px 3px 1px 1px; background: currentColor; border-radius: 1px; }
+    .battery::after { content: ""; position: absolute; right: -3px; top: 2px; width: 2px; height: 3px; background: currentColor; }
+
+    .appbar {
+      display: flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 17px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; letter-spacing: -.025em; }
+    .brand-mark {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .icon-button {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      font-size: 19px;
+    }
+
+    .content {
+      display: flex;
+      min-height: 0;
+      flex: 1;
+      flex-direction: column;
+      gap: 13px;
+      overflow: auto;
+      padding: 9px 16px 15px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.18;
+      letter-spacing: -.035em;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.25;
+      font-weight: 680;
+    }
+
+    p { margin: 0; }
+    .muted { color: var(--muted); }
+    .small { font-size: 11px; line-height: 1.4; }
+
+    .card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .state {
+      display: inline-flex;
+      min-height: 25px;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .state.active { background: var(--teal-soft); color: var(--teal-ink); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .orientation-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 13px;
+    }
+
+    .phone-icon {
+      display: grid;
+      width: 55px;
+      height: 65px;
+      flex: 0 0 55px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--soft);
+      color: var(--teal);
+    }
+
+    .phone-outline {
+      width: 24px;
+      height: 39px;
+      border: 2px solid currentColor;
+      border-radius: 5px;
+      position: relative;
+    }
+    .phone-outline::before { content: ""; position: absolute; top: 4px; left: 7px; width: 6px; height: 1.5px; background: currentColor; }
+    .phone-outline::after { content: ""; position: absolute; bottom: 3px; left: 9px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+    .phone-outline.landscape { width: 39px; height: 24px; }
+    .phone-outline.landscape::before { top: 7px; left: 4px; width: 1.5px; height: 6px; }
+    .phone-outline.landscape::after { bottom: 9px; left: auto; right: 3px; }
+
+    .mode-name { font-size: 20px; font-weight: 730; letter-spacing: -.04em; }
+
+    .primary-button, .secondary-button {
+      display: flex;
+      min-height: 46px;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .primary-button { border: 1px solid var(--teal); background: var(--teal); color: white; }
+    .secondary-button { border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+    button { cursor: pointer; }
+    button:focus-visible { outline: 3px solid #7ab7c0; outline-offset: 2px; }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .section-heading span { color: var(--muted); font-size: 10px; }
+
+    .mode-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode {
+      display: flex;
+      min-height: 52px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--white);
+      color: var(--ink);
+      text-align: left;
+    }
+    .mode.selected { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-ink); }
+    .mode:disabled { cursor: not-allowed; opacity: .48; }
+    .mode-icon {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      flex: 0 0 25px;
+      place-items: center;
+      color: var(--teal);
+      font-size: 16px;
+    }
+    .mode-label { font-size: 10px; line-height: 1.25; font-weight: 650; }
+    .wide { grid-column: 1 / -1; }
+
+    .footnote {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--soft-2);
+    }
+    .row:last-child { border-bottom: 0; }
+    .row-copy { display: flex; flex-direction: column; gap: 3px; }
+    .check { color: var(--teal); font-weight: 750; }
+    .switch {
+      width: 38px;
+      height: 22px;
+      flex: 0 0 38px;
+      border: 0;
+      border-radius: 99px;
+      background: var(--teal);
+      position: relative;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .permission-icon {
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 24px;
+    }
+
+    .permission-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--soft-2);
+    }
+    .permission-row:last-child { border: 0; }
+    .permission-mark { color: var(--teal); font-size: 18px; }
+
+    .shade {
+      background: #e8ecec;
+      padding: 10px;
+      flex: 1;
+    }
+    .shade-top {
+      padding: 10px;
+      border-radius: 15px;
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+    .date-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 5px 1px 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .notification {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--white);
+    }
+    .notification-title { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); }
+    .notification-mode { margin: 11px 0 10px; font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+    .notification-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
+    .notification-actions button {
+      min-height: 43px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--soft);
+      color: var(--ink);
+      font: inherit;
+      font-size: 9px;
+      line-height: 1.2;
+      font-weight: 650;
+    }
+    .notification-actions button.chosen { border-color: var(--teal); background: var(--teal-soft); color: var(--teal-ink); }
+
+    .nav-handle {
+      height: 18px;
+      flex: 0 0 18px;
+      display: grid;
+      place-items: center;
+    }
+    .nav-handle::after { content: ""; width: 76px; height: 4px; border-radius: 10px; background: #555d5e; }
+
+    .prototype-note {
+      max-width: 1400px;
+      margin: 16px auto 0;
+      padding: 12px 14px;
+      border: 1px dashed #91a1a2;
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      body { padding: 20px; }
+      .board { grid-template-columns: repeat(2, minmax(245px, 330px)); justify-content: center; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 16px 12px; }
+      .board { grid-template-columns: minmax(250px, 360px); }
+      .device { aspect-ratio: 390 / 800; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <h1>Rotation control</h1>
+    <p>First visual pass based on your supplied reference. The working name and details are provisional; this is a clickable concept, not the Android app.</p>
+  </header>
+
+  <main class="board">
+    <section class="screen-column">
+      <p class="screen-label">01 · Dashboard</p>
+      <div class="device">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+          <header class="appbar">
+            <div class="brand"><span class="brand-mark">↻</span><span>UpsideDown</span></div>
+            <button class="icon-button" aria-label="Settings">⚙</button>
+          </header>
+          <div class="content">
+            <div class="status-row"><h2>Rotation control</h2><span id="home-status" class="state"><i class="dot"></i>Stopped</span></div>
+            <section class="card">
+              <p class="eyebrow">Current mode</p>
+              <div class="orientation-summary">
+                <div class="phone-icon"><span id="home-phone" class="phone-outline"></span></div>
+                <div><p id="home-mode" class="mode-name">Auto</p><p id="home-description" class="small muted">Follows your phone's sensor</p></div>
+              </div>
+              <button id="start-button" class="primary-button" style="margin-top:13px">Start in Auto</button>
+            </section>
+
+            <div class="section-heading"><h3>Choose a mode</h3><span id="mode-hint">Available after Start</span></div>
+            <div id="mode-list" class="mode-list">
+              <button class="mode selected" data-mode="Auto" disabled><span class="mode-icon">↻</span><span class="mode-label">Auto<br>Sensor</span></button>
+              <button class="mode" data-mode="Portrait" disabled><span class="mode-icon">▯</span><span class="mode-label">Portrait</span></button>
+              <button class="mode" data-mode="Landscape" disabled><span class="mode-icon">▱</span><span class="mode-label">Landscape</span></button>
+              <button class="mode" data-mode="Reverse portrait" disabled><span class="mode-icon">↕</span><span class="mode-label">Reverse<br>portrait</span></button>
+              <button class="mode wide" data-mode="Reverse landscape" disabled><span class="mode-icon">↔</span><span class="mode-label">Reverse landscape</span></button>
+            </div>
+            <div class="footnote"><span>ⓘ</span><span>Start control when you're ready. Your selected mode is restored after a reboot while control is enabled.</span></div>
+          </div>
+          <div class="nav-handle"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-column">
+      <p class="screen-label">02 · Permission setup</p>
+      <div class="device">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+          <header class="appbar"><button class="icon-button" aria-label="Back">‹</button><span class="eyebrow">Before Android asks</span><span style="width:38px"></span></header>
+          <div class="content" style="justify-content:space-between">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div class="permission-icon">↻</div>
+              <div><h2>Allow rotation control</h2><p class="small muted" style="margin-top:7px">Android needs permission to change your screen orientation. You stay in control and can revoke access any time.</p></div>
+              <section class="card">
+                <div class="permission-row"><span class="permission-mark">✓</span><div><h3>Change system settings</h3><p class="small muted">Used only to apply the rotation mode you choose.</p></div></div>
+                <div class="permission-row"><span class="permission-mark">◉</span><div><h3>Ongoing notification</h3><p class="small muted">Keeps quick rotation controls available while active.</p></div></div>
+              </section>
+              <div class="footnote"><span>i</span><span>No screen contents or notification contents are read for rotation control.</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <button class="primary-button">Continue to Android settings</button>
+              <button class="secondary-button">Not now</button>
+            </div>
+          </div>
+          <div class="nav-handle"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-column">
+      <p class="screen-label">03 · Settings</p>
+      <div class="device">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+          <header class="appbar"><button class="icon-button" aria-label="Back">‹</button><h2 style="font-size:18px">Settings</h2><span style="width:38px"></span></header>
+          <div class="content">
+            <p class="eyebrow">Controller</p>
+            <section class="card">
+              <div class="row"><div class="row-copy"><h3>Restore active mode after reboot</h3><p class="small muted">Resume only if rotation control was enabled.</p></div><button class="switch" aria-label="Restore after reboot enabled"></button></div>
+              <div class="row"><div class="row-copy"><h3>Rotation notification</h3><p class="small muted">Quick controls while active</p></div><span class="check">On</span></div>
+            </section>
+            <p class="eyebrow">Permissions</p>
+            <section class="card">
+              <div class="row"><div class="row-copy"><h3>Change system settings</h3><p class="small muted">Required to apply rotation</p></div><span class="check">Allowed</span></div>
+              <div class="row"><div class="row-copy"><h3>Notifications</h3><p class="small muted">Required for ongoing controls</p></div><span class="check">Allowed</span></div>
+            </section>
+            <p class="eyebrow">About</p>
+            <section class="card"><h3>UpsideDown</h3><p class="small muted" style="margin-top:5px">A small, ad-free rotation utility. No account required.</p></section>
+            <div class="footnote"><span>i</span><span>Working name and optional settings can be changed after you review the design.</span></div>
+          </div>
+          <div class="nav-handle"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-column">
+      <p class="screen-label">04 · Notification shade</p>
+      <div class="device">
+        <div class="screen">
+          <div class="shade">
+            <div class="shade-top">
+              <div class="statusbar" style="padding:0;height:22px"><span>9:41</span><span class="status-icons"><i class="signal"></i><i class="wifi"></i><i class="battery"></i></span></div>
+              <div class="date-row"><span>Wed, Dec 17</span><span>⚙</span></div>
+            </div>
+            <section id="notification-card" class="notification" aria-label="Tap to open the full rotation mode picker">
+              <div class="notification-title"><span>▣ &nbsp; UpsideDown · Active</span><span>now</span></div>
+              <p id="notification-mode" class="notification-mode">Auto · Following sensor</p>
+              <div class="notification-actions">
+                <button id="notif-auto" class="chosen">Auto</button>
+                <button id="notif-lock">Lock current</button>
+                <button id="notif-stop">Stop</button>
+              </div>
+            </section>
+            <p id="notification-stopped" class="small muted" hidden style="padding:14px 4px">Rotation control is stopped. Open UpsideDown to start it again.</p>
+            <p class="small muted" style="padding:14px 4px">Tap the notification to choose from all rotation modes.</p>
+          </div>
+          <div class="nav-handle"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="prototype-note"><strong>Prototype:</strong> UpsideDown is the selected app name. Stop ends the controller, removes the ongoing notification, and restores the system rotation setting captured before control started. The notification shade is a concept, not a real Android notification.</p>
+
+  <script>
+    const descriptions = {
+      "Auto": ["Follows your phone's sensor", "Auto · Following sensor", "↻"],
+      "Portrait": ["Locked upright", "Portrait locked", "▯"],
+      "Landscape": ["Locked sideways", "Landscape locked", "▱"],
+      "Reverse portrait": ["Locked upside down", "Reverse portrait locked", "↕"],
+      "Reverse landscape": ["Locked opposite side", "Reverse landscape locked", "↔"]
+    };
+    let active = false;
+    let currentMode = "Auto";
+    const modeButtons = [...document.querySelectorAll(".mode")];
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelector("#home-mode").textContent = mode;
+      document.querySelector("#home-description").textContent = descriptions[mode][0];
+      document.querySelector("#notification-mode").textContent = descriptions[mode][1];
+      document.querySelector("#home-phone").classList.toggle("landscape", mode.includes("landscape"));
+      modeButtons.forEach(button => button.classList.toggle("selected", button.dataset.mode === mode));
+      document.querySelector("#notif-auto").classList.toggle("chosen", mode === "Auto");
+    }
+
+    modeButtons.forEach(button => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    function stopController() {
+      active = false;
+      setMode("Auto");
+      document.querySelector("#home-status").classList.toggle("active", active);
+      document.querySelector("#home-status").innerHTML = '<i class="dot"></i>Stopped';
+      document.querySelector("#start-button").textContent = `Start in ${currentMode}`;
+      document.querySelector("#mode-hint").textContent = "Available after Start";
+      modeButtons.forEach(button => button.disabled = true);
+      document.querySelector("#notification-card").hidden = true;
+      document.querySelector("#notification-stopped").hidden = false;
+    }
+
+    document.querySelector("#start-button").addEventListener("click", event => {
+      if (active) {
+        stopController();
+        return;
+      }
+      setMode("Auto");
+      active = true;
+      document.querySelector("#home-status").classList.add("active");
+      document.querySelector("#home-status").innerHTML = '<i class="dot"></i>Active';
+      event.currentTarget.textContent = "Stop rotation";
+      document.querySelector("#mode-hint").textContent = "Tap to apply";
+      modeButtons.forEach(button => button.disabled = false);
+      document.querySelector("#notification-card").hidden = false;
+      document.querySelector("#notification-stopped").hidden = true;
+    });
+    document.querySelector("#notif-auto").addEventListener("click", () => setMode("Auto"));
+    document.querySelector("#notif-lock").addEventListener("click", () => {
+      if (currentMode === "Auto") setMode("Portrait");
+      document.querySelector("#notification-mode").textContent = `${currentMode} · Locked current`;
+      document.querySelector("#notif-auto").classList.remove("chosen");
+      document.querySelector("#notif-lock").classList.add("chosen");
+    });
+    function openModePicker() {
+      document.querySelector("#mode-list").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.querySelector("#mode-list").style.outline = "2px solid #005159";
+      setTimeout(() => document.querySelector("#mode-list").style.outline = "", 900);
+    }
+
+    document.querySelector("#notification-card").addEventListener("click", event => {
+      if (event.target.closest("button")) return;
+      openModePicker();
+    });
+
+    document.querySelector("#notif-stop").addEventListener("click", stopController);
+  </script>
+</body>
+</html>
