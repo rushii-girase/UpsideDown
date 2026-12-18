@@ -1,18 +1,74 @@
 # UpsideDown
 
-UpsideDown is a small, offline Android utility for controlling screen rotation. It supports Auto, Portrait, Landscape, Reverse portrait, and Reverse landscape. While active, the notification offers Auto, Lock current, and Stop. Stop restores the rotation settings captured before control started.
+UpsideDown is a lightweight, strictly **offline** Android utility for controlling screen rotation — now with an Apple-inspired **Landscape StandBy** lock-screen display.
 
-The app has no ads, account, analytics, or network access. It requires Android 8.0 (API 26) or newer. Android Studio is not required.
+- **No internet permission**, no ads, no accounts, no analytics, and no `NotificationListenerService`.
+- Requires **Android 8.0 (API 26)** or newer (Android Studio is not required).
 
-## Build requirements
+---
+
+## Features
+
+### Screen Rotation Control
+- Supports **Auto**, **Portrait**, **Landscape**, **Reverse portrait**, and **Reverse landscape**.
+- Persistent notification actions: **Auto**, **Lock current**, and **Stop**.
+- **Stop** restores the exact Auto-rotate and fixed orientation state captured before control started.
+
+### Landscape StandBy *(independent On/Off toggle)*
+Turns your locked phone in landscape into a calm, pure `#000000` OLED bedside or desk display across **3 swipeable panels**:
+
+1. **Clock & Smart Stack**
+   - **4 Clock Faces:** `Digital`, `Stacked`, `Flip`, and `Analog`.
+   - **Mini Calendar:** Compact month grid with week number and today highlighted in your chosen accent.
+   - **Battery Details:** Percentage, charging status, plugged type (`AC` / `USB` / `Wireless`), and temperature (`°C`).
+   - **Day & Year Progress:** Clean dual progress bars.
+   - **Custom Desk Note:** Short personal note saved locally (up to 60 characters).
+2. **Music Controller**
+   - Compact clock on top with permission-free **Prev / Play-Pause / Next** media controls below (uses standard Android media keys — no notification access needed).
+3. **Focus Timer**
+   - Circular animated progress ring with **15m**, **25m**, **45m**, and **60m** duration presets, plus **Start / Pause** and **Reset**.
+
+**Personalization & Polish**
+- **Theme Color presets:** `Teal`, `Amber`, `Ice Blue`, `Sage`, `Coral`, and `Soft White`.
+- **Night Red Mode:** Automatically dims to warm-red monochrome (`#C94A3F`) in low light.
+- **OLED Pixel Shift:** Gently shifts content every minute to help prevent burn-in.
+- **Smooth Motion:** Directional slide+fade panel swipes, morphing pagination dots, live clock-style preview in Settings, and double-tap to close.
+
+---
+
+## Permissions
+
+UpsideDown keeps permissions minimal and strictly local:
+- **Modify system settings (`WRITE_SETTINGS`)** — applies your chosen rotation mode.
+- **Display over other apps (`SYSTEM_ALERT_WINDOW`)** — rotates locked apps/home screen and reliably opens StandBy over the lock screen.
+- **Notifications (`POST_NOTIFICATIONS`)** — keeps rotation controls and the StandBy monitor active.
+- **Full-screen notifications (`USE_FULL_SCREEN_INTENT`)** & **Wake lock (`WAKE_LOCK`)** — wakes and displays StandBy when locked in landscape.
+- **Run at startup (`RECEIVE_BOOT_COMPLETED`)** — restores active rotation/StandBy state after reboot.
+
+> **No `INTERNET` permission** and **no `BIND_NOTIFICATION_LISTENER_SERVICE`**.
+
+---
+
+## Troubleshooting (Realme / Xiaomi / Oppo)
+
+> On Realme, Xiaomi, or Oppo phones, enable **Allow background activity** in **App info → Battery usage** if StandBy doesn’t open when locked.
+
+On Android 13+:
+- Make sure **Notifications** are **Allowed** for UpsideDown.
+- Enable **Display over other apps** (called **Appear on top** on Samsung, or **Show on Lock screen** + **Display pop-up windows while running in the background** on Xiaomi/MIUI).
+- On Android 14+, allow **Full-screen notifications** if prompted inside **Landscape StandBy Settings**.
+
+---
+
+## Build Requirements
 
 - JDK 17
 - Android SDK Command-Line Tools
 - Android SDK Platform 36
 - Android SDK Build Tools 36.0.0
-- Android Platform Tools (for `adb` install)
+- Android Platform Tools (`adb`)
 
-Install JDK 17 and the Android Command-Line Tools using their official distributions. Set `JAVA_HOME` to the JDK 17 installation and add its `bin` directory to `PATH`. Set the SDK environment variables in PowerShell:
+Set the SDK environment variables in PowerShell:
 
 ```powershell
 $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
@@ -20,7 +76,7 @@ $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:PATH = "$env:ANDROID_HOME\platform-tools;$env:PATH"
 ```
 
-Accept the SDK licenses and install the required packages:
+Accept licenses and install required packages:
 
 ```powershell
 $sdkmanager = Join-Path $env:ANDROID_HOME 'cmdline-tools\latest\bin\sdkmanager.bat'
@@ -28,32 +84,24 @@ $sdkmanager = Join-Path $env:ANDROID_HOME 'cmdline-tools\latest\bin\sdkmanager.b
 & $sdkmanager "--sdk_root=$env:ANDROID_HOME" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0'
 ```
 
-## Build and test
+## Build & Test
 
-Run these commands from the project root:
+Run from the project root:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest
-.\gradlew.bat :app:lint
-.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest :app:lint :app:assembleDebug
 ```
 
-The installable debug APK is:
+Debug APK output:
 
 ```text
 app\build\outputs\apk\debug\app-debug.apk
 ```
 
-## Install on a phone
+## Install on a Phone
 
-On the Android phone, enable Developer options and USB debugging. Connect it over USB, approve the debugging prompt, then confirm that `adb devices -l` lists the device. Install or update the debug APK from the project root:
+Enable **Developer options** and **USB debugging**, connect over USB, verify `adb devices -l`, and run:
 
 ```powershell
 adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 ```
-
-Open UpsideDown, grant Modify system settings access, and on Android 13 or newer allow notifications. Return to the app and tap **Start in Auto**; granting permissions does not start rotation control automatically. The notification stays available while control is active. Stop restores both the previous Auto-rotate setting and its saved fixed orientation.
-
-## Device verification
-
-The automated unit tests, Android lint, and debug build pass. The reboot flow, notification actions, physical rotation behavior, and full-state restoration still need to be verified on a connected Android phone. Background-start and reboot behavior can vary by Android version and device manufacturer; if boot restoration is blocked, reopen the app and use **Resume control** or Stop to restore the saved state.
