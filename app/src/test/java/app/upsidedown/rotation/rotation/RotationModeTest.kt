@@ -23,6 +23,11 @@ class RotationModeTest {
         )
         assertFalse(
             RotationMode.AUTO.isAppliedTo(
+                RotationSnapshot(autoRotateEnabled = false, userRotation = 0)
+            )
+        )
+        assertTrue(
+            RotationMode.AUTO.isAppliedTo(
                 RotationSnapshot(autoRotateEnabled = false, userRotation = 2)
             )
         )

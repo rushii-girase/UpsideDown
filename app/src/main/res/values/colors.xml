@@ -1,11 +1,36 @@
 <resources>
-    <color name="primary">#005159</color>
-    <color name="surface">#F8FAFA</color>
-    <color name="ink">#191C1D</color>
-    <color name="muted">#526062</color>
-    <color name="soft">#F2F4F4</color>
-    <color name="line">#C5CECF</color>
-    <color name="teal_soft">#CAE5E9</color>
-    <color name="teal_ink">#00363C</color>
+    <!-- Stitch Pivot dark-only Material 3 palette -->
+    <color name="primary">#8DD2DC</color>
+    <color name="on_primary">#00363C</color>
+    <color name="primary_container">#004F57</color>
+    <color name="on_primary_container">#A8EEF8</color>
+    <color name="secondary">#B1CBCF</color>
+    <color name="on_secondary">#1C3438</color>
+    <color name="secondary_container">#293233</color>
+    <color name="on_secondary_container">#E0E3E3</color>
+    <color name="error">#FFB4AB</color>
+    <color name="on_error">#690005</color>
+    <color name="error_container">#93000A</color>
+    <color name="on_error_container">#FFDAD6</color>
+    <color name="background">#101414</color>
+    <color name="on_background">#E0E3E3</color>
+    <color name="surface">#101414</color>
+    <color name="surface_container_lowest">#0B0F0F</color>
+    <color name="surface_container_low">#191C1D</color>
+    <color name="surface_container">#1D2021</color>
+    <color name="surface_container_high">#272B2B</color>
+    <color name="on_surface">#E0E3E3</color>
+    <color name="on_surface_variant">#BEC8CA</color>
+    <color name="outline">#899294</color>
+    <color name="outline_variant">#3F484A</color>
     <color name="white">#FFFFFF</color>
+    <!-- OLED StandBy palette -->
+    <color name="oled_black">#000000</color>
+    <color name="oled_surface">#0E1112</color>
+    <color name="oled_border">#1F2729</color>
+    <color name="oled_ink">#F0F4F4</color>
+    <color name="oled_muted">#8A9A9C</color>
+    <color name="night_red">#C94A3F</color>
+    <color name="night_red_muted">#6E241E</color>
+    <color name="night_red_surface">#080202</color>
 </resources>

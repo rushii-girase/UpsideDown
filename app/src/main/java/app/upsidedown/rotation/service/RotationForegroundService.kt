@@ -1,15 +1,18 @@
 package app.upsidedown.rotation.service
 
+import android.app.NotificationManager
 import android.app.Service
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.IBinder
-import android.view.Display
 import android.provider.Settings
-import android.app.NotificationManager
-import android.content.pm.PackageManager
+import android.view.Display
+import app.upsidedown.rotation.R
 import app.upsidedown.rotation.permission.PermissionGate
+import app.upsidedown.rotation.rotation.ActiveRotationSession
+import app.upsidedown.rotation.rotation.AutoRotationMonitor
 import app.upsidedown.rotation.rotation.RotationMode
 import app.upsidedown.rotation.rotation.RotationOperationResult
 import app.upsidedown.rotation.rotation.RotationSessionCoordinator
@@ -18,39 +21,48 @@ import app.upsidedown.rotation.rotation.SystemRotationSettings
 
 class RotationForegroundService : Service() {
     private lateinit var sessionStore: SharedPreferencesRotationSessionStore
+    private lateinit var systemRotationSettings: SystemRotationSettings
     private lateinit var coordinator: RotationSessionCoordinator
     private lateinit var rotationNotification: RotationNotification
+    private lateinit var overlayController: RotationOverlayController
+    private var autoRotationMonitor: AutoRotationMonitor? = null
+    private var foregroundStarted = false
 
     override fun onCreate() {
         super.onCreate()
         sessionStore = SharedPreferencesRotationSessionStore(
             getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
         )
-        coordinator = RotationSessionCoordinator(SystemRotationSettings(this), sessionStore)
+        systemRotationSettings = SystemRotationSettings(this)
+        coordinator = RotationSessionCoordinator(systemRotationSettings, sessionStore)
         rotationNotification = RotationNotification(this)
         rotationNotification.createChannel()
+        overlayController = RotationOverlayController(this)
+    }
+
+    override fun onDestroy() {
+        stopAutoRotationMonitor()
+        overlayController.remove()
+        super.onDestroy()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(
-            RotationNotification.NOTIFICATION_ID,
-            rotationNotification.build(null)
-        )
+        val currentSession = sessionStore.load()
+        ensureForeground(currentSession)
 
-        if (intent == null && sessionStore.load() == null) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+        if (intent == null && currentSession == null) {
+            stopServiceCleanly()
             return START_STICKY
         }
-        val command = if (intent == null) RotationCommand.START else RotationCommand.fromAction(intent.action)
+        val command =
+            if (intent == null) RotationCommand.START else RotationCommand.fromAction(intent.action)
         if (command == null) {
-            showFailure(IllegalArgumentException(getString(app.upsidedown.rotation.R.string.unknown_command)))
+            showFailure(IllegalArgumentException(getString(R.string.unknown_command)))
             return START_STICKY
         }
-        if (command.requiresActiveSession && sessionStore.load() == null) {
+        if (command.requiresActiveSession && currentSession == null) {
             clearBootRestorePending()
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            stopServiceCleanly()
             notifyStateChanged(null)
             return START_STICKY
         }
@@ -68,6 +80,23 @@ class RotationForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private fun ensureForeground(session: ActiveRotationSession?) {
+        if (foregroundStarted) return
+        startForeground(
+            RotationNotification.NOTIFICATION_ID,
+            rotationNotification.build(session)
+        )
+        foregroundStarted = true
+    }
+
+    private fun stopServiceCleanly() {
+        stopAutoRotationMonitor()
+        overlayController.remove()
+        foregroundStarted = false
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     private fun handleSetMode(intent: Intent) {
         val modeName = intent.getStringExtra(EXTRA_MODE)
         val mode = try {
@@ -76,7 +105,7 @@ class RotationForegroundService : Service() {
             null
         }
         if (mode == null) {
-            showFailure(IllegalArgumentException(getString(app.upsidedown.rotation.R.string.invalid_mode)))
+            showFailure(IllegalArgumentException(getString(R.string.invalid_mode)))
             return
         }
         handleResult(coordinator.setMode(mode))
@@ -106,8 +135,7 @@ class RotationForegroundService : Service() {
         when (val result = coordinator.stop()) {
             RotationOperationResult.Success -> {
                 clearBootRestorePending()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
+                stopServiceCleanly()
                 notifyStateChanged(null)
             }
             RotationOperationResult.PermissionRequired -> showPermissionFailure()
@@ -118,15 +146,14 @@ class RotationForegroundService : Service() {
     private fun handleResult(result: RotationOperationResult) {
         when (result) {
             RotationOperationResult.Success -> try {
-                updateNotification()
+                updateActiveState()
             } catch (cause: Exception) {
                 showFailure(cause)
             }
             RotationOperationResult.PermissionRequired -> {
                 if (sessionStore.load() == null) {
-                    stopForeground(STOP_FOREGROUND_REMOVE)
-                    stopSelf()
-                    notifyStateChanged(getString(app.upsidedown.rotation.R.string.permission_required_message))
+                    stopServiceCleanly()
+                    notifyStateChanged(getString(R.string.permission_required_message))
                 } else {
                     showPermissionFailure()
                 }
@@ -136,12 +163,12 @@ class RotationForegroundService : Service() {
     }
 
     private fun showPermissionFailure() {
-        showFailure(IllegalStateException(getString(app.upsidedown.rotation.R.string.permission_required_message)))
+        showFailure(IllegalStateException(getString(R.string.permission_required_message)))
     }
 
     private fun showFailure(cause: Exception) {
-        val message = cause.message ?: getString(app.upsidedown.rotation.R.string.unknown_error)
-        getSystemService(android.app.NotificationManager::class.java)
+        val message = cause.message ?: getString(R.string.unknown_error)
+        getSystemService(NotificationManager::class.java)
             .notify(
                 RotationNotification.NOTIFICATION_ID,
                 rotationNotification.build(null, message)
@@ -149,26 +176,62 @@ class RotationForegroundService : Service() {
         notifyStateChanged(message)
     }
 
-    private fun updateNotification() {
+    private fun updateActiveState() {
         val session = sessionStore.load()
         if (session == null) {
             clearBootRestorePending()
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            stopSelf()
+            stopServiceCleanly()
         } else {
-            getSystemService(android.app.NotificationManager::class.java)
+            val overlayApplied = try {
+                overlayController.apply(session.mode)
+            } catch (cause: RuntimeException) {
+                false
+            }
+            // Only use the sensor fallback when overlay permission is unavailable.
+            syncAutoRotationMonitor(session.mode, overlayApplied)
+            getSystemService(NotificationManager::class.java)
                 .notify(RotationNotification.NOTIFICATION_ID, rotationNotification.build(session))
             clearBootRestorePending()
         }
         notifyStateChanged(null)
     }
 
+    private fun syncAutoRotationMonitor(mode: RotationMode, overlayApplied: Boolean) {
+        if (overlayApplied || mode != RotationMode.AUTO) {
+            stopAutoRotationMonitor()
+            return
+        }
+        autoRotationMonitor?.let {
+            it.reset()
+            return
+        }
+
+        val monitor = AutoRotationMonitor(this, ::applyAutomaticRotationFallback)
+        if (monitor.start()) {
+            autoRotationMonitor = monitor
+        }
+    }
+
+    private fun stopAutoRotationMonitor() {
+        autoRotationMonitor?.stop()
+        autoRotationMonitor = null
+    }
+
+    private fun applyAutomaticRotationFallback(mode: RotationMode): Boolean =
+        try {
+            systemRotationSettings.applyMode(mode)
+            notifyStateChanged(null)
+            true
+        } catch (cause: Exception) {
+            showFailure(cause)
+            false
+        }
+
     private fun clearBootRestorePending() {
-        val saved = getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
+        getSharedPreferences(SESSION_PREFERENCES, MODE_PRIVATE)
             .edit()
             .putBoolean(BootRestorePolicy.KEY_RESTORE_PENDING, false)
-            .commit()
-        check(saved) { "Unable to update the boot restoration state." }
+            .apply()
     }
 
     private fun currentDisplayRotation(): Int =

@@ -8,7 +8,7 @@ enum class RotationMode {
     REVERSE_LANDSCAPE;
 
     fun isAppliedTo(snapshot: RotationSnapshot): Boolean = when (this) {
-        AUTO -> snapshot.autoRotateEnabled
+        AUTO -> snapshot.autoRotateEnabled || snapshot.userRotation == 2
         PORTRAIT -> !snapshot.autoRotateEnabled && snapshot.userRotation == 0
         LANDSCAPE -> !snapshot.autoRotateEnabled && snapshot.userRotation == 1
         REVERSE_PORTRAIT -> !snapshot.autoRotateEnabled && snapshot.userRotation == 2

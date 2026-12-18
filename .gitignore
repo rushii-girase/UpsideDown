@@ -4,3 +4,12 @@ local.properties
 *.jks
 *.keystore
 *.p12
+*.apk
+*.aab
+.idea/
+.kotlin/
+.superpowers/
+.agents/
+skills-lock.json
+RedHatFont/
+commissioner/

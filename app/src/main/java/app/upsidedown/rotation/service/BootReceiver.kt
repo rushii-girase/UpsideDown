@@ -10,10 +10,26 @@ import android.provider.Settings
 import android.util.Log
 import app.upsidedown.rotation.permission.PermissionGate
 import app.upsidedown.rotation.rotation.SharedPreferencesRotationSessionStore
+import app.upsidedown.rotation.standby.SharedPreferencesStandByPreferencesStore
+import app.upsidedown.rotation.standby.StandByMonitorService
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != Intent.ACTION_BOOT_COMPLETED) return
+
+        val standByPrefs = SharedPreferencesStandByPreferencesStore(
+            context.getSharedPreferences(
+                SharedPreferencesStandByPreferencesStore.PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
+        ).load()
+        if (standByPrefs.enabled) {
+            try {
+                StandByMonitorService.sync(context, enabled = true)
+            } catch (cause: RuntimeException) {
+                Log.e(TAG, "Android blocked StandBy monitor restoration after boot.", cause)
+            }
+        }
 
         val preferences = context.getSharedPreferences(
             BootRestorePolicy.PREFERENCES_NAME,

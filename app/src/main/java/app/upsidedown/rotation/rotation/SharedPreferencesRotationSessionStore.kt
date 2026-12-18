@@ -30,23 +30,21 @@ class SharedPreferencesRotationSessionStore(
     }
 
     override fun save(session: ActiveRotationSession) {
-        val saved = preferences.edit()
+        preferences.edit()
             .putBoolean(KEY_ACTIVE, true)
             .putBoolean(KEY_AUTO_ROTATE, session.original.autoRotateEnabled)
             .putInt(KEY_USER_ROTATION, session.original.userRotation)
             .putString(KEY_MODE, session.mode.name)
-            .commit()
-        check(saved) { "Unable to persist the rotation session." }
+            .apply()
     }
 
     override fun clear() {
-        val cleared = preferences.edit()
+        preferences.edit()
             .remove(KEY_ACTIVE)
             .remove(KEY_AUTO_ROTATE)
             .remove(KEY_USER_ROTATION)
             .remove(KEY_MODE)
-            .commit()
-        check(cleared) { "Unable to clear the rotation session." }
+            .apply()
     }
 
     private fun checkRequiredKeys() {
