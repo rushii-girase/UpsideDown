@@ -17,13 +17,15 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.transition.TransitionManager
 import android.view.GestureDetector
-import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.view.animation.AnimationUtils
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -33,11 +35,12 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import app.upsidedown.rotation.R
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 
-class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEventListener {
+class StandByActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var store: SharedPreferencesStandByPreferencesStore
     private lateinit var prefs: StandByPreferences
     private lateinit var flipper: ViewFlipper
@@ -45,19 +48,31 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     private lateinit var gestureDetector: GestureDetector
 
     private lateinit var dateView: TextView
+    private lateinit var faceDigital: View
+    private lateinit var faceStacked: View
+    private lateinit var faceFlip: FlipClockView
+    private lateinit var faceAnalog: AnalogClockFaceView
     private lateinit var hourView: TextView
     private lateinit var colonView: TextView
     private lateinit var minuteView: TextView
+    private lateinit var stackedHour: TextView
+    private lateinit var stackedMinute: TextView
     private lateinit var alarmPill: View
     private lateinit var alarmDot: View
     private lateinit var alarmText: TextView
+    private lateinit var deskNoteText: TextView
+
+    private lateinit var calendarCard: View
+    private lateinit var miniCalendar: MiniCalendarView
     private lateinit var batteryCard: View
     private lateinit var batteryPercent: TextView
     private lateinit var batteryState: TextView
     private lateinit var batteryBar: ProgressBar
-    private lateinit var notificationsCard: View
-    private lateinit var privateBadge: TextView
-    private lateinit var notifList: LinearLayout
+    private lateinit var progressRow: View
+    private lateinit var dayProgressLabel: TextView
+    private lateinit var dayProgressBar: ProgressBar
+    private lateinit var yearProgressLabel: TextView
+    private lateinit var yearProgressBar: ProgressBar
 
     private lateinit var mediaDate: TextView
     private lateinit var mediaHour: TextView
@@ -66,7 +81,6 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     private lateinit var mediaCard: View
     private lateinit var mediaTitle: TextView
     private lateinit var mediaArtist: TextView
-    private lateinit var mediaProgress: ProgressBar
     private lateinit var mediaPlayPause: MaterialButton
 
     private lateinit var focusRing: FocusRingView
@@ -75,6 +89,7 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     private lateinit var focusToggle: MaterialButton
     private lateinit var focusPresetButtons: Map<Int, MaterialButton>
 
+    private lateinit var dotsContainer: ViewGroup
     private lateinit var dots: List<View>
 
     private var sensorManager: SensorManager? = null
@@ -87,8 +102,14 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     private val handler = Handler(Looper.getMainLooper())
     private val clockRunnable = object : Runnable {
         override fun run() {
-            updateClockAndAlarm()
-            handler.postDelayed(this, 10_000L)
+            updateClockAndWidgets()
+            val now = System.currentTimeMillis()
+            val delay = if (prefs.clockStyle == StandByClockStyle.ANALOG) {
+                1000L - (now % 1000L)
+            } else {
+                60_000L - (now % 60_000L)
+            }
+            handler.postDelayed(this, delay.coerceAtLeast(100L))
         }
     }
     private val pixelShiftRunnable = object : Runnable {
@@ -103,9 +124,7 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
             if (focusState.isRunning) {
                 focusState = focusState.tick(1)
                 renderFocus()
-                if (focusState.isRunning) {
-                    handler.postDelayed(this, 1000L)
-                }
+                if (focusState.isRunning) handler.postDelayed(this, 1000L)
             }
         }
     }
@@ -152,17 +171,15 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     override fun onStart() {
         super.onStart()
         isVisible = true
+        StandByMonitorService.cancelFullScreenNotification(this)
         prefs = store.load()
-        applyTheme()
-        applyClockStyle()
+        applyClockFace()
         applyVisibilityPrefs()
-        updateClockAndAlarm()
-        renderNotifications()
-        renderMedia()
+        applyTheme()
+        updateClockAndWidgets()
         renderFocus()
         updateDots()
 
-        StandByDataHub.addListener(this)
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_USER_PRESENT)
@@ -188,7 +205,6 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
 
     override fun onStop() {
         isVisible = false
-        StandByDataHub.removeListener(this)
         if (receiversRegistered) {
             unregisterReceiver(systemReceiver)
             receiversRegistered = false
@@ -201,13 +217,6 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         gestureDetector.onTouchEvent(ev)
         return super.dispatchTouchEvent(ev)
-    }
-
-    override fun onStandByDataChanged() {
-        runOnUiThread {
-            renderNotifications()
-            renderMedia()
-        }
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
@@ -225,19 +234,31 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
         flipper = findViewById(R.id.standby_flipper)
         shiftContainer = findViewById(R.id.standby_shift_container)
         dateView = findViewById(R.id.standby_date)
+        faceDigital = findViewById(R.id.face_digital)
+        faceStacked = findViewById(R.id.face_stacked)
+        faceFlip = findViewById(R.id.face_flip)
+        faceAnalog = findViewById(R.id.face_analog)
         hourView = findViewById(R.id.standby_hour)
         colonView = findViewById(R.id.standby_colon)
         minuteView = findViewById(R.id.standby_minute)
+        stackedHour = findViewById(R.id.stacked_hour)
+        stackedMinute = findViewById(R.id.stacked_minute)
         alarmPill = findViewById(R.id.standby_alarm_pill)
         alarmDot = findViewById(R.id.standby_alarm_dot)
         alarmText = findViewById(R.id.standby_alarm_text)
+        deskNoteText = findViewById(R.id.standby_desk_note_text)
+
+        calendarCard = findViewById(R.id.standby_calendar_card)
+        miniCalendar = findViewById(R.id.standby_mini_calendar)
         batteryCard = findViewById(R.id.standby_battery_card)
         batteryPercent = findViewById(R.id.standby_battery_percent)
         batteryState = findViewById(R.id.standby_battery_state)
         batteryBar = findViewById(R.id.standby_battery_bar)
-        notificationsCard = findViewById(R.id.standby_notifications_card)
-        privateBadge = findViewById(R.id.standby_private_badge)
-        notifList = findViewById(R.id.standby_notif_list)
+        progressRow = findViewById(R.id.standby_progress_row)
+        dayProgressLabel = findViewById(R.id.standby_day_progress_label)
+        dayProgressBar = findViewById(R.id.standby_day_progress_bar)
+        yearProgressLabel = findViewById(R.id.standby_year_progress_label)
+        yearProgressBar = findViewById(R.id.standby_year_progress_bar)
 
         mediaDate = findViewById(R.id.standby_media_date)
         mediaHour = findViewById(R.id.standby_media_hour)
@@ -246,7 +267,6 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
         mediaCard = findViewById(R.id.standby_media_card)
         mediaTitle = findViewById(R.id.standby_media_title)
         mediaArtist = findViewById(R.id.standby_media_artist)
-        mediaProgress = findViewById(R.id.standby_media_progress)
         mediaPlayPause = findViewById(R.id.standby_media_play_pause)
 
         focusRing = findViewById(R.id.standby_focus_ring)
@@ -260,6 +280,7 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
             60 to findViewById(R.id.focus_preset_60)
         )
 
+        dotsContainer = findViewById(R.id.standby_dots)
         dots = listOf(
             findViewById(R.id.dot_0),
             findViewById(R.id.dot_1),
@@ -270,6 +291,7 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     private fun setupGestures() {
         gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDoubleTap(e: MotionEvent): Boolean {
+                sendBroadcast(Intent(StandByMonitorService.ACTION_USER_DISMISSED).setPackage(packageName))
                 finish()
                 return true
             }
@@ -283,7 +305,16 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
                 val start = e1 ?: return false
                 val dx = e2.x - start.x
                 if (abs(dx) > 100f && abs(dx) > abs(e2.y - start.y)) {
-                    if (dx < 0) showNextPanel() else showPreviousPanel()
+                    if (dx < 0) {
+                        flipper.inAnimation = AnimationUtils.loadAnimation(this@StandByActivity, R.anim.standby_in_from_right)
+                        flipper.outAnimation = AnimationUtils.loadAnimation(this@StandByActivity, R.anim.standby_out_to_left)
+                        flipper.showNext()
+                    } else {
+                        flipper.inAnimation = AnimationUtils.loadAnimation(this@StandByActivity, R.anim.standby_in_from_left)
+                        flipper.outAnimation = AnimationUtils.loadAnimation(this@StandByActivity, R.anim.standby_out_to_right)
+                        flipper.showPrevious()
+                    }
+                    updateDots()
                     return true
                 }
                 return false
@@ -292,9 +323,10 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     }
 
     private fun setupButtons() {
-        findViewById<View>(R.id.standby_media_prev).setOnClickListener { StandByDataHub.skipPrevious(this) }
-        mediaPlayPause.setOnClickListener { StandByDataHub.playPause(this) }
-        findViewById<View>(R.id.standby_media_next).setOnClickListener { StandByDataHub.skipNext(this) }
+        findViewById<View>(R.id.standby_media_prev).setOnClickListener { StandByMediaController.skipPrevious(this) }
+        mediaPlayPause.setOnClickListener { StandByMediaController.playPause(this) }
+        findViewById<View>(R.id.standby_media_next).setOnClickListener { StandByMediaController.skipNext(this) }
+
         focusPresetButtons.forEach { (minutes, button) ->
             button.setOnClickListener {
                 handler.removeCallbacks(focusRunnable)
@@ -316,32 +348,21 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
         }
     }
 
-    private fun showNextPanel() {
-        flipper.showNext()
-        updateDots()
-    }
-
-    private fun showPreviousPanel() {
-        flipper.showPrevious()
-        updateDots()
+    private fun applyClockFace() {
+        faceDigital.visibility = if (prefs.clockStyle == StandByClockStyle.DIGITAL) View.VISIBLE else View.GONE
+        faceStacked.visibility = if (prefs.clockStyle == StandByClockStyle.STACKED) View.VISIBLE else View.GONE
+        faceFlip.visibility = if (prefs.clockStyle == StandByClockStyle.FLIP) View.VISIBLE else View.GONE
+        faceAnalog.visibility = if (prefs.clockStyle == StandByClockStyle.ANALOG) View.VISIBLE else View.GONE
     }
 
     private fun applyVisibilityPrefs() {
-        batteryCard.visibility = if (prefs.showBatteryAndAlarm) View.VISIBLE else View.GONE
+        calendarCard.visibility = if (prefs.showCalendar) View.VISIBLE else View.GONE
+        batteryCard.visibility = if (prefs.showBatteryAndAlarm || prefs.showDayYearProgress) View.VISIBLE else View.GONE
         alarmPill.visibility = if (prefs.showBatteryAndAlarm) View.VISIBLE else View.GONE
-        notificationsCard.visibility = if (prefs.showNotifications) View.VISIBLE else View.GONE
-        privateBadge.visibility = View.VISIBLE
-    }
-
-    private fun applyClockStyle() {
-        val sizeSp = when (prefs.clockStyle) {
-            StandByClockStyle.DIGITAL -> 96f
-            StandByClockStyle.MINIMAL -> 108f
-            StandByClockStyle.COMPACT -> 72f
-        }
-        hourView.textSize = sizeSp
-        colonView.textSize = sizeSp
-        minuteView.textSize = sizeSp
+        progressRow.visibility = if (prefs.showDayYearProgress) View.VISIBLE else View.GONE
+        val note = prefs.deskNote.trim()
+        deskNoteText.text = note
+        deskNoteText.visibility = if (note.isNotEmpty()) View.VISIBLE else View.GONE
     }
 
     private fun isNightRedActive(): Boolean = prefs.nightRedMode && (lightSensor == null || isDarkRoom)
@@ -358,33 +379,44 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
         hourView.setTextColor(ink)
         colonView.setTextColor(accent)
         minuteView.setTextColor(ink)
+        stackedHour.setTextColor(ink)
+        stackedMinute.setTextColor(accent)
+        faceFlip.setColors(accent, ink, surface, border)
+        faceAnalog.setColors(accent, ink, muted, surface, border)
+        miniCalendar.setColors(accent, ink, muted)
+
         alarmDot.backgroundTintList = ColorStateList.valueOf(accent)
         alarmText.setTextColor(ink)
+        deskNoteText.setTextColor(muted)
         batteryPercent.setTextColor(ink)
         batteryState.setTextColor(muted)
         batteryBar.progressTintList = ColorStateList.valueOf(accent)
+        dayProgressLabel.setTextColor(muted)
+        dayProgressBar.progressTintList = ColorStateList.valueOf(accent)
+        yearProgressLabel.setTextColor(muted)
+        yearProgressBar.progressTintList = ColorStateList.valueOf(accent)
+
         mediaDate.setTextColor(muted)
         mediaHour.setTextColor(ink)
         mediaColon.setTextColor(accent)
         mediaMinute.setTextColor(ink)
         mediaTitle.setTextColor(ink)
         mediaArtist.setTextColor(muted)
-        mediaProgress.progressTintList = ColorStateList.valueOf(accent)
+        mediaPlayPause.backgroundTintList = ColorStateList.valueOf(accent)
+        mediaPlayPause.setTextColor(Color.BLACK)
+
         focusLabel.setTextColor(muted)
         focusTime.setTextColor(ink)
         focusRing.setColors(accent, border)
         focusToggle.backgroundTintList = ColorStateList.valueOf(accent)
         focusToggle.setTextColor(Color.BLACK)
-        mediaPlayPause.backgroundTintList = ColorStateList.valueOf(accent)
-        mediaPlayPause.setTextColor(Color.BLACK)
-
         focusPresetButtons.forEach { (minutes, button) ->
             val selected = focusState.totalSeconds == minutes * 60
             button.backgroundTintList = ColorStateList.valueOf(if (selected) accent else surface)
             button.setTextColor(if (selected) Color.BLACK else muted)
         }
 
-        listOf(alarmPill, batteryCard, notificationsCard, mediaCard).forEach { view ->
+        listOf(alarmPill, calendarCard, batteryCard, mediaCard).forEach { view ->
             (view.background?.mutate() as? GradientDrawable)?.apply {
                 setColor(surface)
                 setStroke((1 * resources.displayMetrics.density).toInt(), border)
@@ -394,6 +426,7 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
     }
 
     private fun updateDots() {
+        TransitionManager.beginDelayedTransition(dotsContainer)
         val current = flipper.displayedChild
         val accent = Color.parseColor(prefs.effectiveAccentHex(isNightRedActive()))
         val inactive = if (isNightRedActive()) Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX) else ContextCompat.getColor(this, R.color.oled_border)
@@ -407,18 +440,37 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
         }
     }
 
-    private fun updateClockAndAlarm() {
-        val now = Date()
+    private fun updateClockAndWidgets() {
+        val cal = Calendar.getInstance()
+        val now = cal.time
         val is24 = android.text.format.DateFormat.is24HourFormat(this)
         val hourText = SimpleDateFormat(if (is24) "HH" else "hh", Locale.getDefault()).format(now)
         val minuteText = SimpleDateFormat("mm", Locale.getDefault()).format(now)
+        val dateText = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(now).uppercase(Locale.getDefault())
+
+        dateView.text = dateText
         hourView.text = hourText
         minuteView.text = minuteText
-        val dateText = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(now).uppercase(Locale.getDefault())
-        dateView.text = dateText
+        stackedHour.text = hourText
+        stackedMinute.text = minuteText
+        faceFlip.setTimeText(hourText, minuteText)
+        faceAnalog.setTime(cal)
+        miniCalendar.setDate(cal)
+
         mediaDate.text = dateText
         mediaHour.text = hourText
         mediaMinute.text = minuteText
+
+        val dayPct = StandByProgressPolicy.dayProgressPercent(
+            cal.get(Calendar.HOUR_OF_DAY),
+            cal.get(Calendar.MINUTE)
+        )
+        val isLeap = cal.getActualMaximum(Calendar.DAY_OF_YEAR) == 366
+        val yearPct = StandByProgressPolicy.yearProgressPercent(cal.get(Calendar.DAY_OF_YEAR), isLeap)
+        dayProgressLabel.text = "${getString(R.string.standby_day_label)} $dayPct%"
+        dayProgressBar.progress = dayPct
+        yearProgressLabel.text = "${getString(R.string.standby_year_label)} $yearPct%"
+        yearProgressBar.progress = yearPct
 
         val alarm = getSystemService(AlarmManager::class.java)?.nextAlarmClock
         alarmText.text = if (alarm != null) {
@@ -434,90 +486,17 @@ class StandByActivity : AppCompatActivity(), StandByDataHub.Listener, SensorEven
         val percent = if (level >= 0) (level * 100 / scale) else 0
         val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
         val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+        val plugged = StandByBatteryFormatter.pluggedLabel(intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0))
+        val temp = StandByBatteryFormatter.formatTemperatureCelsius(intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0))
+
         batteryPercent.text = "$percent%"
         batteryBar.progress = percent
-        batteryState.text = getString(if (charging) R.string.standby_charging else R.string.standby_discharging)
-    }
-
-    private fun renderNotifications() {
-        notifList.removeAllViews()
-        val accessGranted = StandByDataHub.isNotificationAccessEnabled(this)
-        val nightRed = isNightRedActive()
-        val mutedColor = if (nightRed) Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX) else ContextCompat.getColor(this, R.color.oled_muted)
-        val inkColor = if (nightRed) Color.parseColor(StandByAccent.NIGHT_RED_HEX) else ContextCompat.getColor(this, R.color.oled_ink)
-        val accentColor = Color.parseColor(prefs.effectiveAccentHex(nightRed))
-
-        if (!accessGranted) {
-            notifList.addView(TextView(this).apply {
-                text = getString(R.string.standby_enable_notification_access)
-                setTextColor(mutedColor)
-                textSize = 13f
-            })
-            return
+        val details = buildList {
+            add(getString(if (charging) R.string.standby_charging else R.string.standby_discharging))
+            if (plugged != null) add(plugged)
+            if (temp != null) add(temp)
         }
-        val items = StandByNotificationFilter.filterForSummary(StandByDataHub.rawNotifications)
-        if (items.isEmpty()) {
-            notifList.addView(TextView(this).apply {
-                text = getString(R.string.standby_no_notifications)
-                setTextColor(mutedColor)
-                textSize = 13f
-            })
-            return
-        }
-        val density = resources.displayMetrics.density
-        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-        items.forEach { item ->
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, (4 * density).toInt(), 0, (4 * density).toInt())
-            }
-            val dot = View(this).apply {
-                layoutParams = LinearLayout.LayoutParams((7 * density).toInt(), (7 * density).toInt())
-                background = ContextCompat.getDrawable(this@StandByActivity, R.drawable.bg_status_dot)
-                backgroundTintList = ColorStateList.valueOf(accentColor)
-            }
-            val countText = if (item.count > 1) "${item.count} new" else "1 new"
-            val label = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = (10 * density).toInt()
-                }
-                text = "${item.appLabel}  ·  $countText"
-                setTextColor(inkColor)
-                textSize = 13f
-                maxLines = 1
-            }
-            val time = TextView(this).apply {
-                text = timeFormat.format(Date(item.timestampMillis))
-                setTextColor(mutedColor)
-                textSize = 12f
-                fontFeatureSettings = "tnum"
-            }
-            row.addView(dot)
-            row.addView(label)
-            row.addView(time)
-            notifList.addView(row)
-        }
-    }
-
-    private fun renderMedia() {
-        val snapshot = StandByDataHub.mediaSnapshot
-        if (snapshot == null) {
-            mediaTitle.text = getString(R.string.standby_nothing_playing)
-            mediaArtist.text = getString(R.string.standby_media_keys_hint)
-            mediaProgress.visibility = View.GONE
-            mediaPlayPause.text = "Play / Pause"
-            return
-        }
-        mediaTitle.text = snapshot.title
-        mediaArtist.text = snapshot.artist
-        if (snapshot.durationMs > 0) {
-            mediaProgress.visibility = View.VISIBLE
-            mediaProgress.progress = ((snapshot.positionMs * 100L) / snapshot.durationMs).toInt().coerceIn(0, 100)
-        } else {
-            mediaProgress.visibility = View.GONE
-        }
-        mediaPlayPause.text = if (snapshot.isPlaying) getString(R.string.standby_pause) else "Play"
+        batteryState.text = details.joinToString(" · ")
     }
 
     private fun renderFocus() {

@@ -8,25 +8,26 @@ import org.junit.Test
 class StandByTriggerPolicyTest {
 
     @Test
-    fun launchesOnlyWhenEnabledLockedLandscapeInteractiveAndNotShowing() {
+    fun launchesWhenEnabledLockedLandscapeAndNotSuppressed() {
         assertTrue(
             StandByTriggerPolicy.shouldLaunch(
                 enabled = true,
                 isKeyguardLocked = true,
                 isLandscape = true,
-                isScreenInteractive = true,
-                isAlreadyShowing = false
+                isAlreadyShowing = false,
+                nowMs = 10_000L,
+                suppressedUntilMs = 5_000L
             )
         )
     }
 
     @Test
-    fun doesNotLaunchWhenDisabledOrUnlockedOrPortraitOrAlreadyShowing() {
-        assertFalse(StandByTriggerPolicy.shouldLaunch(false, true, true, true, false))
-        assertFalse(StandByTriggerPolicy.shouldLaunch(true, false, true, true, false))
-        assertFalse(StandByTriggerPolicy.shouldLaunch(true, true, false, true, false))
-        assertFalse(StandByTriggerPolicy.shouldLaunch(true, true, true, false, false))
-        assertFalse(StandByTriggerPolicy.shouldLaunch(true, true, true, true, true))
+    fun doesNotLaunchWhenDisabledUnlockedPortraitShowingOrCoolingDown() {
+        assertFalse(StandByTriggerPolicy.shouldLaunch(false, true, true, false))
+        assertFalse(StandByTriggerPolicy.shouldLaunch(true, false, true, false))
+        assertFalse(StandByTriggerPolicy.shouldLaunch(true, true, false, false))
+        assertFalse(StandByTriggerPolicy.shouldLaunch(true, true, true, true))
+        assertFalse(StandByTriggerPolicy.shouldLaunch(true, true, true, false, nowMs = 4_000L, suppressedUntilMs = 10_000L))
     }
 
     @Test
@@ -40,6 +41,14 @@ class StandByTriggerPolicyTest {
         assertTrue(StandByTriggerPolicy.isLandscapeAngle(270))
         assertTrue(StandByTriggerPolicy.isLandscapeAngle(240))
         assertTrue(StandByTriggerPolicy.isLandscapeAngle(300))
+    }
+
+    @Test
+    fun detectsLandscapeGravityFromAccelerometer() {
+        assertTrue(StandByTriggerPolicy.isLandscapeGravity(9.5f, 0.8f))
+        assertTrue(StandByTriggerPolicy.isLandscapeGravity(-9.2f, 1.0f))
+        assertFalse(StandByTriggerPolicy.isLandscapeGravity(0.5f, 9.6f))
+        assertFalse(StandByTriggerPolicy.isLandscapeGravity(5.0f, 5.0f))
     }
 
     @Test

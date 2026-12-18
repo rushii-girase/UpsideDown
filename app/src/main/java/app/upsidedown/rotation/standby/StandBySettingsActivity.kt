@@ -1,11 +1,17 @@
 package app.upsidedown.rotation.standby
 
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import java.util.Calendar
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -15,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.textfield.TextInputEditText
 import app.upsidedown.rotation.R
 
 class StandBySettingsActivity : AppCompatActivity() {
@@ -22,19 +29,26 @@ class StandBySettingsActivity : AppCompatActivity() {
     private lateinit var prefs: StandByPreferences
 
     private lateinit var masterSwitch: MaterialSwitch
-    private lateinit var showNotificationsSwitch: MaterialSwitch
+    private lateinit var showCalendarSwitch: MaterialSwitch
+    private lateinit var dayYearSwitch: MaterialSwitch
     private lateinit var batteryAlarmSwitch: MaterialSwitch
     private lateinit var nightRedSwitch: MaterialSwitch
     private lateinit var pixelShiftSwitch: MaterialSwitch
+    private lateinit var deskNoteInput: TextInputEditText
     private lateinit var swatchContainer: LinearLayout
     private lateinit var accentLabel: TextView
     private lateinit var previewStyleLabel: TextView
+    private lateinit var previewFaceDigital: View
+    private lateinit var previewFaceStacked: View
+    private lateinit var previewFaceFlip: FlipClockView
+    private lateinit var previewFaceAnalog: AnalogClockFaceView
     private lateinit var previewColon: TextView
+    private lateinit var previewStackedMinute: TextView
     private lateinit var previewBatteryBar: View
     private lateinit var previewNotifDot: View
-    private lateinit var notificationAccessStatus: TextView
-    private lateinit var restrictedHint: TextView
-    private lateinit var overlayHint: TextView
+    private lateinit var previewNoteText: TextView
+    private lateinit var overlayCard: View
+    private lateinit var fullScreenCard: View
     private lateinit var styleButtons: Map<StandByClockStyle, MaterialButton>
 
     private var swatchViews = mutableMapOf<StandByAccent, FrameLayout>()
@@ -50,28 +64,51 @@ class StandBySettingsActivity : AppCompatActivity() {
         prefs = store.load()
 
         masterSwitch = findViewById(R.id.standby_master_switch)
-        showNotificationsSwitch = findViewById(R.id.switch_show_notifications)
+        showCalendarSwitch = findViewById(R.id.switch_show_calendar)
+        dayYearSwitch = findViewById(R.id.switch_day_year_progress)
         batteryAlarmSwitch = findViewById(R.id.switch_battery_alarm)
         nightRedSwitch = findViewById(R.id.switch_night_red)
         pixelShiftSwitch = findViewById(R.id.switch_pixel_shift)
+        deskNoteInput = findViewById(R.id.standby_desk_note_input)
         swatchContainer = findViewById(R.id.standby_swatch_container)
         accentLabel = findViewById(R.id.standby_accent_label)
         previewStyleLabel = findViewById(R.id.preview_style_label)
+        previewFaceDigital = findViewById(R.id.preview_face_digital)
+        previewFaceStacked = findViewById(R.id.preview_face_stacked)
+        previewFaceFlip = findViewById(R.id.preview_face_flip)
+        previewFaceAnalog = findViewById(R.id.preview_face_analog)
         previewColon = findViewById(R.id.preview_colon)
+        previewStackedMinute = findViewById(R.id.preview_stacked_minute)
         previewBatteryBar = findViewById(R.id.preview_battery_bar)
         previewNotifDot = findViewById(R.id.preview_notif_dot)
-        notificationAccessStatus = findViewById(R.id.standby_notification_access_status)
-        restrictedHint = findViewById(R.id.standby_restricted_hint)
-        overlayHint = findViewById(R.id.standby_overlay_hint)
+        previewNoteText = findViewById(R.id.preview_note_text)
+        overlayCard = findViewById(R.id.standby_overlay_card)
+        fullScreenCard = findViewById(R.id.standby_fullscreen_card)
+        previewFaceFlip.setTimeText("10", "42")
+        previewFaceAnalog.setTime(Calendar.getInstance())
         styleButtons = mapOf(
             StandByClockStyle.DIGITAL to findViewById(R.id.clock_style_digital),
-            StandByClockStyle.MINIMAL to findViewById(R.id.clock_style_minimal),
-            StandByClockStyle.COMPACT to findViewById(R.id.clock_style_compact)
+            StandByClockStyle.STACKED to findViewById(R.id.clock_style_stacked),
+            StandByClockStyle.FLIP to findViewById(R.id.clock_style_flip),
+            StandByClockStyle.ANALOG to findViewById(R.id.clock_style_analog)
         )
 
         findViewById<View>(R.id.standby_back_button).setOnClickListener { finish() }
-        findViewById<View>(R.id.standby_notification_access_card).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        overlayCard.setOnClickListener {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivity(intent)
+        }
+        fullScreenCard.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+            }
         }
         findViewById<View>(R.id.standby_preview_button).setOnClickListener {
             startActivity(Intent(this, StandByActivity::class.java))
@@ -84,24 +121,10 @@ class StandBySettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        val accessGranted = StandByDataHub.isNotificationAccessEnabled(this)
-        notificationAccessStatus.text = getString(
-            if (accessGranted) R.string.standby_granted else R.string.standby_setup_required
-        )
-        notificationAccessStatus.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (accessGranted) R.color.on_primary_container else R.color.on_surface_variant
-            )
-        )
-        notificationAccessStatus.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(
-                this,
-                if (accessGranted) R.color.primary_container else R.color.surface_container_high
-            )
-        )
-        restrictedHint.visibility = if (accessGranted) View.GONE else View.VISIBLE
-        overlayHint.visibility = if (Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
+        overlayCard.visibility = if (Settings.canDrawOverlays(this)) View.GONE else View.VISIBLE
+        val needsFullScreen = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+            !getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+        fullScreenCard.visibility = if (needsFullScreen) View.VISIBLE else View.GONE
     }
 
     private fun buildSwatches() {
@@ -145,9 +168,13 @@ class StandBySettingsActivity : AppCompatActivity() {
             updatePrefs(prefs.copy(enabled = checked))
             StandByMonitorService.sync(this, checked)
         }
-        showNotificationsSwitch.setOnCheckedChangeListener { _, checked ->
+        showCalendarSwitch.setOnCheckedChangeListener { _, checked ->
             if (binding) return@setOnCheckedChangeListener
-            updatePrefs(prefs.copy(showNotifications = checked))
+            updatePrefs(prefs.copy(showCalendar = checked))
+        }
+        dayYearSwitch.setOnCheckedChangeListener { _, checked ->
+            if (binding) return@setOnCheckedChangeListener
+            updatePrefs(prefs.copy(showDayYearProgress = checked))
         }
         batteryAlarmSwitch.setOnCheckedChangeListener { _, checked ->
             if (binding) return@setOnCheckedChangeListener
@@ -161,6 +188,17 @@ class StandBySettingsActivity : AppCompatActivity() {
             if (binding) return@setOnCheckedChangeListener
             updatePrefs(prefs.copy(pixelShiftEnabled = checked))
         }
+        deskNoteInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (binding) return
+                val nextNote = s?.toString().orEmpty()
+                prefs = prefs.copy(deskNote = nextNote)
+                store.save(prefs)
+                previewNoteText.text = nextNote.trim().ifEmpty { "DEC · W51" }
+            }
+        })
         styleButtons.forEach { (style, button) ->
             button.setOnClickListener { updatePrefs(prefs.copy(clockStyle = style)) }
         }
@@ -175,18 +213,35 @@ class StandBySettingsActivity : AppCompatActivity() {
     private fun render() {
         binding = true
         masterSwitch.isChecked = prefs.enabled
-        showNotificationsSwitch.isChecked = prefs.showNotifications
+        showCalendarSwitch.isChecked = prefs.showCalendar
+        dayYearSwitch.isChecked = prefs.showDayYearProgress
         batteryAlarmSwitch.isChecked = prefs.showBatteryAndAlarm
         nightRedSwitch.isChecked = prefs.nightRedMode
         pixelShiftSwitch.isChecked = prefs.pixelShiftEnabled
+        if (deskNoteInput.text?.toString() != prefs.deskNote) {
+            deskNoteInput.setText(prefs.deskNote)
+        }
         binding = false
 
         val accentColor = Color.parseColor(prefs.effectiveAccentHex())
+        val inkColor = ContextCompat.getColor(this, R.color.oled_ink)
+        val mutedColor = ContextCompat.getColor(this, R.color.oled_muted)
+        val surfaceColor = ContextCompat.getColor(this, R.color.oled_surface)
+        val borderColor = ContextCompat.getColor(this, R.color.oled_border)
+
         accentLabel.text = getString(prefs.accent.labelRes)
         previewStyleLabel.text = getString(prefs.clockStyle.labelRes)
         previewColon.setTextColor(accentColor)
+        previewStackedMinute.setTextColor(accentColor)
+        previewFaceFlip.setColors(accentColor, inkColor, surfaceColor, borderColor)
+        previewFaceAnalog.setColors(accentColor, inkColor, mutedColor, surfaceColor, borderColor)
+        previewFaceDigital.visibility = if (prefs.clockStyle == StandByClockStyle.DIGITAL) View.VISIBLE else View.GONE
+        previewFaceStacked.visibility = if (prefs.clockStyle == StandByClockStyle.STACKED) View.VISIBLE else View.GONE
+        previewFaceFlip.visibility = if (prefs.clockStyle == StandByClockStyle.FLIP) View.VISIBLE else View.GONE
+        previewFaceAnalog.visibility = if (prefs.clockStyle == StandByClockStyle.ANALOG) View.VISIBLE else View.GONE
         previewBatteryBar.setBackgroundColor(accentColor)
         previewNotifDot.backgroundTintList = ColorStateList.valueOf(accentColor)
+        previewNoteText.text = prefs.deskNote.trim().ifEmpty { "DEC · W51" }
 
         swatchViews.forEach { (accent, wrapper) ->
             val ring = wrapper.findViewWithTag<View>("ring")

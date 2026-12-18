@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
@@ -117,7 +116,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/commissioner"
-                        android:text="@string/standby_clock_digital"
+                        android:text="@string/standby_clock_stacked"
                         android:textColor="@color/primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -146,12 +145,13 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/commissioner"
                             android:letterSpacing="0.08"
-                            android:text="FRI, DEC 18"
+                            android:text="SAT, DEC 19"
                             android:textColor="@color/oled_muted"
                             android:textSize="10sp"
                             android:textStyle="bold" />
 
                         <LinearLayout
+                            android:id="@+id/preview_face_digital"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal">
@@ -188,10 +188,56 @@
                                 android:textSize="34sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/preview_face_stacked"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:id="@+id/preview_stacked_hour"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/red_hat_display"
+                                android:fontFeatureSettings="tnum"
+                                android:includeFontPadding="false"
+                                android:text="10"
+                                android:textColor="@color/oled_ink"
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/preview_stacked_minute"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/red_hat_display"
+                                android:fontFeatureSettings="tnum"
+                                android:includeFontPadding="false"
+                                android:text="42"
+                                android:textColor="@color/primary"
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <app.upsidedown.rotation.standby.FlipClockView
+                            android:id="@+id/preview_face_flip"
+                            android:layout_width="112dp"
+                            android:layout_height="56dp"
+                            android:layout_marginTop="4dp"
+                            android:visibility="gone" />
+
+                        <app.upsidedown.rotation.standby.AnalogClockFaceView
+                            android:id="@+id/preview_face_analog"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:layout_marginTop="4dp"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <LinearLayout
-                        android:layout_width="120dp"
+                        android:layout_width="124dp"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
@@ -244,11 +290,14 @@
                                 android:background="@drawable/bg_status_dot" />
 
                             <TextView
+                                android:id="@+id/preview_note_text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
+                                android:ellipsize="end"
                                 android:fontFamily="@font/commissioner"
-                                android:text="2 new"
+                                android:maxLines="1"
+                                android:text="DEC · W51"
                                 android:textColor="@color/oled_muted"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -334,30 +383,90 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/standby_clock_digital" />
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:text="@string/standby_clock_digital"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/clock_style_minimal"
+                        android:id="@+id/clock_style_stacked"
                         style="@style/TonalActionButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="@string/standby_clock_minimal" />
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:text="@string/standby_clock_stacked"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/clock_style_compact"
+                        android:id="@+id/clock_style_flip"
                         style="@style/TonalActionButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
-                        android:text="@string/standby_clock_compact" />
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:text="@string/standby_clock_flip"
+                        android:textSize="12sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/clock_style_analog"
+                        style="@style/TonalActionButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:text="@string/standby_clock_analog"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Display & Privacy Toggles -->
+        <!-- Custom Desk Note Card -->
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GroupedCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/TitleMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/standby_desk_note" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/standby_desk_note_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/commissioner"
+                        android:hint="@string/standby_desk_note_hint"
+                        android:inputType="textCapSentences"
+                        android:maxLength="60"
+                        android:maxLines="1"
+                        android:textColor="@color/on_surface" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Display Toggles -->
         <com.google.android.material.card.MaterialCardView
             style="@style/GroupedCard"
             android:layout_width="match_parent"
@@ -381,12 +490,39 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="@font/commissioner"
-                        android:text="@string/standby_show_notifications"
+                        android:text="@string/standby_show_calendar"
                         android:textColor="@color/on_surface"
                         android:textSize="14sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switch_show_notifications"
+                        android:id="@+id/switch_show_calendar"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/outline_variant" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/commissioner"
+                        android:text="@string/standby_show_day_year"
+                        android:textColor="@color/on_surface"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch_day_year_progress"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -504,85 +640,69 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Notification Access Card -->
+        <!-- Overlay permission card if missing -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/standby_notification_access_card"
+            android:id="@+id/standby_overlay_card"
             style="@style/ModeTileCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
+            android:layout_marginTop="12dp"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:padding="16dp">
 
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    style="@style/TitleMedium"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingEnd="12dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
-                        android:text="@string/standby_notification_access"
-                        android:textColor="@color/on_surface"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
-                        android:text="@string/standby_notification_access_subtitle"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="12sp" />
-                </LinearLayout>
+                    android:text="@string/standby_overlay_card_title" />
 
                 <TextView
-                    android:id="@+id/standby_notification_access_status"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_status_pill"
+                    android:layout_marginTop="2dp"
                     android:fontFamily="@font/commissioner"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:text="@string/standby_setup_required"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:text="@string/standby_overlay_card_action"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Restricted settings hint -->
-        <TextView
-            android:id="@+id/standby_restricted_hint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:fontFamily="@font/commissioner"
-            android:text="@string/standby_restricted_settings_hint"
-            android:textColor="@color/on_surface_variant"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
-        <!-- Overlay hint if missing -->
-        <TextView
-            android:id="@+id/standby_overlay_hint"
+        <!-- Full-screen intent permission card (Android 14+) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/standby_fullscreen_card"
+            style="@style/ModeTileCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:fontFamily="@font/commissioner"
-            android:text="@string/standby_overlay_hint"
-            android:textColor="@color/on_surface_variant"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    style="@style/TitleMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/standby_fullscreen_card_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="@font/commissioner"
+                    android:text="@string/standby_fullscreen_card_action"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Preview Button -->
         <com.google.android.material.button.MaterialButton

@@ -21,8 +21,9 @@ enum class StandByAccent(val hex: String, val labelRes: Int) {
 
 enum class StandByClockStyle(val labelRes: Int) {
     DIGITAL(R.string.standby_clock_digital),
-    MINIMAL(R.string.standby_clock_minimal),
-    COMPACT(R.string.standby_clock_compact);
+    STACKED(R.string.standby_clock_stacked),
+    FLIP(R.string.standby_clock_flip),
+    ANALOG(R.string.standby_clock_analog);
 
     companion object {
         fun fromNameOrDefault(name: String?): StandByClockStyle =
@@ -33,12 +34,18 @@ enum class StandByClockStyle(val labelRes: Int) {
 data class StandByPreferences(
     val enabled: Boolean = false,
     val accent: StandByAccent = StandByAccent.TEAL,
-    val clockStyle: StandByClockStyle = StandByClockStyle.DIGITAL,
-    val showNotifications: Boolean = true,
+    val clockStyle: StandByClockStyle = StandByClockStyle.STACKED,
+    val showCalendar: Boolean = true,
+    val showDayYearProgress: Boolean = true,
     val showBatteryAndAlarm: Boolean = true,
+    val deskNote: String = "",
     val nightRedMode: Boolean = false,
     val pixelShiftEnabled: Boolean = true
 ) {
     fun effectiveAccentHex(nightRedActive: Boolean = nightRedMode): String =
         if (nightRedActive) StandByAccent.NIGHT_RED_HEX else accent.hex
+
+    companion object {
+        const val MAX_DESK_NOTE_LENGTH = 60
+    }
 }
