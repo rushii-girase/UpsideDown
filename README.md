@@ -1,6 +1,6 @@
 # UpsideDown
 
-UpsideDown is a lightweight, strictly **offline** Android utility for controlling screen rotation — now with an Apple-inspired **Landscape StandBy** lock-screen display.
+UpsideDown is a lightweight, strictly **offline** Android utility hub combining **Screen Rotation Control**, an Apple-inspired **Landscape StandBy** lock-screen display, and a no-root **Battery & Charging** monitor.
 
 - **No internet permission**, no ads, no accounts, no analytics, and no `NotificationListenerService`.
 - Requires **Android 8.0 (API 26)** or newer (Android Studio is not required).
@@ -8,6 +8,12 @@ UpsideDown is a lightweight, strictly **offline** Android utility for controllin
 ---
 
 ## Features
+
+### Tool Hub
+Launch straight into a clean dark Material 3 dashboard with live status cards for all three tools:
+- **Rotation control** — shows the active lock mode or stopped state.
+- **Landscape StandBy** — shows On/Off status, active clock face, and accent color.
+- **Battery & charging** — shows live battery percentage and charging state.
 
 ### Screen Rotation Control
 - Supports **Auto**, **Portrait**, **Landscape**, **Reverse portrait**, and **Reverse landscape**.
@@ -34,14 +40,21 @@ Turns your locked phone in landscape into a calm, pure `#000000` OLED bedside or
 - **OLED Pixel Shift:** Gently shifts content every minute to help prevent burn-in.
 - **Smooth Motion:** Directional slide+fade panel swipes, morphing pagination dots, live clock-style preview in Settings, and double-tap to close.
 
+### Battery & Charging *(no root, strictly offline)*
+- **Live Hero Card:** Device model, animated circular battery ring gauge with live wattage (`W`), charging speed & **Full in …** ETA strip, plus capacity, health, and technology summary.
+- **Live Telemetry Tiles (2×2):** Current (`mA`, with `CURRENT_AVERAGE` fallback), voltage (`mV`/`V`, normalized for OEMs reporting volts or microvolts), temperature (`°C`), and power (`W`).
+- **Interactive History Charts:** Pure-Canvas chart supporting **24h / 7d / 14d / 1mo / 3mo** ranges and **Level / Power / Current / Voltage / Temp** metrics, with coral temperature overlay, touch scrubbing, pinch-to-zoom, pan, and double-tap reset.
+- **Lifetime Analytics & CSV Export:** Tracks charge sessions, top-ups, average charge time, discharge rate (`%/hr`), and peak temperature, with local SQLite logging (event-driven + 60s throttle, Auto Mode unplugged-only, 95-day auto-prune) and SAF **CSV export**.
+- **Floating HUD Overlay:** Optional non-blocking overlay with a **3×3 anchor grid** and **Horizontal / Vertical** layout that pauses updates while the screen is off.
+
 ---
 
 ## Permissions
 
 UpsideDown keeps permissions minimal and strictly local:
 - **Modify system settings (`WRITE_SETTINGS`)** — applies your chosen rotation mode.
-- **Display over other apps (`SYSTEM_ALERT_WINDOW`)** — rotates locked apps/home screen and reliably opens StandBy over the lock screen.
-- **Notifications (`POST_NOTIFICATIONS`)** — keeps rotation controls and the StandBy monitor active.
+- **Display over other apps (`SYSTEM_ALERT_WINDOW`)** — rotates locked apps/home screen, opens StandBy over the lock screen, and shows the optional Floating Battery HUD.
+- **Notifications (`POST_NOTIFICATIONS`)** — keeps rotation controls, the StandBy monitor, local battery logging, and the floating HUD active.
 - **Full-screen notifications (`USE_FULL_SCREEN_INTENT`)** & **Wake lock (`WAKE_LOCK`)** — wakes and displays StandBy when locked in landscape.
 - **Run at startup (`RECEIVE_BOOT_COMPLETED`)** — restores active rotation/StandBy state after reboot.
 

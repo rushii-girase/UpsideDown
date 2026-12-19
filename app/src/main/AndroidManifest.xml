@@ -27,6 +27,28 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".RotationControlActivity"
+            android:exported="false" />
+        <activity
+            android:name=".battery.BatteryActivity"
+            android:exported="false" />
+        <service
+            android:name=".battery.BatteryLogService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled local offline battery telemetry logging." />
+        </service>
+        <service
+            android:name=".battery.BatteryHudService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled floating battery HUD overlay." />
+        </service>
         <service
             android:name=".service.RotationForegroundService"
             android:exported="false"
