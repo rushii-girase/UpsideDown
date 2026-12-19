@@ -1,0 +1,266 @@
+package app.upsidedown.rotation.widgets
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.Typeface
+import androidx.core.content.res.ResourcesCompat
+import app.upsidedown.rotation.R
+import app.upsidedown.rotation.battery.BatterySample
+
+object WidgetChartsBitmapRenderer {
+
+    /**
+     * Smooth 6h battery level sparkline with vertical gradient fill and active endpoint dot.
+     * Text hints are rendered as real XML TextViews so they are never stretched by launchers.
+     */
+    fun renderSparkline(
+        @Suppress("UNUSED_PARAMETER") context: Context,
+        samples: List<BatterySample>,
+        fallbackPercent: Int,
+        isCharging: Boolean,
+        accentColor: Int,
+        dischargeColor: Int = Color.parseColor("#E07A5F"),
+        widthPx: Int = 640,
+        heightPx: Int = 200
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val lineColor = if (isCharging) accentColor else dischargeColor
+        val padX = 20f
+        val padTop = 20f
+        val padBottom = 20f
+        val plotW = (widthPx - padX * 2f).coerceAtLeast(1f)
+        val plotH = (heightPx - padTop - padBottom).coerceAtLeast(1f)
+
+        // Subtle dashed horizontal baseline grid matching Stitch
+        val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#663F484A")
+            strokeWidth = 1.6f
+            pathEffect = DashPathEffect(floatArrayOf(8f, 8f), 0f)
+        }
+        canvas.drawLine(padX, padTop, widthPx - padX, padTop, gridPaint)
+        canvas.drawLine(padX, padTop + plotH / 2f, widthPx - padX, padTop + plotH / 2f, gridPaint)
+        canvas.drawLine(padX, padTop + plotH, widthPx - padX, padTop + plotH, gridPaint)
+
+        val points: List<Triple<Float, Float, Boolean>> = if (samples.size >= 2) {
+            val minP = (samples.minOf { it.levelPercent } - 5).coerceAtLeast(0).toFloat()
+            val maxP = (samples.maxOf { it.levelPercent } + 5).coerceAtMost(100).toFloat()
+            val span = (maxP - minP).coerceAtLeast(10f)
+            samples.mapIndexed { idx, s ->
+                val x = padX + (idx.toFloat() / samples.lastIndex.toFloat()) * plotW
+                val norm = ((s.levelPercent - minP) / span).coerceIn(0f, 1f)
+                val y = padTop + plotH - (norm * plotH)
+                Triple(x, y, s.isCharging)
+            }
+        } else {
+            val norm = (fallbackPercent.coerceIn(0, 100) / 100f)
+            val y = padTop + plotH - (norm * plotH)
+            listOf(Triple(padX, y, isCharging), Triple(widthPx - padX, y, isCharging))
+        }
+
+        // Draw two-tone cubic segments (discharging = coral, charging = accent)
+        val fillBottom = padTop + plotH
+        for (i in 1 until points.size) {
+            val prev = points[i - 1]
+            val cur = points[i]
+            val segColor = if (cur.third) accentColor else dischargeColor
+            val cx = (prev.first + cur.first) / 2f
+            val segLine = Path().apply {
+                moveTo(prev.first, prev.second)
+                cubicTo(cx, prev.second, cx, cur.second, cur.first, cur.second)
+            }
+            val segFill = Path(segLine).apply {
+                lineTo(cur.first, fillBottom)
+                lineTo(prev.first, fillBottom)
+                close()
+            }
+            val alphaTop = Color.argb(74, Color.red(segColor), Color.green(segColor), Color.blue(segColor))
+            val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(0f, padTop, 0f, fillBottom, alphaTop, Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            }
+            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 5f
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
+                color = segColor
+            }
+            canvas.drawPath(segFill, fillPaint)
+            canvas.drawPath(segLine, strokePaint)
+        }
+
+        // Endpoint glow dot (drawn cleanly with uniform scaleType="fitCenter")
+        val last = points.last()
+        val endColor = if (last.third) accentColor else dischargeColor
+        val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(90, Color.red(endColor), Color.green(endColor), Color.blue(endColor))
+        }
+        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = endColor }
+        canvas.drawCircle(last.first, last.second, 13f, haloPaint)
+        canvas.drawCircle(last.first, last.second, 6.5f, dotPaint)
+
+        return bitmap
+    }
+
+    /**
+     * 7-day stacked rounded vertical bars (Mobile = accent, Wi-Fi = #3F484A / #004F57 for today).
+     * Day labels are rendered as real XML TextViews below the ImageView so they stay crisp.
+     */
+    fun renderSevenDayBars(
+        @Suppress("UNUSED_PARAMETER") context: Context,
+        days: List<DailyDataPoint>,
+        accentColor: Int,
+        widthPx: Int = 640,
+        heightPx: Int = 200
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+
+        val padX = 18f
+        val padTop = 10f
+        val padBottom = 10f
+        val plotH = (heightPx - padTop - padBottom).coerceAtLeast(1f)
+
+        val count = if (days.isEmpty()) 7 else days.size
+        val slotW = (widthPx - padX * 2f) / count
+        val barW = (slotW * 0.44f).coerceIn(18f, 48f)
+        val maxTotal = days.maxOfOrNull { (it.mobileBytes + it.wifiBytes).toFloat() }?.coerceAtLeast(1f) ?: 1f
+
+        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#232829") }
+        val wifiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#3F484A") }
+        val wifiTodayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#004F57") }
+        val mobilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
+
+        for (i in 0 until count) {
+            val cx = padX + slotW * i + slotW / 2f
+            val left = cx - barW / 2f
+            val right = cx + barW / 2f
+            val bottom = padTop + plotH
+            val radius = barW / 3f
+
+            canvas.drawRoundRect(RectF(left, padTop, right, bottom), radius, radius, trackPaint)
+
+            val point = days.getOrNull(i)
+            val isToday = point?.isToday == true
+            if (point != null) {
+                val total = (point.mobileBytes + point.wifiBytes).toFloat()
+                if (total > 0f) {
+                    val totalH = (total / maxTotal * plotH).coerceAtLeast(10f)
+                    val top = bottom - totalH
+                    canvas.drawRoundRect(
+                        RectF(left, top, right, bottom),
+                        radius,
+                        radius,
+                        if (isToday) wifiTodayPaint else wifiPaint
+                    )
+                    val mobileH = (point.mobileBytes.toFloat() / total * totalH).coerceAtLeast(0f)
+                    if (mobileH > 2f) {
+                        canvas.drawRoundRect(
+                            RectF(left, bottom - mobileH, right, bottom),
+                            radius,
+                            radius,
+                            mobilePaint
+                        )
+                    }
+                }
+            }
+        }
+        return bitmap
+    }
+
+    /**
+     * Circular countdown ring for the Focus / Pomodoro widget with Red Hat Display time.
+     */
+    fun renderFocusRing(
+        context: Context,
+        remainingSeconds: Int,
+        totalSeconds: Int,
+        isRunning: Boolean,
+        accentColor: Int,
+        sizePx: Int = 200
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val stroke = sizePx * 0.068f
+        val inset = stroke * 0.9f
+        val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
+        val progress = if (totalSeconds > 0) {
+            (remainingSeconds.toFloat() / totalSeconds.toFloat()).coerceIn(0f, 1f)
+        } else 0f
+
+        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            color = Color.parseColor("#272B2B")
+        }
+        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke
+            strokeCap = Paint.Cap.ROUND
+            color = if (isRunning) accentColor else Color.parseColor("#6B7678")
+        }
+        canvas.drawArc(rect, 0f, 360f, false, trackPaint)
+        if (progress > 0f) {
+            canvas.drawArc(rect, -90f, progress * 360f, false, ringPaint)
+        }
+
+        val displayFont = ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+        val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            textSize = sizePx * 0.23f
+            typeface = Typeface.create(displayFont, Typeface.BOLD)
+            color = Color.parseColor("#E0E3E3")
+            fontFeatureSettings = "tnum"
+        }
+        val fm = timePaint.fontMetrics
+        val baseline = (sizePx / 2f) - (fm.ascent + fm.descent) / 2f
+        canvas.drawText(WidgetPolicy.formatTimerMmSs(remainingSeconds), sizePx / 2f, baseline, timePaint)
+        return bitmap
+    }
+
+    /**
+     * Crisp tabular Red Hat Display clock bitmap for StandBy Clock Strip & Smart Stack Clock card.
+     */
+    fun renderClockText(
+        context: Context,
+        timeText: String,
+        amPmText: String,
+        accentColor: Int,
+        widthPx: Int = 340,
+        heightPx: Int = 92
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val displayFont = ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+        val bodyFont = ResourcesCompat.getFont(context, R.font.commissioner) ?: Typeface.DEFAULT_BOLD
+
+        val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = heightPx * 0.78f
+            typeface = Typeface.create(displayFont, Typeface.BOLD)
+            color = Color.parseColor("#E0E3E3")
+            fontFeatureSettings = "tnum"
+        }
+        val fm = timePaint.fontMetrics
+        val baseline = (heightPx / 2f) - (fm.ascent + fm.descent) / 2f
+        canvas.drawText(timeText, 2f, baseline, timePaint)
+
+        if (amPmText.isNotBlank()) {
+            val timeW = timePaint.measureText(timeText)
+            val amPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = heightPx * 0.28f
+                typeface = Typeface.create(bodyFont, Typeface.BOLD)
+                color = accentColor
+            }
+            canvas.drawText(amPmText, timeW + 10f, baseline - 2f, amPaint)
+        }
+        return bitmap
+    }
+}

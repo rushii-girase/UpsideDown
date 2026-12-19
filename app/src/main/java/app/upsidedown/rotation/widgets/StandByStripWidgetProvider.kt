@@ -1,0 +1,93 @@
+package app.upsidedown.rotation.widgets
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.graphics.Color
+import android.os.Bundle
+import android.text.format.DateFormat
+import android.widget.RemoteViews
+import app.upsidedown.rotation.R
+import app.upsidedown.rotation.standby.StandBySettingsActivity
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class StandByStripWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val snapshot = WidgetDataLoader.load(context)
+        val style = WidgetPreferencesStore(
+            context.getSharedPreferences(WidgetPreferencesStore.PREFS_NAME, Context.MODE_PRIVATE)
+        ).loadGlobalStyle()
+        for (id in appWidgetIds) updateWidget(context, appWidgetManager, id, snapshot, style)
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        val style = WidgetPreferencesStore(
+            context.getSharedPreferences(WidgetPreferencesStore.PREFS_NAME, Context.MODE_PRIVATE)
+        ).loadGlobalStyle()
+        updateWidget(context, appWidgetManager, appWidgetId, WidgetDataLoader.load(context), style)
+    }
+
+    companion object {
+        fun updateWidget(
+            context: Context,
+            manager: AppWidgetManager,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig()
+        ) {
+            val opts = manager.getAppWidgetOptions(appWidgetId)
+            val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
+            val layoutRes = if (WidgetPolicy.isWideLayout(minW, 220)) {
+                R.layout.widget_standby_strip
+            } else {
+                R.layout.widget_standby_compact
+            }
+            val views = RemoteViews(context.packageName, layoutRes)
+            val bgRes = when (style.surface) {
+                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
+                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
+                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
+            }
+            val accentInt = Color.parseColor(style.accent.hex)
+            views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
+
+            val now = Date()
+            val is24h = DateFormat.is24HourFormat(context)
+            val timeStr = SimpleDateFormat(if (is24h) "HH:mm" else "h:mm", Locale.US).format(now)
+            val amPmStr = if (is24h) "" else SimpleDateFormat("a", Locale.US).format(now)
+            views.setImageViewBitmap(
+                R.id.sb_clock_img,
+                WidgetChartsBitmapRenderer.renderClockText(context, timeStr, amPmStr, accentInt)
+            )
+            views.setTextViewText(R.id.sb_battery, "${snapshot.batteryPercent}%")
+            views.setTextViewText(R.id.sb_state, if (snapshot.standByEnabled) "Monitor ON" else "Monitor OFF")
+            views.setImageViewBitmap(
+                R.id.sb_switch,
+                BatteryArcBitmapRenderer.renderToggleSwitch(snapshot.standByEnabled, accentInt)
+            )
+            views.setTextColor(R.id.sb_launch_btn, accentInt)
+
+            views.setOnClickPendingIntent(
+                R.id.sb_switch,
+                WidgetActionReceiver.actionPendingIntent(context, WidgetActionReceiver.ACTION_TOGGLE_STANDBY, 1300 + appWidgetId)
+            )
+            views.setOnClickPendingIntent(
+                R.id.sb_launch_btn,
+                WidgetActionReceiver.actionPendingIntent(context, WidgetActionReceiver.ACTION_LAUNCH_STANDBY, 1350 + appWidgetId)
+            )
+            views.setOnClickPendingIntent(
+                R.id.widget_root,
+                WidgetActionReceiver.activityPendingIntent(context, StandBySettingsActivity::class.java, 1380 + appWidgetId)
+            )
+            manager.updateAppWidget(appWidgetId, views)
+        }
+    }
+}

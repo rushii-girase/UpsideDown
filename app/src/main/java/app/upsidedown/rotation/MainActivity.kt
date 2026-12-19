@@ -19,6 +19,7 @@ import app.upsidedown.rotation.rotation.SharedPreferencesRotationSessionStore
 import app.upsidedown.rotation.standby.SharedPreferencesStandByPreferencesStore
 import app.upsidedown.rotation.standby.StandByBatteryFormatter
 import app.upsidedown.rotation.standby.StandBySettingsActivity
+import app.upsidedown.rotation.widgets.WidgetsActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var rotationSubtitle: TextView
@@ -68,6 +69,9 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<android.view.View>(R.id.hub_card_network).setOnClickListener {
             startActivity(Intent(this, NetworkActivity::class.java))
+        }
+        findViewById<android.view.View>(R.id.hub_card_widgets).setOnClickListener {
+            startActivity(Intent(this, WidgetsActivity::class.java))
         }
     }
 

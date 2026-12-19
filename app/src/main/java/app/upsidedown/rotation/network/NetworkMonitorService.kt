@@ -22,6 +22,7 @@ class NetworkMonitorService : Service() {
     private val handler = Handler(Looper.getMainLooper())
 
     private var lastSampleTs = 0L
+    private var lastWidgetRefreshMs = 0L
     private var lastRxTotal = -1L
     private var lastTxTotal = -1L
     private var lastMobileTotal = -1L
@@ -104,11 +105,13 @@ class NetworkMonitorService : Service() {
         )
         db.insertSample(sample)
 
+        var hotspotChanged = false
         if (hotspotActive) {
             if (activeHotspotSessionId <= 0L) {
                 activeHotspotStartMs = now
                 activeHotspotBytes = 0L
                 activeHotspotSessionId = db.startHotspotSession(now)
+                hotspotChanged = true
             } else {
                 activeHotspotBytes += (rxDelta + txDelta)
                 db.updateHotspotSession(
@@ -127,6 +130,12 @@ class NetworkMonitorService : Service() {
             )
             activeHotspotSessionId = -1L
             activeHotspotBytes = 0L
+            hotspotChanged = true
+        }
+
+        if (hotspotChanged || now - lastWidgetRefreshMs >= 30_000L) {
+            lastWidgetRefreshMs = now
+            app.upsidedown.rotation.widgets.WidgetUpdater.refreshAll(this)
         }
 
         lastSampleTs = now

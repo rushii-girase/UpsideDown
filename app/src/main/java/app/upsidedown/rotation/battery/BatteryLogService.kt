@@ -135,6 +135,7 @@ class BatteryLogService : Service() {
                 )
             )
             sendBroadcast(Intent(ACTION_LOG_UPDATED).setPackage(packageName))
+            app.upsidedown.rotation.widgets.WidgetUpdater.refreshAll(this)
         } catch (_: Exception) {
         }
     }

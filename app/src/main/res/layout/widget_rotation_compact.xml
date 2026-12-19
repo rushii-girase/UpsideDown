@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_pill_shell"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="8dp">
+
+    <ImageView
+        android:id="@+id/widget_rot_icon"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_mode_auto_primary" />
+
+    <TextView
+        android:id="@+id/widget_rot_mode"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:fontFeatureSettings="tnum"
+        android:letterSpacing="0.04"
+        android:maxLines="1"
+        android:text="LAND"
+        android:textColor="@color/on_surface"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <ImageView
+        android:id="@+id/widget_rot_cycle"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_widget_circle_btn"
+        android:contentDescription="Cycle rotation mode"
+        android:foreground="?android:attr/selectableItemBackgroundBorderless"
+        android:padding="7dp"
+        android:src="@drawable/ic_widget_sync" />
+
+    <ImageView
+        android:id="@+id/widget_rot_stop"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:layout_marginStart="7dp"
+        android:contentDescription="Stop rotation override"
+        android:foreground="?android:attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/bg_status_dot" />
+</LinearLayout>

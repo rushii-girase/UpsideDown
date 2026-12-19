@@ -292,6 +292,10 @@ class StandByMonitorService : Service(), SensorEventListener {
                 cancelFullScreenNotification(context)
                 context.sendBroadcast(Intent(ACTION_DISMISS_STANDBY).setPackage(context.packageName))
             }
+            try {
+                app.upsidedown.rotation.widgets.WidgetUpdater.refreshAll(context)
+            } catch (_: Exception) {
+            }
         }
 
         fun cancelFullScreenNotification(context: Context) {

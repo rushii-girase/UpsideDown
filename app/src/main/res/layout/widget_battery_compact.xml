@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_instrument"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <ImageView
+        android:id="@+id/widget_bat_arc"
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:contentDescription="@string/hub_battery_title"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/widget_bat_meta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFeatureSettings="tnum"
+        android:maxLines="1"
+        android:text="34°C · Good"
+        android:textColor="@color/on_surface_variant"
+        android:textSize="10.5sp" />
+</LinearLayout>

@@ -44,6 +44,9 @@
         <activity
             android:name=".network.HotspotAppUsageActivity"
             android:exported="false" />
+        <activity
+            android:name=".widgets.WidgetsActivity"
+            android:exported="false" />
         <service
             android:name=".network.NetworkMonitorService"
             android:exported="false"
@@ -111,6 +114,207 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".widgets.WidgetActionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".widgets.RotationWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_rotation_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_rotation_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.BatteryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_battery_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_battery_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.DataWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_data_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_data_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.BentoWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_bento_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bento_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.SmartStackWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_stack_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_smart_stack_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.BatterySparklineWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_sparkline_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_battery_sparkline_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.ChargingGaugeWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_charging_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_charging_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.StandByStripWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_standby_strip_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_standby_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.DataSevenDayWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_data_7day_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_data_7day_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.FocusTimerWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_focus_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_focus_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.HotspotWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_hotspot_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_hotspot_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.NetworkSpeedPillWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_speed_pill_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_speed_pill_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.BatteryTempBadgeWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_temp_badge_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_temp_badge_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.QuickTileAutoRotateProvider"
+            android:exported="true"
+            android:label="@string/widget_tile_auto_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_tile_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.QuickTileFlipProvider"
+            android:exported="true"
+            android:label="@string/widget_tile_flip_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_tile_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.QuickTileBatteryHudProvider"
+            android:exported="true"
+            android:label="@string/widget_tile_bat_hud_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_tile_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.QuickTileNetworkHudProvider"
+            android:exported="true"
+            android:label="@string/widget_tile_net_hud_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_tile_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.QuickTileStandByProvider"
+            android:exported="true"
+            android:label="@string/widget_tile_standby_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_tile_info" />
         </receiver>
     </application>
 </manifest>

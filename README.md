@@ -55,6 +55,29 @@ Turns your locked phone in landscape into a calm, pure `#000000` OLED bedside or
 - **Hotspot Sessions:** Detects hotspot activity (via `WIFI_AP_STATE_CHANGED` + tethering interfaces), reads live tethering usage via `UID_TETHERING`, and logs sessions with start/end time, duration, total bytes, and editable **manual device tags**. *(Per-device MAC/hostname auto-detection and per-client byte splitting are restricted by Android 10–13 without root.)*
 - **Floating Speed HUD & CSV Export:** Optional non-blocking speed overlay (**3×3 anchor grid**, Horizontal/Vertical, pauses on screen-off) plus local SQLite logging (95-day auto-prune) and SAF **CSV export**.
 
+### Home Screen Widgets *(18 resizable widgets, offline, ~0% extra drain)*
+All 18 widgets match UpsideDown's dark hardware-instrument aesthetic (`#101414` / `#191C1D` / `#272B2B` / `#8DD2DC`), include **Widget Studio** customization (accent color swatches, Dark / Card / OLED surface styles, live previews, and 1-tap `Add` pinning), and refresh on state changes, tap, and Android's 30-minute cycle — with **zero extra permissions**:
+
+**Core Suite**
+- **Rotation Pill** (`2×1` ↔ `4×1`): One-tap Cycle + Stop dot; expands to `Auto | Port | Land | 180°` quick-pick chips.
+- **Battery Arc** (`2×2` ↔ `4×2`): 270° open-bottom ring gauge (`%` + `W`); expands to compact Voltage, Current, Health, and Speed tiles.
+- **Today Data Split** (`2×2` ↔ `4×1`): Proportional Mobile vs. Wi-Fi split bar, Hotspot active dot, and manual refresh button.
+- **UpsideDown Bento** (`4×2` ↔ `4×3`): 4-in-1 dock combining Rotation (**Auto** mode shortcut + Stop pill), StandBy toggle, Battery, and Today Data.
+- **UpsideDown Smart Stack** (`2×2` ↔ `4×2`): Per-instance stacked widget (rebuilt without `AdapterViewFlipper` for Realme UI compatibility) with **7 toggleable cards** (**Rotation**, **Battery**, **Data**, **StandBy**, **Clock + StandBy**, **7-Day Data**, **Battery 6h Sparkline**), right-edge `▲ / 7 dots / ▼` rail, and responsive `4×2` wide panels (2×2 quick-pick chips, 2×2 battery telemetry tiles, Mobile/Wi-Fi breakdown, Active Theme + `Launch StandBy` button, Clock date/battery card, inner chart containers).
+
+**Telemetry, StandBy, Timer & Pills**
+- **Battery Sparkline** (`4×2`): 6-hour two-tone charge/discharge curve (dashed grid, gradient fill, endpoint glow dot) with peak wattage, temperature, and ETA.
+- **Charging Gauge** (`2×2` ↔ `4×1`): Live wattage, voltage, current, temperature, and charging speed badge.
+- **StandBy Clock Strip** (`4×1` ↔ `2×2`): Tabular `Red Hat Display` clock bitmap, battery `%`, StandBy monitor switch, and 1-tap `Launch` button.
+- **7-Day Data Chart** (`4×2`): Stacked Mobile & Wi-Fi rounded bar chart with crisp day labels (today highlighted) and hotspot badge.
+- **Focus Timer** (`2×2` ↔ `2×1`): Pomodoro countdown ring or `Chronometer` pill with Start/Pause and Reset (no exact-alarm permission).
+- **Hotspot Session** (`2×2` ↔ `4×1`): Active hotspot pulse dot, session bytes, and elapsed time linking to Hotspot & App Usage.
+- **Network Speed Pill** (`2×1`): Latest `↓ / ↑` rate and active transport indicator.
+- **Battery Temp & Health** (`2×1`): Compact temperature, health chip, and percentage pill.
+
+**1×1 Single-Tap Quick Tiles**
+- **Auto-Rotate**, **180° Flip**, **Battery HUD**, **Network HUD**, and **StandBy** squircle toggles.
+
 ---
 
 ## Permissions

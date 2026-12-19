@@ -247,6 +247,10 @@ class RotationForegroundService : Service() {
                 .putExtra(EXTRA_ERROR, error),
             INTERNAL_STATE_PERMISSION
         )
+        try {
+            app.upsidedown.rotation.widgets.WidgetUpdater.refreshAll(this)
+        } catch (_: Exception) {
+        }
     }
 
     companion object {
