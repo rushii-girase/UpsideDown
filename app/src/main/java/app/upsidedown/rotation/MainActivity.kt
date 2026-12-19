@@ -12,6 +12,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import app.upsidedown.rotation.battery.BatteryActivity
 import app.upsidedown.rotation.battery.BatteryHealthPolicy
+import app.upsidedown.rotation.network.NetworkActivity
+import app.upsidedown.rotation.network.NetworkStatsRepository
+import app.upsidedown.rotation.network.TransportType
 import app.upsidedown.rotation.rotation.SharedPreferencesRotationSessionStore
 import app.upsidedown.rotation.standby.SharedPreferencesStandByPreferencesStore
 import app.upsidedown.rotation.standby.StandByBatteryFormatter
@@ -25,6 +28,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var batteryGlyph: TextView
     private lateinit var batterySubtitle: TextView
     private lateinit var batteryStatus: TextView
+    private lateinit var networkSubtitle: TextView
+    private lateinit var networkStatus: TextView
     private var batteryReceiverRegistered = false
 
     private val batteryReceiver = object : BroadcastReceiver() {
@@ -46,6 +51,8 @@ class MainActivity : AppCompatActivity() {
         batteryGlyph = findViewById(R.id.hub_battery_glyph)
         batterySubtitle = findViewById(R.id.hub_battery_subtitle)
         batteryStatus = findViewById(R.id.hub_battery_status)
+        networkSubtitle = findViewById(R.id.hub_network_subtitle)
+        networkStatus = findViewById(R.id.hub_network_status)
 
         findViewById<TextView>(R.id.hub_app_version).text =
             getString(R.string.app_version_format, packageManager.getPackageInfo(packageName, 0).versionName)
@@ -59,12 +66,16 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.hub_card_battery).setOnClickListener {
             startActivity(Intent(this, BatteryActivity::class.java))
         }
+        findViewById<android.view.View>(R.id.hub_card_network).setOnClickListener {
+            startActivity(Intent(this, NetworkActivity::class.java))
+        }
     }
 
     override fun onResume() {
         super.onResume()
         refreshRotationCard()
         refreshStandByCard()
+        refreshNetworkCard()
     }
 
     override fun onStart() {
@@ -135,6 +146,31 @@ class MainActivity : AppCompatActivity() {
             charging
         )
         batterySubtitle.text = if (temp != null) "$health · $temp" else health
+    }
+
+    private fun refreshNetworkCard() {
+        val repo = NetworkStatsRepository(this)
+        val transport = repo.activeTransport()
+        val hotspotOn = repo.isHotspotActive()
+        val active = transport != TransportType.NONE
+        networkStatus.text = if (active) transport.label else getString(R.string.network_status_offline)
+        networkStatus.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (active) R.color.on_primary_container else R.color.on_surface_variant
+            )
+        )
+        networkStatus.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(
+                this,
+                if (active) R.color.primary_container else R.color.surface_container_high
+            )
+        )
+        networkSubtitle.text = if (hotspotOn) {
+            "Hotspot active · Speed, usage & history"
+        } else {
+            getString(R.string.hub_network_subtitle)
+        }
     }
 
     private fun applyPill(view: TextView, labelRes: Int, highlighted: Boolean) {

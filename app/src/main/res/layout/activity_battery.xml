@@ -25,12 +25,10 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/battery_back_button"
                 style="@style/IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:contentDescription="@string/back"
-                android:text="←"
-                android:textColor="@color/on_surface"
-                android:textSize="20sp" />
+                app:icon="@drawable/ic_arrow_back" />
 
             <TextView
                 style="@style/HeadlineMedium"

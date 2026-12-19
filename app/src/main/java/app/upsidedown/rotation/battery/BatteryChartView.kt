@@ -76,7 +76,7 @@ class BatteryChartView @JvmOverloads constructor(
     private val linePath = Path()
     private val fillPath = Path()
     private val tempPath = Path()
-    private val timeFormat = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
+    private val timeFormat = SimpleDateFormat("MMM d, h:mm a", Locale.getDefault())
 
     private var samples: List<BatterySample> = emptyList()
     private var metric: ChartMetric = ChartMetric.LEVEL

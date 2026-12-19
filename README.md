@@ -1,6 +1,6 @@
 # UpsideDown
 
-UpsideDown is a lightweight, strictly **offline** Android utility hub combining **Screen Rotation Control**, an Apple-inspired **Landscape StandBy** lock-screen display, and a no-root **Battery & Charging** monitor.
+UpsideDown is a lightweight, strictly **offline** Android utility hub combining **Screen Rotation Control**, an Apple-inspired **Landscape StandBy** lock-screen display, a no-root **Battery & Charging** monitor, and a **Network & Data** tracker.
 
 - **No internet permission**, no ads, no accounts, no analytics, and no `NotificationListenerService`.
 - Requires **Android 8.0 (API 26)** or newer (Android Studio is not required).
@@ -10,10 +10,11 @@ UpsideDown is a lightweight, strictly **offline** Android utility hub combining 
 ## Features
 
 ### Tool Hub
-Launch straight into a clean dark Material 3 dashboard with live status cards for all three tools:
+Launch straight into a clean dark Material 3 dashboard with live status cards for all four tools:
 - **Rotation control** — shows the active lock mode or stopped state.
 - **Landscape StandBy** — shows On/Off status, active clock face, and accent color.
 - **Battery & charging** — shows live battery percentage and charging state.
+- **Network & data** — shows active connection type (`Mobile` / `Wi-Fi` / `Offline`) and hotspot state.
 
 ### Screen Rotation Control
 - Supports **Auto**, **Portrait**, **Landscape**, **Reverse portrait**, and **Reverse landscape**.
@@ -47,18 +48,27 @@ Turns your locked phone in landscape into a calm, pure `#000000` OLED bedside or
 - **Lifetime Analytics & CSV Export:** Tracks charge sessions, top-ups, average charge time, discharge rate (`%/hr`), and peak temperature, with local SQLite logging (event-driven + 60s throttle, Auto Mode unplugged-only, 95-day auto-prune) and SAF **CSV export**.
 - **Floating HUD Overlay:** Optional non-blocking overlay with a **3×3 anchor grid** and **Horizontal / Vertical** layout that pauses updates while the screen is off.
 
+### Network & Data *(no root, strictly offline)*
+- **Live Speed Hero Card:** Active transport (`Mobile` / `Wi-Fi` / `Hotspot`), circular speed ring gauge, download & upload speeds refreshing every **0.4s** via `TrafficStats` (zero network access), peak session strip, and today's Mobile / Wi-Fi totals.
+- **Usage History Charts:** Interactive pure-Canvas **bar & line charts** supporting **24h / 7d / 14d / 1mo / 3mo / Custom date range** (`MaterialDatePicker`) and **Total / Mobile / Wi-Fi / Hotspot / Speed** metrics, with **12-hour (`h:mm a`)** timestamps, touch scrubbing, pinch-to-zoom, and consistent `Avg / day`, `Peak day`, and `Range total` stats. Pulls real OS hourly/daily buckets from `NetworkStatsManager` when Usage Access is granted (with automatic SQLite fallback).
+- **Per-App Data Usage:** Optional user-granted **Usage Access** unlocks top apps and a sortable **All apps** view (`Total` / `Mobile` / `Wi-Fi`) with dual-tone breakdown bars.
+- **Hotspot Sessions:** Detects hotspot activity (via `WIFI_AP_STATE_CHANGED` + tethering interfaces), reads live tethering usage via `UID_TETHERING`, and logs sessions with start/end time, duration, total bytes, and editable **manual device tags**. *(Per-device MAC/hostname auto-detection and per-client byte splitting are restricted by Android 10–13 without root.)*
+- **Floating Speed HUD & CSV Export:** Optional non-blocking speed overlay (**3×3 anchor grid**, Horizontal/Vertical, pauses on screen-off) plus local SQLite logging (95-day auto-prune) and SAF **CSV export**.
+
 ---
 
 ## Permissions
 
 UpsideDown keeps permissions minimal and strictly local:
 - **Modify system settings (`WRITE_SETTINGS`)** — applies your chosen rotation mode.
-- **Display over other apps (`SYSTEM_ALERT_WINDOW`)** — rotates locked apps/home screen, opens StandBy over the lock screen, and shows the optional Floating Battery HUD.
-- **Notifications (`POST_NOTIFICATIONS`)** — keeps rotation controls, the StandBy monitor, local battery logging, and the floating HUD active.
+- **Display over other apps (`SYSTEM_ALERT_WINDOW`)** — rotates locked apps/home screen, opens StandBy over the lock screen, and shows the optional Floating Battery / Speed HUDs.
+- **Notifications (`POST_NOTIFICATIONS`)** — keeps rotation controls, the StandBy monitor, local logging, and floating HUDs active.
 - **Full-screen notifications (`USE_FULL_SCREEN_INTENT`)** & **Wake lock (`WAKE_LOCK`)** — wakes and displays StandBy when locked in landscape.
+- **Network state (`ACCESS_NETWORK_STATE`)** — detects active Mobile vs. Wi-Fi transport offline.
+- **Usage Access (`PACKAGE_USAGE_STATS`, optional)** — enables historical `NetworkStatsManager` charts, per-app data breakdown, and `UID_TETHERING` hotspot totals.
 - **Run at startup (`RECEIVE_BOOT_COMPLETED`)** — restores active rotation/StandBy state after reboot.
 
-> **No `INTERNET` permission** and **no `BIND_NOTIFICATION_LISTENER_SERVICE`**.
+> **No `INTERNET` permission**, **no `READ_PHONE_STATE`**, and **no `BIND_NOTIFICATION_LISTENER_SERVICE`**.
 
 ---
 

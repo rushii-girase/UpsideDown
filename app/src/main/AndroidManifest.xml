@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <permission
         android:name="app.upsidedown.rotation.permission.INTERNAL_STATE"
         android:protectionLevel="signature" />
@@ -11,6 +12,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:allowBackup="false"
@@ -33,6 +38,28 @@
         <activity
             android:name=".battery.BatteryActivity"
             android:exported="false" />
+        <activity
+            android:name=".network.NetworkActivity"
+            android:exported="false" />
+        <activity
+            android:name=".network.HotspotAppUsageActivity"
+            android:exported="false" />
+        <service
+            android:name=".network.NetworkMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled local offline network speed and hotspot session logging." />
+        </service>
+        <service
+            android:name=".network.NetworkHudService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-enabled floating network speed HUD overlay." />
+        </service>
         <service
             android:name=".battery.BatteryLogService"
             android:exported="false"

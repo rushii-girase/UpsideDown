@@ -182,4 +182,24 @@
     <string name="battery_hud_horizontal">Horizontal</string>
     <string name="battery_hud_vertical">Vertical</string>
     <string name="battery_exported_toast">Battery log exported</string>
+    <string name="hub_network_title">Network &amp; data</string>
+    <string name="hub_network_subtitle">Live speed, usage history &amp; hotspot</string>
+    <string name="network_status_offline">Offline</string>
+    <string name="network_history_title">Usage history</string>
+    <string name="network_apps_title">App data usage</string>
+    <string name="network_usage_access_prompt">Grant Usage Access to show per-app Mobile &amp; Wi-Fi data usage.</string>
+    <string name="network_usage_access_missing">Usage Access settings are not available on this device.</string>
+    <string name="network_hotspot_title">Hotspot sessions</string>
+    <string name="network_hotspot_restriction_note">Per-device auto-detection restricted on Android 10–13 without root.</string>
+    <string name="network_hotspot_info_full">Android 10–13 blocks normal no-root apps from reading connected device MAC addresses or splitting hotspot bytes per device. Sessions record start/end time, duration, total hotspot data, and your own manual device tags.</string>
+    <string name="hotspot_detail_title">Hotspot &amp; app usage</string>
+    <string name="network_hud_title">Floating speed HUD</string>
+    <string name="network_overlay_needed">Enable Display over other apps to show the floating speed HUD.</string>
+    <string name="network_logging_title">Usage logging</string>
+    <string name="network_log_channel_name">Network usage logger</string>
+    <string name="network_log_notif_title">Network logging active</string>
+    <string name="network_log_notif_text">Recording speed, data usage &amp; hotspot sessions locally</string>
+    <string name="network_hud_channel_name">Speed HUD overlay</string>
+    <string name="network_hud_notif_title">Floating speed HUD</string>
+    <string name="network_hud_notif_text">Showing live download &amp; upload speed</string>
 </resources>
