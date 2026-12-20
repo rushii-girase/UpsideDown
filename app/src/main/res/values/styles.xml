@@ -39,17 +39,28 @@
         <item name="udOutlineStrong">@color/outline</item>
         <item name="udInk">@color/on_surface</item>
         <item name="udInkMuted">@color/on_surface_variant</item>
+        <item name="udInkDim">#6E7779</item>
         <item name="udAccent">@color/primary</item>
         <item name="udOnAccent">@color/on_primary</item>
         <item name="udAccentContainer">@color/primary_container</item>
         <item name="udOnAccentContainer">@color/on_primary_container</item>
         <item name="udEtaFill">#33004F57</item>
         <item name="udEtaStroke">#668DD2DC</item>
+        <item name="udSeriesSecondary">#E07A5F</item>
+        <item name="udDanger">#FFB4AB</item>
+        <item name="udGridDot">#00000000</item>
+        <item name="udSurfaceStroke">@color/outline_variant</item>
+        <item name="udSwitchTrackOff">@color/surface_container_high</item>
+        <item name="udSwitchTrackOn">@color/primary_container</item>
+        <item name="udSwitchThumbOff">@color/outline</item>
+        <item name="udSwitchThumbOn">@color/primary</item>
         <item name="udFontDisplay">@font/red_hat_display</item>
         <item name="udFontBody">@font/commissioner</item>
         <item name="udFontMono">@font/commissioner</item>
         <item name="udCardCornerRadius">16dp</item>
         <item name="udButtonCornerRadius">16dp</item>
+        <item name="udInnerCornerRadius">14dp</item>
+        <item name="udChipCornerRadius">999dp</item>
         <item name="udIsPocketTheme">false</item>
     </style>
 
@@ -94,17 +105,28 @@
         <item name="udOutlineStrong">#44FFFFFF</item>
         <item name="udInk">#FAFAFA</item>
         <item name="udInkMuted">#8E8E93</item>
+        <item name="udInkDim">#52525B</item>
         <item name="udAccent">#FF4D2D</item>
         <item name="udOnAccent">#080808</item>
         <item name="udAccentContainer">#2A1410</item>
         <item name="udOnAccentContainer">#FF7A61</item>
         <item name="udEtaFill">#332A1410</item>
         <item name="udEtaStroke">#66FF4D2D</item>
+        <item name="udSeriesSecondary">#A1A1AA</item>
+        <item name="udDanger">#D71921</item>
+        <item name="udGridDot">#24FFFFFF</item>
+        <item name="udSurfaceStroke">#26FFFFFF</item>
+        <item name="udSwitchTrackOff">#181818</item>
+        <item name="udSwitchTrackOn">#2A1410</item>
+        <item name="udSwitchThumbOff">#8E8E93</item>
+        <item name="udSwitchThumbOn">#FF4D2D</item>
         <item name="udFontDisplay">@font/space_grotesk</item>
         <item name="udFontBody">@font/space_grotesk</item>
         <item name="udFontMono">@font/jetbrains_mono</item>
         <item name="udCardCornerRadius">10dp</item>
         <item name="udButtonCornerRadius">8dp</item>
+        <item name="udInnerCornerRadius">8dp</item>
+        <item name="udChipCornerRadius">4dp</item>
         <item name="udIsPocketTheme">true</item>
     </style>
 
@@ -212,17 +234,28 @@
         <item name="udOutlineStrong">@color/oled_border</item>
         <item name="udInk">@color/oled_ink</item>
         <item name="udInkMuted">@color/oled_muted</item>
+        <item name="udInkDim">#6E7779</item>
         <item name="udAccent">@color/primary</item>
         <item name="udOnAccent">@color/oled_black</item>
         <item name="udAccentContainer">@color/primary_container</item>
         <item name="udOnAccentContainer">@color/on_primary_container</item>
         <item name="udEtaFill">#33004F57</item>
         <item name="udEtaStroke">#668DD2DC</item>
+        <item name="udSeriesSecondary">#E07A5F</item>
+        <item name="udDanger">#C94A3F</item>
+        <item name="udGridDot">#00000000</item>
+        <item name="udSurfaceStroke">@color/oled_border</item>
+        <item name="udSwitchTrackOff">@color/oled_surface</item>
+        <item name="udSwitchTrackOn">@color/primary_container</item>
+        <item name="udSwitchThumbOff">@color/oled_muted</item>
+        <item name="udSwitchThumbOn">@color/primary</item>
         <item name="udFontDisplay">@font/red_hat_display</item>
         <item name="udFontBody">@font/commissioner</item>
         <item name="udFontMono">@font/commissioner</item>
         <item name="udCardCornerRadius">16dp</item>
         <item name="udButtonCornerRadius">16dp</item>
+        <item name="udInnerCornerRadius">14dp</item>
+        <item name="udChipCornerRadius">999dp</item>
         <item name="udIsPocketTheme">false</item>
     </style>
 </resources>

@@ -8,16 +8,27 @@
     <attr name="udOutlineStrong" format="color" />
     <attr name="udInk" format="color" />
     <attr name="udInkMuted" format="color" />
+    <attr name="udInkDim" format="color" />
     <attr name="udAccent" format="color" />
     <attr name="udOnAccent" format="color" />
     <attr name="udAccentContainer" format="color" />
     <attr name="udOnAccentContainer" format="color" />
     <attr name="udEtaFill" format="color" />
     <attr name="udEtaStroke" format="color" />
+    <attr name="udSeriesSecondary" format="color" />
+    <attr name="udDanger" format="color" />
+    <attr name="udGridDot" format="color" />
+    <attr name="udSurfaceStroke" format="color" />
+    <attr name="udSwitchTrackOff" format="color" />
+    <attr name="udSwitchTrackOn" format="color" />
+    <attr name="udSwitchThumbOff" format="color" />
+    <attr name="udSwitchThumbOn" format="color" />
     <attr name="udFontDisplay" format="reference" />
     <attr name="udFontBody" format="reference" />
     <attr name="udFontMono" format="reference" />
     <attr name="udCardCornerRadius" format="dimension" />
     <attr name="udButtonCornerRadius" format="dimension" />
+    <attr name="udInnerCornerRadius" format="dimension" />
+    <attr name="udChipCornerRadius" format="dimension" />
     <attr name="udIsPocketTheme" format="boolean" />
 </resources>
