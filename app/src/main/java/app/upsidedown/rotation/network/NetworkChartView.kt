@@ -3,18 +3,22 @@ package app.upsidedown.rotation.network
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import app.upsidedown.rotation.R
+import app.upsidedown.rotation.theme.AppThemeManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -32,23 +36,55 @@ class NetworkChartView @JvmOverloads constructor(
     var onScrubListener: OnScrubListener? = null
 
     private val density = resources.displayMetrics.density
-    private val primaryColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
-    private val selectedBarColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udOnAccentContainer, Color.parseColor("#A8EEF8"))
-    private val secondaryColor = Color.parseColor("#E07A5F")
-    private val gridColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udOutline, ContextCompat.getColor(context, R.color.outline_variant))
-    private val labelColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udInkMuted, ContextCompat.getColor(context, R.color.on_surface_variant))
+    private val isPocket: Boolean = run {
+        val tv = TypedValue()
+        if (context.theme.resolveAttribute(R.attr.udIsPocketTheme, tv, true)) {
+            tv.data != 0
+        } else {
+            AppThemeManager.isPocket(context)
+        }
+    }
+
+    private val primaryColor = AppThemeManager.resolveColor(
+        context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary)
+    )
+    private val selectedBarColor = AppThemeManager.resolveColor(
+        context, R.attr.udOnAccentContainer, ContextCompat.getColor(context, R.color.on_primary_container)
+    )
+    private val secondaryColor = AppThemeManager.resolveColor(
+        context, R.attr.udSeriesSecondary, ContextCompat.getColor(context, R.color.secondary)
+    )
+    private val trackColor = AppThemeManager.resolveColor(
+        context, R.attr.udCardElevated, ContextCompat.getColor(context, R.color.surface_container_high)
+    )
+    private val gridColor = AppThemeManager.resolveColor(
+        context, R.attr.udOutline, ContextCompat.getColor(context, R.color.outline_variant)
+    )
+    private val labelColor = AppThemeManager.resolveColor(
+        context, R.attr.udInkMuted, ContextCompat.getColor(context, R.color.on_surface_variant)
+    )
+    private val inkColor = AppThemeManager.resolveColor(
+        context, R.attr.udInk, ContextCompat.getColor(context, R.color.on_surface)
+    )
+    private val wellBorderColor = ContextCompat.getColor(context, R.color.oled_border)
+    private val wellFillColor = Color.parseColor("#0A0A0B")
+    private val monoTypeface = if (isPocket) {
+        runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono) }.getOrNull()
+    } else {
+        null
+    }
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 2.2f * density
-        strokeCap = Paint.Cap.ROUND
+        strokeWidth = if (isPocket) 2f * density else 2.2f * density
+        strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
         color = primaryColor
     }
     private val secondaryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.4f * density
-        strokeCap = Paint.Cap.ROUND
+        strokeWidth = if (isPocket) 1.2f * density else 1.4f * density
+        strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
         color = secondaryColor
     }
     private val barPrimaryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -61,33 +97,63 @@ class NetworkChartView @JvmOverloads constructor(
     }
     private val barTrackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#272B2B")
+        color = trackColor
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val wellBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = wellFillColor
+    }
+    private val wellBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1f * density
+        color = wellBorderColor
+    }
     private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1f * density
-        color = gridColor
-        alpha = 110
+        if (isPocket) {
+            color = Color.argb(0x22, Color.red(inkColor), Color.green(inkColor), Color.blue(inkColor))
+            pathEffect = DashPathEffect(floatArrayOf(3f * density, 3f * density), 0f)
+        } else {
+            color = gridColor
+            alpha = 110
+        }
     }
     private val crosshairPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.2f * density
-        color = labelColor
+        strokeWidth = if (isPocket) 1f * density else 1.2f * density
+        color = if (isPocket) {
+            Color.argb(0x66, Color.red(inkColor), Color.green(inkColor), Color.blue(inkColor))
+        } else {
+            labelColor
+        }
     }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = primaryColor
     }
+    private val dotRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.2f * density
+        color = inkColor
+    }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 10.5f * density
+        textSize = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            if (isPocket) 9.5f else 10.5f,
+            resources.displayMetrics
+        )
         color = labelColor
         fontFeatureSettings = "tnum"
+        if (monoTypeface != null) typeface = monoTypeface
     }
 
     private val linePath = Path()
     private val fillPath = Path()
     private val secondaryPath = Path()
+    private val wellClipPath = Path()
+    private val wellRect = RectF()
     private val barRect = RectF()
     private val timeFormatShort = SimpleDateFormat("h:mm a", Locale.getDefault())
     private val timeFormatDate = SimpleDateFormat("MMM d", Locale.getDefault())
@@ -213,20 +279,30 @@ class NetworkChartView @JvmOverloads constructor(
         val plotBottom = height - 24f * density
         val plotW = (plotRight - plotLeft).coerceAtLeast(1f)
         val plotH = (plotBottom - plotTop).coerceAtLeast(1f)
+        val wellRadius = 6f * density
+
+        if (isPocket) {
+            wellRect.set(plotLeft, plotTop, plotRight, plotBottom)
+            canvas.drawRoundRect(wellRect, wellRadius, wellRadius, wellBgPaint)
+        }
 
         // Horizontal gridlines
         for (i in 0..3) {
+            if (isPocket && (i == 0 || i == 3)) continue
             val y = plotTop + plotH * (i / 3f)
             canvas.drawLine(plotLeft, y, plotRight, y, gridPaint)
         }
 
         val visible = visibleWindow()
         if (visible.isEmpty()) {
+            if (isPocket) {
+                canvas.drawRoundRect(wellRect, wellRadius, wellRadius, wellBorderPaint)
+            }
             textPaint.textAlign = Paint.Align.CENTER
             canvas.drawText(
                 "No logged data for this range yet",
                 plotLeft + plotW / 2f,
-                plotTop + plotH / 2f,
+                plotTop + plotH / 2f + 3f * density,
                 textPaint
             )
             return
@@ -245,6 +321,10 @@ class NetworkChartView @JvmOverloads constructor(
             drawBars(canvas, visible, plotLeft, plotTop, plotW, plotH, plotBottom, minY, spanY)
         } else {
             drawLineArea(canvas, visible, plotLeft, plotTop, plotRight, plotW, plotH, plotBottom, minY, spanY)
+        }
+
+        if (isPocket) {
+            canvas.drawRoundRect(wellRect, wellRadius, wellRadius, wellBorderPaint)
         }
 
         val minTs = visible.first().timestampMs
@@ -267,9 +347,18 @@ class NetworkChartView @JvmOverloads constructor(
         minY: Double,
         spanY: Double
     ) {
+        val innerTop = if (isPocket) plotTop + 4f * density else plotTop
+        val innerBottom = if (isPocket) plotBottom - 3f * density else plotBottom
+        val innerH = (innerBottom - innerTop).coerceAtLeast(1f)
         val slotW = plotW / visible.size.coerceAtLeast(1)
-        val barW = (slotW * 0.62f).coerceIn(4f * density, 26f * density)
-        val radius = (barW / 3f).coerceAtMost(6f * density)
+        val barW = if (isPocket) {
+            (slotW * 0.58f).coerceIn(3f * density, 22f * density)
+        } else {
+            (slotW * 0.62f).coerceIn(4f * density, 26f * density)
+        }
+        val radius = if (isPocket) 2f * density else (barW / 3f).coerceAtMost(6f * density)
+        val gapPx = 1.5f * density
+        var selectedCx = -1f
 
         for (i in visible.indices) {
             val pt = visible[i]
@@ -278,27 +367,66 @@ class NetworkChartView @JvmOverloads constructor(
             val right = cx + barW / 2f
 
             // Background slot track
-            barRect.set(left, plotTop, right, plotBottom)
+            barRect.set(left, innerTop, right, innerBottom)
             canvas.drawRoundRect(barRect, radius, radius, barTrackPaint)
 
             val isSelected = scrubIndex >= 0 && allPoints.getOrNull(scrubIndex) == pt
+            if (isSelected) selectedCx = cx
             barPrimaryPaint.color = if (isSelected) selectedBarColor else primaryColor
 
-            val primaryH = (((pt.primaryValue - minY) / spanY).toFloat().coerceIn(0f, 1f)) * plotH
-            if (primaryH > 1f) {
-                barRect.set(left, plotBottom - primaryH, right, plotBottom)
-                canvas.drawRoundRect(barRect, radius, radius, barPrimaryPaint)
-            }
-
-            // Optional secondary bar portion (e.g., Mobile share inside Total)
+            val primaryH = (((pt.primaryValue - minY) / spanY).toFloat().coerceIn(0f, 1f)) * innerH
             val sec = pt.secondaryValue
-            if (sec != null && sec > 0.0) {
-                val secH = (((sec - minY) / spanY).toFloat().coerceIn(0f, 1f)) * plotH
-                if (secH > 1f) {
-                    barRect.set(left, plotBottom - secH, right, plotBottom)
+
+            if (!isPocket) {
+                if (primaryH > 1f) {
+                    barRect.set(left, innerBottom - primaryH, right, innerBottom)
+                    canvas.drawRoundRect(barRect, radius, radius, barPrimaryPaint)
+                }
+                if (sec != null && sec > 0.0) {
+                    val secH = (((sec - minY) / spanY).toFloat().coerceIn(0f, 1f)) * innerH
+                    if (secH > 1f) {
+                        barRect.set(left, innerBottom - secH, right, innerBottom)
+                        canvas.drawRoundRect(barRect, radius, radius, barSecondaryPaint)
+                    }
+                }
+            } else if (metric == NetworkChartMetric.TOTAL && sec != null && sec >= 0.0) {
+                // TOTAL stores (mobile + wifi) in primaryValue and mobile in secondaryValue.
+                // Stitch Pocket Instrument geometry: Signal Orange bottom = Mobile, muted gray top = Wi-Fi.
+                val mobileH = (((sec - minY) / spanY).toFloat().coerceIn(0f, 1f)) * innerH
+                val topY = (innerBottom - primaryH).coerceIn(innerTop, innerBottom)
+                if (mobileH > 1f) {
+                    val mobileTop = (innerBottom - mobileH).coerceIn(topY, innerBottom)
+                    barRect.set(left, mobileTop, right, innerBottom)
+                    canvas.drawRoundRect(barRect, radius, radius, barPrimaryPaint)
+                    val wifiBottom = mobileTop - gapPx
+                    if (wifiBottom - topY > 1f) {
+                        barRect.set(left, topY, right, wifiBottom)
+                        canvas.drawRoundRect(barRect, radius, radius, barSecondaryPaint)
+                    }
+                } else if (primaryH > 1f) {
+                    barRect.set(left, topY, right, innerBottom)
                     canvas.drawRoundRect(barRect, radius, radius, barSecondaryPaint)
                 }
+            } else {
+                // Single or secondary-share series: primary in Signal Orange, optional secondary stacked cleanly above.
+                if (sec != null && sec > 0.0) {
+                    val secH = (((sec - minY) / spanY).toFloat().coerceIn(0f, 1f)) * innerH
+                    val secBottom = (innerBottom - primaryH - gapPx).coerceAtLeast(innerTop)
+                    val secTop = (secBottom - secH).coerceAtLeast(innerTop)
+                    if (secBottom - secTop > 1f) {
+                        barRect.set(left, secTop, right, secBottom)
+                        canvas.drawRoundRect(barRect, radius, radius, barSecondaryPaint)
+                    }
+                }
+                if (primaryH > 1f) {
+                    barRect.set(left, (innerBottom - primaryH).coerceAtLeast(innerTop), right, innerBottom)
+                    canvas.drawRoundRect(barRect, radius, radius, barPrimaryPaint)
+                }
             }
+        }
+
+        if (isPocket && selectedCx >= 0f) {
+            canvas.drawLine(selectedCx, plotTop, selectedCx, plotBottom, crosshairPaint)
         }
     }
 
@@ -351,15 +479,29 @@ class NetworkChartView @JvmOverloads constructor(
         fillPath.lineTo(lastX, plotBottom)
         fillPath.close()
 
+        val topAlpha = if (isPocket) 0x33 else 72
+        val bottomAlpha = if (isPocket) 0 else 4
         fillPaint.shader = LinearGradient(
             0f, plotTop, 0f, plotBottom,
-            Color.argb(72, Color.red(primaryColor), Color.green(primaryColor), Color.blue(primaryColor)),
-            Color.argb(4, Color.red(primaryColor), Color.green(primaryColor), Color.blue(primaryColor)),
+            Color.argb(topAlpha, Color.red(primaryColor), Color.green(primaryColor), Color.blue(primaryColor)),
+            Color.argb(bottomAlpha, Color.red(primaryColor), Color.green(primaryColor), Color.blue(primaryColor)),
             Shader.TileMode.CLAMP
         )
+
+        if (isPocket) {
+            wellClipPath.reset()
+            wellClipPath.addRoundRect(wellRect, 6f * density, 6f * density, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(wellClipPath)
+        }
+
         canvas.drawPath(fillPath, fillPaint)
         canvas.drawPath(linePath, linePaint)
         if (hasSecondary) canvas.drawPath(secondaryPath, secondaryPaint)
+
+        if (isPocket) {
+            canvas.restore()
+        }
 
         if (scrubIndex in allPoints.indices) {
             val sp = allPoints[scrubIndex]
@@ -367,7 +509,12 @@ class NetworkChartView @JvmOverloads constructor(
                 val sx = if (visible.size == 1) plotLeft + plotW / 2f else plotLeft + ((sp.timestampMs - minTs) / spanTs) * plotW
                 val sy = plotBottom - (((sp.primaryValue - minY) / spanY).toFloat().coerceIn(0f, 1f) * plotH)
                 canvas.drawLine(sx, plotTop, sx, plotBottom, crosshairPaint)
-                canvas.drawCircle(sx, sy, 4.5f * density, dotPaint)
+                if (isPocket) {
+                    canvas.drawCircle(sx, sy, 4f * density, dotPaint)
+                    canvas.drawCircle(sx, sy, 4f * density, dotRingPaint)
+                } else {
+                    canvas.drawCircle(sx, sy, 4.5f * density, dotPaint)
+                }
             }
         }
     }
