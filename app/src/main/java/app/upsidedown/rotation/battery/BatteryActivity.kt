@@ -241,6 +241,8 @@ class BatteryActivity : AppCompatActivity() {
 
     private fun buildRangeAndMetricButtons() {
         val density = resources.displayMetrics.density
+        val buttonRadius = app.upsidedown.rotation.theme.AppThemeManager.resolveDimenPx(this, R.attr.udButtonCornerRadius, 8f).toInt()
+        val monoFont = app.upsidedown.rotation.theme.AppThemeManager.resolveFont(this, R.attr.udFontMono)
         rangeRow.removeAllViews()
         ChartRange.values().forEachIndexed { idx, range ->
             val btn = MaterialButton(this).apply {
@@ -250,6 +252,11 @@ class BatteryActivity : AppCompatActivity() {
                 minWidth = 0
                 minimumWidth = 0
                 minHeight = (36 * density).toInt()
+                cornerRadius = buttonRadius
+                strokeWidth = (1f * density).toInt().coerceAtLeast(1)
+                insetTop = 0
+                insetBottom = 0
+                if (monoFont != null) setTypeface(monoFont, android.graphics.Typeface.BOLD)
                 setPadding((4 * density).toInt(), 0, (4 * density).toInt(), 0)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     if (idx > 0) marginStart = (4 * density).toInt()
@@ -273,6 +280,11 @@ class BatteryActivity : AppCompatActivity() {
                 minWidth = 0
                 minimumWidth = 0
                 minHeight = (34 * density).toInt()
+                cornerRadius = buttonRadius
+                strokeWidth = (1f * density).toInt().coerceAtLeast(1)
+                insetTop = 0
+                insetBottom = 0
+                if (monoFont != null) setTypeface(monoFont, android.graphics.Typeface.BOLD)
                 setPadding((12 * density).toInt(), 0, (12 * density).toInt(), 0)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -393,37 +405,44 @@ class BatteryActivity : AppCompatActivity() {
     }
 
     private fun renderChipSelections() {
+        val density = resources.displayMetrics.density
         val activeBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
         val activeInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+        val activeStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
         val idleBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardElevated)
         val idleInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
+        val idleStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOutline)
+        val pillCorner = app.upsidedown.rotation.theme.AppThemeManager.resolveDimenPx(this, R.attr.udChipCornerRadius, 4f)
+            .coerceAtMost(6f * density)
 
         rangeButtons.forEach { (range, btn) ->
             val active = range == selectedRange
             btn.backgroundTintList = ColorStateList.valueOf(if (active) activeBg else idleBg)
+            btn.strokeColor = ColorStateList.valueOf(if (active) activeStroke else idleStroke)
             btn.setTextColor(if (active) activeInk else idleInk)
         }
         metricButtons.forEach { (metric, btn) ->
             val active = metric == selectedMetric
             btn.backgroundTintList = ColorStateList.valueOf(if (active) activeBg else idleBg)
+            btn.strokeColor = ColorStateList.valueOf(if (active) activeStroke else idleStroke)
             btn.setTextColor(if (active) activeInk else idleInk)
         }
-        val density = resources.displayMetrics.density
-        val activeStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
         hudPosViews.forEach { (pos, pill) ->
             val active = pos == prefs.hudPosition
             pill.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 4f * density
+                cornerRadius = pillCorner
                 setColor(if (active) activeBg else idleBg)
-                if (active) setStroke((1 * density).toInt(), activeStroke)
+                if (active) setStroke((1 * density).toInt().coerceAtLeast(1), activeStroke)
             }
         }
         hudAnchorSummary.text = "Overlay anchor · ${prefs.hudPosition.label}"
         val isHoriz = prefs.hudOrientation == HudOrientation.HORIZONTAL
         hudHorizontalButton.backgroundTintList = ColorStateList.valueOf(if (isHoriz) activeBg else idleBg)
+        hudHorizontalButton.strokeColor = ColorStateList.valueOf(if (isHoriz) activeStroke else idleStroke)
         hudHorizontalButton.setTextColor(if (isHoriz) activeInk else idleInk)
         hudVerticalButton.backgroundTintList = ColorStateList.valueOf(if (!isHoriz) activeBg else idleBg)
+        hudVerticalButton.strokeColor = ColorStateList.valueOf(if (!isHoriz) activeStroke else idleStroke)
         hudVerticalButton.setTextColor(if (!isHoriz) activeInk else idleInk)
     }
 

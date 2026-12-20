@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?attr/udBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -24,7 +24,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/standby_back_button"
-                style="@style/IconButton"
+                style="@style/InstrumentIconKeycap"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:contentDescription="@string/back"
@@ -34,14 +34,20 @@
                 style="@style/HeadlineMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:text="@string/standby_title" />
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="?attr/udOutline" />
+
         <!-- Master Toggle Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -70,14 +76,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/standby_master_subtitle"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/standby_master_switch"
+                    style="@style/InstrumentSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
@@ -85,7 +92,7 @@
 
         <!-- Live OLED Preview Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -104,7 +111,7 @@
                     android:paddingEnd="4dp">
 
                     <TextView
-                        style="@style/SectionHeading"
+                        style="@style/InstrumentSectionIndex"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -114,9 +121,9 @@
                         android:id="@+id/preview_style_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="@string/standby_clock_stacked"
-                        android:textColor="@color/primary"
+                        android:textColor="?attr/udAccent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -142,7 +149,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:letterSpacing="0.08"
                             android:text="SAT, DEC 19"
                             android:textColor="@color/oled_muted"
@@ -159,7 +166,7 @@
                                 android:id="@+id/preview_hour"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:fontFeatureSettings="tnum"
                                 android:text="10"
                                 android:textColor="@color/oled_ink"
@@ -170,9 +177,9 @@
                                 android:id="@+id/preview_colon"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:text=":"
-                                android:textColor="@color/primary"
+                                android:textColor="?attr/udAccent"
                                 android:textSize="34sp"
                                 android:textStyle="bold" />
 
@@ -180,7 +187,7 @@
                                 android:id="@+id/preview_minute"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:fontFeatureSettings="tnum"
                                 android:text="42"
                                 android:textColor="@color/oled_ink"
@@ -199,7 +206,7 @@
                                 android:id="@+id/preview_stacked_hour"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:fontFeatureSettings="tnum"
                                 android:includeFontPadding="false"
                                 android:text="10"
@@ -211,11 +218,11 @@
                                 android:id="@+id/preview_stacked_minute"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:fontFeatureSettings="tnum"
                                 android:includeFontPadding="false"
                                 android:text="42"
-                                android:textColor="@color/primary"
+                                android:textColor="?attr/udAccent"
                                 android:textSize="26sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -254,7 +261,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/commissioner"
+                                android:fontFamily="?attr/udFontMono"
                                 android:fontFeatureSettings="tnum"
                                 android:text="84%"
                                 android:textColor="@color/oled_ink"
@@ -267,7 +274,7 @@
                                 android:layout_height="5dp"
                                 android:layout_marginStart="8dp"
                                 android:layout_weight="1"
-                                android:background="@color/primary" />
+                                android:background="?attr/udAccent" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -294,7 +301,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="6dp"
                                 android:ellipsize="end"
-                                android:fontFamily="@font/commissioner"
+                                android:fontFamily="?attr/udFontMono"
                                 android:maxLines="1"
                                 android:text="DEC · W51"
                                 android:textColor="@color/oled_muted"
@@ -307,7 +314,7 @@
 
         <!-- Theme Color Swatches -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -334,9 +341,9 @@
                         android:id="@+id/standby_accent_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="@string/standby_accent_teal"
-                        android:textColor="@color/primary"
+                        android:textColor="?attr/udAccent"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -353,7 +360,7 @@
 
         <!-- Clock Style Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -378,18 +385,18 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clock_style_digital"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:paddingStart="4dp"
                         android:paddingEnd="4dp"
                         android:text="@string/standby_clock_digital"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clock_style_stacked"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
@@ -397,11 +404,11 @@
                         android:paddingStart="4dp"
                         android:paddingEnd="4dp"
                         android:text="@string/standby_clock_stacked"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clock_style_flip"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
@@ -409,11 +416,11 @@
                         android:paddingStart="4dp"
                         android:paddingEnd="4dp"
                         android:text="@string/standby_clock_flip"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clock_style_analog"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
@@ -421,14 +428,14 @@
                         android:paddingStart="4dp"
                         android:paddingEnd="4dp"
                         android:text="@string/standby_clock_analog"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Custom Desk Note Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -455,19 +462,19 @@
                         android:id="@+id/standby_desk_note_input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:hint="@string/standby_desk_note_hint"
                         android:inputType="textCapSentences"
                         android:maxLength="60"
                         android:maxLines="1"
-                        android:textColor="@color/on_surface" />
+                        android:textColor="?attr/udInk" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Display Toggles -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -488,13 +495,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/standby_show_calendar"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="14sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_show_calendar"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -502,7 +510,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -515,13 +523,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/standby_show_day_year"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="14sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_day_year_progress"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -529,7 +538,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -542,13 +551,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/standby_show_battery_alarm"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="14sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_battery_alarm"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -556,7 +566,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -575,22 +585,23 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontBody"
                             android:text="@string/standby_night_red"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="14sp" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontBody"
                             android:text="@string/standby_night_red_subtitle"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_night_red"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -598,7 +609,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -617,22 +628,23 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontBody"
                             android:text="@string/standby_pixel_shift"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="14sp" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontBody"
                             android:text="@string/standby_pixel_shift_subtitle"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_pixel_shift"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -664,9 +676,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:text="@string/standby_overlay_card_action"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/udAccent"
                     android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -696,9 +708,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:text="@string/standby_fullscreen_card_action"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/udAccent"
                     android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

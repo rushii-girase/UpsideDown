@@ -451,8 +451,8 @@ class RotationControlActivity : AppCompatActivity() {
         }
         val dotColor = when {
             isActive -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
-            isError -> ContextCompat.getColor(this, R.color.error)
-            else -> ContextCompat.getColor(this, R.color.outline)
+            isError -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udDanger)
+            else -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOutlineStrong)
         }
         statusPill.backgroundTintList = ColorStateList.valueOf(bgColor)
         statusDot.backgroundTintList = ColorStateList.valueOf(dotColor)
@@ -499,8 +499,8 @@ class RotationControlActivity : AppCompatActivity() {
         val selectedStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
         val unselectedStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOutline)
         val selectedContent = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
-        val titleDefault = ContextCompat.getColor(this, R.color.on_surface)
-        val subtitleDefault = ContextCompat.getColor(this, R.color.on_surface_variant)
+        val titleDefault = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInk)
+        val subtitleDefault = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
 
         modeCards.forEach { (mode, views) ->
             val isSelected = mode == selectedMode

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?attr/udBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -23,7 +23,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/rotation_back_button"
-                style="@style/IconButton"
+                style="@style/InstrumentIconKeycap"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:contentDescription="@string/back"
@@ -33,21 +33,23 @@
                 style="@style/HeadlineMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:text="@string/dashboard_title" />
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="4dp"
+            android:background="?attr/udOutline" />
+
         <!-- Hero Status Card -->
         <com.google.android.material.card.MaterialCardView
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/surface_container_low"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
-            app:strokeColor="@color/outline_variant"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -78,9 +80,10 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:accessibilityLiveRegion="polite"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
+                        android:letterSpacing="0.06"
                         android:text="@string/state_stopped"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -106,7 +109,7 @@
                             android:layout_gravity="center"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_mode_auto"
-                            app:tint="@color/primary" />
+                            app:tint="?attr/udAccent" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -119,9 +122,10 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
+                            android:letterSpacing="0.06"
                             android:text="@string/current_mode_label"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="12sp" />
 
                         <TextView
@@ -137,9 +141,9 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontBody"
                             android:text="@string/mode_description_auto"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="14sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -176,9 +180,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:fontFamily="@font/commissioner"
+            android:fontFamily="?attr/udFontBody"
             android:text="@string/mode_hint_stopped"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="?attr/udInkMuted"
             android:textSize="13sp" />
 
         <!-- Auto (Full Width) -->
@@ -205,7 +209,7 @@
                     android:layout_height="24dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_mode_auto"
-                    app:tint="@color/on_surface_variant" />
+                    app:tint="?attr/udInkMuted" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -226,9 +230,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="1dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="@string/mode_subtitle_sensor"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -265,7 +269,7 @@
                         android:layout_height="24dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_mode_portrait"
-                        app:tint="@color/on_surface_variant" />
+                        app:tint="?attr/udInkMuted" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -287,9 +291,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="@string/mode_subtitle_upright"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -318,7 +322,7 @@
                         android:layout_height="24dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_mode_landscape"
-                        app:tint="@color/on_surface_variant" />
+                        app:tint="?attr/udInkMuted" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -340,9 +344,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="@string/mode_subtitle_horizontal"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -380,7 +384,7 @@
                         android:layout_height="24dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_mode_reverse_portrait"
-                        app:tint="@color/on_surface_variant" />
+                        app:tint="?attr/udInkMuted" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -402,9 +406,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="@string/mode_subtitle_reverse_portrait"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -433,7 +437,7 @@
                         android:layout_height="24dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_mode_reverse_landscape"
-                        app:tint="@color/on_surface_variant" />
+                        app:tint="?attr/udInkMuted" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -455,9 +459,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="@string/mode_subtitle_reverse_landscape"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -466,7 +470,7 @@
 
         <!-- Permission Access Section -->
         <TextView
-            style="@style/SectionHeading"
+            style="@style/InstrumentSectionIndex"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
@@ -476,13 +480,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:fontFamily="@font/commissioner"
+            android:fontFamily="?attr/udFontBody"
             android:text="@string/permission_explanation"
-            android:textColor="@color/on_surface_variant"
+            android:textColor="?attr/udInkMuted"
             android:textSize="13sp" />
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -509,14 +513,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="@string/permission_needed"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="13sp" />
+                        android:textColor="?attr/udInkMuted"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/system_settings_button"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -526,7 +530,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -545,14 +549,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="@string/permission_not_required"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="13sp" />
+                        android:textColor="?attr/udInkMuted"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/notification_permission_button"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -563,7 +567,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -582,14 +586,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="@string/overlay_needed_hint"
-                        android:textColor="@color/on_surface_variant"
-                        android:textSize="13sp" />
+                        android:textColor="?attr/udInkMuted"
+                        android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/overlay_permission_button"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"

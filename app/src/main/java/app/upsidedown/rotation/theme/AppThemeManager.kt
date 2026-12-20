@@ -9,19 +9,13 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.content.res.ColorStateList
 import android.util.TypedValue
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import app.upsidedown.rotation.R
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.card.MaterialCardView
 
 enum class AppThemeMode(val label: String, val subtitle: String, val styleRes: Int) {
     CLASSIC("Classic Teal", "Red Hat · #101414 / #8DD2DC", R.style.AppTheme),
@@ -72,6 +66,24 @@ object AppThemeManager {
         }
     }
 
+    fun resolveDimenPx(context: Context, @AttrRes attrRes: Int, fallbackDp: Float = 10f): Float {
+        val tv = TypedValue()
+        if (!context.theme.resolveAttribute(attrRes, tv, true)) {
+            return fallbackDp * context.resources.displayMetrics.density
+        }
+        return tv.getDimension(context.resources.displayMetrics)
+    }
+
+    fun resolveFont(context: Context, @AttrRes attrRes: Int): Typeface? {
+        val tv = TypedValue()
+        if (!context.theme.resolveAttribute(attrRes, tv, true) || tv.resourceId == 0) return null
+        return try {
+            ResourcesCompat.getFont(context, tv.resourceId)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     /**
      * Lightweight OLED dot-grid background matching Stitch Pocket Instrument (#080808 + 14dp dots).
      */
@@ -81,103 +93,14 @@ object AppThemeManager {
     )
 
     /**
-     * Applies Pocket Instrument visual chrome (OLED dot-grid, 1dp hairline cards,
-     * #FF4D2D signal accent remap, Space Grotesk / JetBrains Mono fonts) to any
-     * activity layout so all 7 screens stay theme-consistent without duplicating XML.
-     * Zero-op when Classic theme is active.
+     * Applies the OLED dot-grid root background when Pocket Instrument theme is active.
+     * All screen colors, radii, switches, and typography come natively from ?attr/ud* tokens.
      */
     fun applyChrome(activity: Activity) {
         if (!isPocket(activity)) return
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val root = content.getChildAt(0) ?: return
         root.background = createPocketDotGridDrawable(activity)
-
-        val density = activity.resources.displayMetrics.density
-        val cardRadius = 10f * density
-        val strokeColor = Color.parseColor("#26FFFFFF")
-        val cardBg = Color.parseColor("#111111")
-        val elevatedBg = Color.parseColor("#181818")
-        val signal = Color.parseColor("#FF4D2D")
-        val signalContainer = Color.parseColor("#2A1410")
-        val signalText = Color.parseColor("#FF7A61")
-        val ink = Color.parseColor("#FAFAFA")
-        val inkMuted = Color.parseColor("#8E8E93")
-
-        val oldPrimary = ContextCompat.getColor(activity, R.color.primary)
-        val oldPrimaryContainer = ContextCompat.getColor(activity, R.color.primary_container)
-        val oldOnPrimaryContainer = ContextCompat.getColor(activity, R.color.on_primary_container)
-        val oldOnSurface = ContextCompat.getColor(activity, R.color.on_surface)
-        val oldOnSurfaceVariant = ContextCompat.getColor(activity, R.color.on_surface_variant)
-        val oldSurfaceHigh = ContextCompat.getColor(activity, R.color.surface_container_high)
-
-        val mono = ResourcesCompat.getFont(activity, R.font.jetbrains_mono)
-        val grotesk = ResourcesCompat.getFont(activity, R.font.space_grotesk)
-
-        fun remapColor(color: Int): Int? = when (color) {
-            oldPrimary -> signal
-            oldPrimaryContainer -> signalContainer
-            oldOnPrimaryContainer -> signalText
-            oldOnSurface -> ink
-            oldOnSurfaceVariant -> inkMuted
-            oldSurfaceHigh -> elevatedBg
-            else -> null
-        }
-
-        fun walk(v: View) {
-            if (v is MaterialCardView) {
-                v.setCardBackgroundColor(cardBg)
-                v.strokeColor = strokeColor
-                v.strokeWidth = (1f * density).toInt().coerceAtLeast(1)
-                v.radius = cardRadius
-                v.cardElevation = 0f
-                v.rippleColor = ColorStateList.valueOf(signalContainer)
-            }
-            if (v is MaterialButton) {
-                v.cornerRadius = (8f * density).toInt()
-                v.backgroundTintList?.defaultColor?.let { c ->
-                    remapColor(c)?.let { v.backgroundTintList = ColorStateList.valueOf(it) }
-                }
-                remapColor(v.currentTextColor)?.let { v.setTextColor(it) }
-                v.iconTint?.defaultColor?.let { c ->
-                    remapColor(c)?.let { v.iconTint = ColorStateList.valueOf(it) }
-                }
-                if (mono != null) v.typeface = mono
-            } else if (v is TextView && v !is android.widget.EditText && v !is android.widget.CompoundButton) {
-                remapColor(v.currentTextColor)?.let { v.setTextColor(it) }
-                v.backgroundTintList?.defaultColor?.let { c ->
-                    remapColor(c)?.let { v.backgroundTintList = ColorStateList.valueOf(it) }
-                }
-                val fontScale = activity.resources.configuration.fontScale.coerceAtLeast(0.5f)
-                val sp = v.textSize / (density * fontScale)
-                val style = v.typeface?.style ?: Typeface.NORMAL
-                try {
-                    if (sp >= 17f && grotesk != null) {
-                        v.setTypeface(grotesk, style)
-                    } else if (sp <= 13f && mono != null) {
-                        v.setTypeface(mono, style)
-                    } else if (grotesk != null) {
-                        v.setTypeface(grotesk, style)
-                    }
-                } catch (_: Exception) {
-                }
-            } else if (v is android.widget.CompoundButton) {
-                remapColor(v.currentTextColor)?.let { v.setTextColor(it) }
-            } else if (v is ImageView) {
-                v.imageTintList?.defaultColor?.let { c ->
-                    remapColor(c)?.let { v.imageTintList = ColorStateList.valueOf(it) }
-                }
-            } else {
-                v.backgroundTintList?.defaultColor?.let { c ->
-                    remapColor(c)?.let { v.backgroundTintList = ColorStateList.valueOf(it) }
-                }
-            }
-            if (v is ViewGroup) {
-                for (i in 0 until v.childCount) {
-                    walk(v.getChildAt(i))
-                }
-            }
-        }
-        walk(root)
     }
 
     private class PocketDotGridDrawable(

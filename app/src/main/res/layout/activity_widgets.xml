@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?attr/udBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -24,7 +24,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/widgets_back_button"
-                style="@style/IconButton"
+                style="@style/InstrumentIconKeycap"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:contentDescription="@string/back"
@@ -34,29 +34,27 @@
                 style="@style/HeadlineMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:text="@string/hub_widgets_title" />
 
             <TextView
                 android:id="@+id/widgets_active_count"
+                style="@style/InstrumentLedBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_status_pill"
-                android:fontFamily="@font/commissioner"
-                android:paddingStart="10dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="4dp"
-                android:text="0 stacks"
-                android:textColor="@color/primary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:text="0 stacks" />
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="?attr/udOutline" />
 
         <!-- Live Interactive Widget Preview Stage -->
         <TextView
-            style="@style/SectionHeading"
+            style="@style/InstrumentSectionIndex"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -130,10 +128,10 @@
                                     android:id="@+id/preview_stack_kicker"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="@font/commissioner"
+                                    android:fontFamily="?attr/udFontMono"
                                     android:letterSpacing="0.08"
                                     android:text="ROTATION"
-                                    android:textColor="@color/on_surface_variant"
+                                    android:textColor="?attr/udInkMuted"
                                     android:textSize="9sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
@@ -143,10 +141,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:fontFeatureSettings="tnum"
                                 android:text="LAND"
-                                android:textColor="@color/on_surface"
+                                android:textColor="?attr/udInk"
                                 android:textSize="21sp"
                                 android:textStyle="bold" />
 
@@ -155,11 +153,11 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:fontFamily="@font/commissioner"
+                                android:fontFamily="?attr/udFontMono"
                                 android:fontFeatureSettings="tnum"
                                 android:maxLines="1"
                                 android:text="Tap ▲/▼ to flip"
-                                android:textColor="@color/on_surface_variant"
+                                android:textColor="?attr/udInkMuted"
                                 android:textSize="10sp" />
                         </LinearLayout>
 
@@ -175,7 +173,7 @@
                                 android:layout_height="26dp"
                                 android:gravity="center"
                                 android:text="▲"
-                                android:textColor="@color/on_surface_variant"
+                                android:textColor="?attr/udInkMuted"
                                 android:textSize="10sp" />
 
                             <TextView
@@ -185,7 +183,7 @@
                                 android:gravity="center"
                                 android:lineSpacingExtra="1dp"
                                 android:text="●\n○\n○\n○"
-                                android:textColor="@color/primary"
+                                android:textColor="?attr/udAccent"
                                 android:textSize="7sp" />
 
                             <TextView
@@ -194,7 +192,7 @@
                                 android:layout_height="26dp"
                                 android:gravity="center"
                                 android:text="▼"
-                                android:textColor="@color/primary"
+                                android:textColor="?attr/udAccent"
                                 android:textSize="10sp" />
                         </LinearLayout>
                     </LinearLayout>
@@ -223,9 +221,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:fontFamily="?attr/udFontMono"
                         android:fontFeatureSettings="tnum"
                         android:text="34°C · Good"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="10.5sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -255,9 +254,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:fontFamily="@font/red_hat_display"
+                    android:fontFamily="?attr/udFontDisplay"
                     android:text="ROTATE · LAND"
-                    android:textColor="@color/on_surface"
+                    android:textColor="?attr/udInk"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
 
@@ -266,11 +265,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
                     android:background="@drawable/bg_widget_pill_btn"
+                    android:fontFamily="?attr/udFontMono"
                     android:gravity="center"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:text="Cycle"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/udAccent"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -278,11 +278,10 @@
 
         <!-- Style & Smart Stack Customization -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -297,13 +296,11 @@
                     android:text="Customize appearance &amp; stack" />
 
                 <TextView
+                    style="@style/InstrumentSectionIndex"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="@font/commissioner"
-                    android:text="Accent color"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="11.5sp" />
+                    android:layout_marginTop="12dp"
+                    android:text="Accent color" />
 
                 <LinearLayout
                     android:id="@+id/widget_accent_row"
@@ -313,13 +310,11 @@
                     android:orientation="horizontal" />
 
                 <TextView
+                    style="@style/InstrumentSectionIndex"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:fontFamily="@font/commissioner"
-                    android:text="Surface style"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="11.5sp" />
+                    android:layout_marginTop="14dp"
+                    android:text="Surface style" />
 
                 <LinearLayout
                     android:id="@+id/widget_surface_row"
@@ -331,13 +326,11 @@
                     android:padding="3dp" />
 
                 <TextView
+                    style="@style/InstrumentSectionIndex"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:fontFamily="@font/commissioner"
-                    android:text="Cards in Smart Stack (tap to include/exclude)"
-                    android:textColor="@color/on_surface_variant"
-                    android:textSize="11.5sp" />
+                    android:layout_marginTop="14dp"
+                    android:text="Cards in Smart Stack (tap to include/exclude)" />
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
@@ -363,7 +356,7 @@
 
         <!-- Add Widgets Section -->
         <TextView
-            style="@style/SectionHeading"
+            style="@style/InstrumentSectionIndex"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -371,11 +364,10 @@
 
         <!-- 1. Smart Stack (supports multiple stacks) -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -400,30 +392,39 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="Add multiple independent stacks · Tap ▲/▼ to flip"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/pin_stack_btn"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/InstrumentKeycapButton"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
                     android:layout_marginStart="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
                     android:text="+ Stack"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/udBackground"
+                    android:textSize="11sp"
+                    app:backgroundTint="?attr/udInk"
+                    app:cornerRadius="?attr/udChipCornerRadius"
+                    app:strokeWidth="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- 2. Rotation Pill -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="10dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -448,30 +449,39 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/widget_rotation_desc"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/pin_rotation_btn"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/InstrumentKeycapButton"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
                     android:layout_marginStart="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:text="@string/widget_add_btn"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/udBackground"
+                    android:textSize="11sp"
+                    app:backgroundTint="?attr/udInk"
+                    app:cornerRadius="?attr/udChipCornerRadius"
+                    app:strokeWidth="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- 3. Battery Arc -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="10dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -496,30 +506,39 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/widget_battery_desc"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/pin_battery_btn"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/InstrumentKeycapButton"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
                     android:layout_marginStart="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:text="@string/widget_add_btn"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/udBackground"
+                    android:textSize="11sp"
+                    app:backgroundTint="?attr/udInk"
+                    app:cornerRadius="?attr/udChipCornerRadius"
+                    app:strokeWidth="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- 4. Today Data Split -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="10dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -544,30 +563,39 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/widget_data_desc"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/pin_data_btn"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/InstrumentKeycapButton"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
                     android:layout_marginStart="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:text="@string/widget_add_btn"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/udBackground"
+                    android:textSize="11sp"
+                    app:backgroundTint="?attr/udInk"
+                    app:cornerRadius="?attr/udChipCornerRadius"
+                    app:strokeWidth="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- 5. Bento Dock -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="10dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -592,25 +620,35 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/widget_bento_desc"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/pin_bento_btn"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/InstrumentKeycapButton"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
                     android:layout_marginStart="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="38dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:text="@string/widget_add_btn"
-                    android:textSize="12sp" />
+                    android:textColor="?attr/udBackground"
+                    android:textSize="11sp"
+                    app:backgroundTint="?attr/udInk"
+                    app:cornerRadius="?attr/udChipCornerRadius"
+                    app:strokeWidth="0dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            style="@style/SectionHeading"
+            style="@style/InstrumentSectionIndex"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"

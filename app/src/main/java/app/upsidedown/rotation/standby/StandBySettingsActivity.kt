@@ -131,6 +131,7 @@ class StandBySettingsActivity : AppCompatActivity() {
 
     private fun buildSwatches() {
         val density = resources.displayMetrics.density
+        val isPocket = app.upsidedown.rotation.theme.AppThemeManager.isPocket(this)
         val outerSize = (42 * density).toInt()
         val innerSize = (32 * density).toInt()
         swatchContainer.removeAllViews()
@@ -147,14 +148,31 @@ class StandBySettingsActivity : AppCompatActivity() {
             val dot = View(this).apply {
                 layoutParams = FrameLayout.LayoutParams(innerSize, innerSize, Gravity.CENTER)
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
+                    if (isPocket) {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 6f * density
+                    } else {
+                        shape = GradientDrawable.OVAL
+                    }
                     setColor(Color.parseColor(accent.hex))
                 }
             }
             val ring = View(this).apply {
                 tag = "ring"
                 layoutParams = FrameLayout.LayoutParams(outerSize, outerSize, Gravity.CENTER)
-                background = ContextCompat.getDrawable(this@StandBySettingsActivity, R.drawable.bg_swatch_ring)
+                background = if (isPocket) {
+                    GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 9f * density
+                        setColor(Color.TRANSPARENT)
+                        setStroke(
+                            (2f * density).toInt(),
+                            app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@StandBySettingsActivity, R.attr.udInk)
+                        )
+                    }
+                } else {
+                    ContextCompat.getDrawable(this@StandBySettingsActivity, R.drawable.bg_swatch_ring)
+                }
                 visibility = View.INVISIBLE
             }
             wrapper.addView(ring)
@@ -250,13 +268,18 @@ class StandBySettingsActivity : AppCompatActivity() {
             ring.visibility = if (accent == prefs.accent) View.VISIBLE else View.INVISIBLE
         }
 
+        val density = resources.displayMetrics.density
         val activeBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
         val activeInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+        val activeStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
         val idleBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardElevated)
         val idleInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
+        val idleStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOutline)
         styleButtons.forEach { (style, button) ->
             val active = style == prefs.clockStyle
             button.backgroundTintList = ColorStateList.valueOf(if (active) activeBg else idleBg)
+            button.strokeColor = ColorStateList.valueOf(if (active) activeStroke else idleStroke)
+            button.strokeWidth = (1f * density).toInt().coerceAtLeast(1)
             button.setTextColor(if (active) activeInk else idleInk)
         }
     }

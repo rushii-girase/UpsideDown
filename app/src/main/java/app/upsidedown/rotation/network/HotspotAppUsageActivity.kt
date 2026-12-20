@@ -111,14 +111,18 @@ class HotspotAppUsageActivity : AppCompatActivity() {
 
     private fun stylePill(view: TextView, selected: Boolean) {
         val density = resources.displayMetrics.density
+        val radius = AppThemeManager.resolveDimenPx(this, R.attr.udButtonCornerRadius, 8f)
+            .coerceAtMost(8f * density)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
         val selectedText = AppThemeManager.resolveColor(this, R.attr.udOnAccent)
         val idleText = AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         val accentBg = AppThemeManager.resolveColor(this, R.attr.udAccent)
+        if (monoFont != null) view.setTypeface(monoFont, Typeface.BOLD)
         view.setTextColor(if (selected) selectedText else idleText)
         view.background = if (selected) {
             GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = 8 * density
+                cornerRadius = radius
                 setColor(accentBg)
             }
         } else {
@@ -147,18 +151,22 @@ class HotspotAppUsageActivity : AppCompatActivity() {
     private fun renderHotspotList(sessions: List<HotspotSession>) {
         hotspotList.removeAllViews()
         val density = resources.displayMetrics.density
-        val isPocket = AppThemeManager.isPocket(this)
+        val cardRadius = AppThemeManager.resolveDimenPx(this, R.attr.udCardCornerRadius, 10f)
         val accentColor = AppThemeManager.resolveColor(this, R.attr.udAccent)
+        val dangerColor = AppThemeManager.resolveColor(this, R.attr.udDanger)
         val inkColor = AppThemeManager.resolveColor(this, R.attr.udInk)
         val mutedColor = AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         val cardBgColor = AppThemeManager.resolveColor(this, R.attr.udCardSurface)
         val outlineColor = AppThemeManager.resolveColor(this, R.attr.udOutline)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
+        val bodyFont = AppThemeManager.resolveFont(this, R.attr.udFontBody)
 
         if (sessions.isEmpty()) {
             hotspotList.addView(TextView(this).apply {
                 text = "No hotspot sessions recorded yet. Enable Usage logging in Network & data to track hotspot sessions automatically."
                 setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                if (bodyFont != null) typeface = bodyFont
                 setPadding(0, (16 * density).toInt(), 0, (16 * density).toInt())
             })
             return
@@ -166,13 +174,11 @@ class HotspotAppUsageActivity : AppCompatActivity() {
 
         for (session in sessions) {
             val card = MaterialCardView(this).apply {
-                radius = (if (isPocket) 10 else 16) * density
+                radius = cardRadius
                 cardElevation = 0f
                 setCardBackgroundColor(cardBgColor)
-                if (isPocket) {
-                    strokeColor = outlineColor
-                    strokeWidth = (1f * density).toInt().coerceAtLeast(1)
-                }
+                strokeColor = outlineColor
+                strokeWidth = (1f * density).toInt().coerceAtLeast(1)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -191,7 +197,7 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 text = if (session.deviceTag.isNotBlank()) session.deviceTag else "+ Tag device"
                 setTextColor(accentColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                typeface = Typeface.DEFAULT_BOLD
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
                 setPadding((10 * density).toInt(), (4 * density).toInt(), (10 * density).toInt(), (4 * density).toInt())
                 background = ContextCompat.getDrawable(this@HotspotAppUsageActivity, R.drawable.bg_status_pill)
                 setOnClickListener { promptRenameTag(session) }
@@ -203,7 +209,7 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 text = NetworkFormatPolicy.formatBytes(session.bytesUsed)
                 setTextColor(inkColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                typeface = Typeface.DEFAULT_BOLD
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
                 fontFeatureSettings = "tnum"
             }
             top.addView(tagView)
@@ -215,6 +221,7 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 text = "${timeFmt.format(Date(session.startMs))} → $endStr · ${NetworkFormatPolicy.formatDuration(session.durationMs)}"
                 setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                if (monoFont != null) typeface = monoFont
                 fontFeatureSettings = "tnum"
                 setPadding(0, (8 * density).toInt(), 0, (4 * density).toInt())
             }
@@ -226,13 +233,15 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 text = "Rename tag"
                 setTextColor(accentColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                if (monoFont != null) typeface = monoFont
                 setPadding(0, (4 * density).toInt(), (16 * density).toInt(), 0)
                 setOnClickListener { promptRenameTag(session) }
             }
             val deleteBtn = TextView(this).apply {
                 text = "Delete"
-                setTextColor(Color.parseColor("#FFB4AB"))
+                setTextColor(dangerColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                if (monoFont != null) typeface = monoFont
                 setPadding(0, (4 * density).toInt(), 0, 0)
                 setOnClickListener {
                     executor.execute {
@@ -274,18 +283,21 @@ class HotspotAppUsageActivity : AppCompatActivity() {
     private fun renderAppsList() {
         allAppsList.removeAllViews()
         val density = resources.displayMetrics.density
-        val isPocket = AppThemeManager.isPocket(this)
+        val cardRadius = AppThemeManager.resolveDimenPx(this, R.attr.udCardCornerRadius, 10f)
         val accentColor = AppThemeManager.resolveColor(this, R.attr.udAccent)
         val inkColor = AppThemeManager.resolveColor(this, R.attr.udInk)
         val mutedColor = AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         val cardBgColor = AppThemeManager.resolveColor(this, R.attr.udCardSurface)
         val outlineColor = AppThemeManager.resolveColor(this, R.attr.udOutline)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
+        val bodyFont = AppThemeManager.resolveFont(this, R.attr.udFontBody)
 
         if (!repo.hasUsageAccess()) {
             allAppsList.addView(TextView(this).apply {
                 text = "Grant Usage Access from Network & data to view per-app Mobile & Wi-Fi usage."
                 setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                if (bodyFont != null) typeface = bodyFont
                 setPadding(0, (16 * density).toInt(), 0, 0)
             })
             return
@@ -300,6 +312,7 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 text = "No per-app network stats available for the last 30 days."
                 setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                if (bodyFont != null) typeface = bodyFont
                 setPadding(0, (16 * density).toInt(), 0, 0)
             })
             return
@@ -307,13 +320,11 @@ class HotspotAppUsageActivity : AppCompatActivity() {
 
         for (app in sorted) {
             val card = MaterialCardView(this).apply {
-                radius = (if (isPocket) 10 else 14) * density
+                radius = cardRadius
                 cardElevation = 0f
                 setCardBackgroundColor(cardBgColor)
-                if (isPocket) {
-                    strokeColor = outlineColor
-                    strokeWidth = (1f * density).toInt().coerceAtLeast(1)
-                }
+                strokeColor = outlineColor
+                strokeWidth = (1f * density).toInt().coerceAtLeast(1)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -332,7 +343,7 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 text = app.appLabel
                 setTextColor(inkColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
-                typeface = Typeface.DEFAULT_BOLD
+                if (bodyFont != null) setTypeface(bodyFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val total = TextView(this).apply {
@@ -340,7 +351,7 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 setTextColor(accentColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                 fontFeatureSettings = "tnum"
-                typeface = Typeface.DEFAULT_BOLD
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
             }
             top.addView(label)
             top.addView(total)
@@ -349,6 +360,7 @@ class HotspotAppUsageActivity : AppCompatActivity() {
                 text = "Mobile ${NetworkFormatPolicy.formatBytes(app.mobileBytes)} · Wi-Fi ${NetworkFormatPolicy.formatBytes(app.wifiBytes)}"
                 setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                if (monoFont != null) typeface = monoFont
                 fontFeatureSettings = "tnum"
                 setPadding(0, (3 * density).toInt(), 0, 0)
             }

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?attr/udBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -24,7 +24,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/battery_back_button"
-                style="@style/IconButton"
+                style="@style/InstrumentIconKeycap"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:contentDescription="@string/back"
@@ -34,14 +34,14 @@
                 style="@style/HeadlineMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:text="@string/hub_battery_title" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_status_pill"
+                android:background="@drawable/bg_instrument_led_pill"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="10dp"
@@ -53,28 +53,33 @@
                     android:layout_width="6dp"
                     android:layout_height="6dp"
                     android:background="@drawable/bg_status_dot"
-                    android:backgroundTint="@color/primary" />
+                    android:backgroundTint="?attr/udAccent" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:letterSpacing="0.08"
                     android:text="LIVE"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/udOnAccentContainer"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="?attr/udOutline" />
+
         <!-- Special Device & Battery Hero Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="24dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -95,12 +100,12 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:ellipsize="end"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:letterSpacing="0.08"
                         android:maxLines="1"
                         android:text="ANDROID DEVICE"
                         android:textAllCaps="true"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -110,13 +115,13 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_status_pill"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:paddingStart="12dp"
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
                         android:paddingBottom="5dp"
                         android:text="@string/standby_discharging"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -134,10 +139,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/red_hat_display"
+                        android:fontFamily="?attr/udFontDisplay"
                         android:fontFeatureSettings="tnum"
                         android:text="--%"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="56sp"
                         android:textStyle="bold" />
 
@@ -160,10 +165,10 @@
                                 android:id="@+id/battery_hero_wattage"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:fontFeatureSettings="tnum"
                                 android:text="-- W"
-                                android:textColor="@color/primary"
+                                android:textColor="?attr/udAccent"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
 
@@ -171,8 +176,8 @@
                                 android:id="@+id/battery_speed_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/commissioner"
-                                android:textColor="@color/on_surface_variant"
+                                android:fontFamily="?attr/udFontMono"
+                                android:textColor="?attr/udInkMuted"
                                 android:textSize="10sp" />
                         </LinearLayout>
                     </FrameLayout>
@@ -197,10 +202,10 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:fontFeatureSettings="tnum"
                         android:text="--"
-                        android:textColor="@color/on_primary_container"
+                        android:textColor="?attr/udOnAccentContainer"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -208,9 +213,9 @@
                         android:id="@+id/battery_eta_finish_time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:fontFeatureSettings="tnum"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -219,17 +224,17 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="14dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <TextView
                     android:id="@+id/battery_hero_meta_footer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:fontFeatureSettings="tnum"
                     android:gravity="center"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="12sp" />
 
                 <ProgressBar
@@ -250,7 +255,7 @@
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/GroupedCard"
+                style="@style/InstrumentCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1">
@@ -262,7 +267,7 @@
                     android:padding="16dp">
 
                     <TextView
-                        style="@style/SectionHeading"
+                        style="@style/InstrumentSectionIndex"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/battery_label_current" />
@@ -272,17 +277,17 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/red_hat_display"
+                        android:fontFamily="?attr/udFontDisplay"
                         android:fontFeatureSettings="tnum"
                         android:text="--"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="22sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/GroupedCard"
+                style="@style/InstrumentCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
@@ -304,10 +309,10 @@
                             android:layout_width="6dp"
                             android:layout_height="6dp"
                             android:background="@drawable/bg_status_dot"
-                            android:backgroundTint="#E07A5F" />
+                            android:backgroundTint="?attr/udSeriesSecondary" />
 
                         <TextView
-                            style="@style/SectionHeading"
+                            style="@style/InstrumentSectionIndex"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -319,10 +324,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/red_hat_display"
+                        android:fontFamily="?attr/udFontDisplay"
                         android:fontFeatureSettings="tnum"
                         android:text="--"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="22sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -336,7 +341,7 @@
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/GroupedCard"
+                style="@style/InstrumentCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1">
@@ -348,7 +353,7 @@
                     android:padding="16dp">
 
                     <TextView
-                        style="@style/SectionHeading"
+                        style="@style/InstrumentSectionIndex"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/battery_label_voltage" />
@@ -358,17 +363,17 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/red_hat_display"
+                        android:fontFamily="?attr/udFontDisplay"
                         android:fontFeatureSettings="tnum"
                         android:text="--"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="22sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
-                style="@style/GroupedCard"
+                style="@style/InstrumentCard"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
@@ -381,7 +386,7 @@
                     android:padding="16dp">
 
                     <TextView
-                        style="@style/SectionHeading"
+                        style="@style/InstrumentSectionIndex"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/battery_label_source" />
@@ -391,9 +396,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
-                        android:fontFamily="@font/red_hat_display"
+                        android:fontFamily="?attr/udFontDisplay"
                         android:text="--"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="20sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -402,14 +407,14 @@
 
         <!-- Interactive History Chart Card -->
         <TextView
-            style="@style/SectionHeading"
+            style="@style/InstrumentSectionIndex"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/battery_chart_heading" />
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp">
@@ -446,10 +451,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:fontFeatureSettings="tnum"
                     android:text="@string/battery_chart_hint"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="11sp" />
 
                 <app.upsidedown.rotation.battery.BatteryChartView
@@ -469,13 +474,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/battery_temp_overlay"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_temp_overlay"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -484,7 +490,7 @@
 
         <!-- Health & Details Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp">
@@ -504,18 +510,18 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/battery_label_health"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="14sp" />
 
                     <TextView
                         android:id="@+id/battery_health_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="--"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -523,7 +529,7 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -535,18 +541,18 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/battery_label_tech"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="14sp" />
 
                     <TextView
                         android:id="@+id/battery_tech_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="--"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -561,7 +567,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/outline_variant" />
+                        android:background="?attr/udOutline" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -573,19 +579,19 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontBody"
                             android:text="@string/battery_label_cycles"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="14sp" />
 
                         <TextView
                             android:id="@+id/battery_cycles_value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:fontFeatureSettings="tnum"
                             android:text="--"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -595,11 +601,10 @@
 
         <!-- Lifetime Analytics Card (Stitch 3-Tile Layout) -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -623,10 +628,10 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:letterSpacing="0.08"
                         android:text="LOGGED"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="10sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -649,9 +654,9 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Sessions"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="11sp" />
 
                         <TextView
@@ -659,10 +664,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="0"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -680,9 +685,9 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Peak temp"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="11sp" />
 
                         <TextView
@@ -690,10 +695,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="--"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -711,9 +716,9 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Avg charge"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="11sp" />
 
                         <TextView
@@ -721,10 +726,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="--"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="17sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -735,20 +740,19 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:fontFeatureSettings="tnum"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="11sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <!-- Logging Card (Compact Stitch Single-Row Style) -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -785,13 +789,13 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
                                 android:background="@drawable/bg_status_pill"
-                                android:fontFamily="@font/commissioner"
+                                android:fontFamily="?attr/udFontMono"
                                 android:paddingStart="8dp"
                                 android:paddingTop="2dp"
                                 android:paddingEnd="8dp"
                                 android:paddingBottom="2dp"
                                 android:text="60s"
-                                android:textColor="@color/on_surface_variant"
+                                android:textColor="?attr/udInkMuted"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -800,27 +804,30 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Local SQLite · CSV"
-                            android:textColor="@color/on_surface_variant"
-                            android:textSize="12sp" />
+                            android:textColor="?attr/udInkMuted"
+                            android:textSize="11sp" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_export_csv"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:minWidth="0dp"
                         android:minHeight="38dp"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:text="@string/battery_export_csv"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_battery_logging"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
@@ -829,7 +836,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="12dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -842,13 +849,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="Auto mode (unplugged only)"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="12sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_battery_auto_mode"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -857,13 +865,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:paddingStart="6dp"
                         android:paddingTop="4dp"
                         android:paddingEnd="2dp"
                         android:paddingBottom="4dp"
                         android:text="Clear"
-                        android:textColor="@color/error"
+                        android:textColor="?attr/udDanger"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -872,11 +880,10 @@
 
         <!-- Floating HUD Card (Stitch Side-by-Side Mini Anchor Grid) -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -908,9 +915,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Overlay anchor · Top Right"
-                            android:textColor="@color/primary"
+                            android:textColor="?attr/udAccent"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -934,7 +941,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="12dp"
-                    android:background="@color/outline_variant" />
+                    android:background="?attr/udOutline" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -945,28 +952,32 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/hud_layout_horizontal"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:minWidth="0dp"
                         android:minHeight="36dp"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:text="@string/battery_hud_horizontal"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/hud_layout_vertical"
-                        style="@style/TonalActionButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:minWidth="0dp"
                         android:minHeight="36dp"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:text="@string/battery_hud_vertical"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <View
                         android:layout_width="0dp"
@@ -975,6 +986,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switch_battery_hud"
+                        style="@style/InstrumentSwitch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>

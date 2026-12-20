@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background"
+    android:background="?attr/udBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -24,7 +24,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/net_back_button"
-                style="@style/IconButton"
+                style="@style/InstrumentIconKeycap"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:contentDescription="@string/back"
@@ -34,14 +34,14 @@
                 style="@style/HeadlineMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:text="@string/hub_network_title" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_status_pill"
+                android:background="@drawable/bg_instrument_led_pill"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="10dp"
@@ -53,28 +53,33 @@
                     android:layout_width="6dp"
                     android:layout_height="6dp"
                     android:background="@drawable/bg_status_dot"
-                    android:backgroundTint="@color/primary" />
+                    android:backgroundTint="?attr/udAccent" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:letterSpacing="0.08"
                     android:text="LIVE"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/udOnAccentContainer"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="?attr/udOutline" />
+
         <!-- Live Speed Hero Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="24dp">
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -93,11 +98,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:letterSpacing="0.08"
                         android:text="DETECTING..."
                         android:textAllCaps="true"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -106,13 +111,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_status_pill"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:paddingStart="12dp"
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
                         android:paddingBottom="5dp"
                         android:text="@string/network_status_offline"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -134,10 +139,10 @@
                             android:id="@+id/net_hero_down"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="0 B/s"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="36sp"
                             android:textStyle="bold" />
 
@@ -146,10 +151,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:fontFeatureSettings="tnum"
                             android:text="↑ 0 B/s upload"
-                            android:textColor="#E07A5F"
+                            android:textColor="?attr/udSeriesSecondary"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -166,14 +171,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:background="@drawable/bg_eta_strip"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:fontFeatureSettings="tnum"
                     android:paddingStart="12dp"
                     android:paddingTop="8dp"
                     android:paddingEnd="12dp"
                     android:paddingBottom="8dp"
                     android:text="Peak session 0 B/s · Live 1s refresh"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/udAccent"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -182,10 +187,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:fontFeatureSettings="tnum"
                     android:text="Today · Mobile -- · Wi-Fi --"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -209,9 +214,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:text="Download"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="11sp" />
 
                 <TextView
@@ -219,10 +224,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:fontFamily="@font/red_hat_display"
+                    android:fontFamily="?attr/udFontDisplay"
                     android:fontFeatureSettings="tnum"
                     android:text="0 B/s"
-                    android:textColor="@color/primary"
+                    android:textColor="?attr/udAccent"
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -239,9 +244,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:text="Upload"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="11sp" />
 
                 <TextView
@@ -249,10 +254,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:fontFamily="@font/red_hat_display"
+                    android:fontFamily="?attr/udFontDisplay"
                     android:fontFeatureSettings="tnum"
                     android:text="0 B/s"
-                    android:textColor="#E07A5F"
+                    android:textColor="?attr/udSeriesSecondary"
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -276,9 +281,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:text="Mobile Today"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="11sp" />
 
                 <TextView
@@ -286,10 +291,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:fontFamily="@font/red_hat_display"
+                    android:fontFamily="?attr/udFontDisplay"
                     android:fontFeatureSettings="tnum"
                     android:text="--"
-                    android:textColor="@color/on_surface"
+                    android:textColor="?attr/udInk"
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -306,9 +311,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:text="Wi-Fi Today"
-                    android:textColor="@color/on_surface_variant"
+                    android:textColor="?attr/udInkMuted"
                     android:textSize="11sp" />
 
                 <TextView
@@ -316,10 +321,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:fontFamily="@font/red_hat_display"
+                    android:fontFamily="?attr/udFontDisplay"
                     android:fontFeatureSettings="tnum"
                     android:text="--"
-                    android:textColor="@color/on_surface"
+                    android:textColor="?attr/udInk"
                     android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -327,11 +332,10 @@
 
         <!-- Data Usage History Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -356,10 +360,10 @@
                         android:id="@+id/net_scrub_readout"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:fontFeatureSettings="tnum"
                         android:text="Drag chart to inspect"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -384,8 +388,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:fontFamily="@font/commissioner"
-                    android:textColor="@color/primary"
+                    android:fontFamily="?attr/udFontMono"
+                    android:textColor="?attr/udAccent"
                     android:textSize="11sp"
                     android:visibility="gone" />
 
@@ -430,9 +434,9 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Avg / day"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="10sp" />
 
                         <TextView
@@ -440,10 +444,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="--"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -461,9 +465,9 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Peak day"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="10sp" />
 
                         <TextView
@@ -471,10 +475,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="--"
-                            android:textColor="@color/on_surface"
+                            android:textColor="?attr/udInk"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -491,9 +495,9 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:text="Range total"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="10sp" />
 
                         <TextView
@@ -501,10 +505,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="--"
-                            android:textColor="@color/primary"
+                            android:textColor="?attr/udAccent"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -514,11 +518,10 @@
 
         <!-- Per-App Data Usage Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -543,10 +546,10 @@
                         android:id="@+id/net_apps_view_all"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:padding="4dp"
                         android:text="View all →"
-                        android:textColor="@color/primary"
+                        android:textColor="?attr/udAccent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -566,22 +569,25 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/network_usage_access_prompt"
-                        android:textColor="@color/on_surface"
+                        android:textColor="?attr/udInk"
                         android:textSize="12sp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/net_grant_usage_btn"
-                        style="@style/Widget.Material3.Button.TonalButton"
+                        style="@style/InstrumentKeycapButton"
                         android:layout_width="wrap_content"
                         android:layout_height="36dp"
                         android:layout_marginStart="8dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
                         android:minWidth="0dp"
+                        android:minHeight="36dp"
                         android:paddingStart="12dp"
                         android:paddingEnd="12dp"
                         android:text="Grant"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -595,11 +601,10 @@
 
         <!-- Hotspot Sessions Summary Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -625,13 +630,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_status_pill"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:paddingStart="10dp"
                         android:paddingTop="4dp"
                         android:paddingEnd="10dp"
                         android:paddingBottom="4dp"
                         android:text="Idle"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -641,10 +646,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:fontFamily="@font/commissioner"
+                    android:fontFamily="?attr/udFontMono"
                     android:fontFeatureSettings="tnum"
                     android:text="No hotspot sessions recorded yet."
-                    android:textColor="@color/on_surface"
+                    android:textColor="?attr/udInk"
                     android:textSize="13sp" />
 
                 <LinearLayout
@@ -658,9 +663,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:text="@string/network_hotspot_restriction_note"
-                        android:textColor="@color/outline"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp" />
 
                     <TextView
@@ -668,10 +673,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:padding="4dp"
                         android:text="History →"
-                        android:textColor="@color/primary"
+                        android:textColor="?attr/udAccent"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -680,11 +685,10 @@
 
         <!-- Floating Speed HUD Card (Side-by-side 3x3 anchor grid) -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -714,6 +718,7 @@
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/net_hud_switch"
+                            style="@style/InstrumentSwitch"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
                     </LinearLayout>
@@ -730,13 +735,13 @@
                             android:id="@+id/net_hud_orient_h"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:paddingStart="12dp"
                             android:paddingTop="6dp"
                             android:paddingEnd="12dp"
                             android:paddingBottom="6dp"
                             android:text="Horizontal"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -744,13 +749,13 @@
                             android:id="@+id/net_hud_orient_v"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:paddingStart="12dp"
                             android:paddingTop="6dp"
                             android:paddingEnd="12dp"
                             android:paddingBottom="6dp"
                             android:text="Vertical"
-                            android:textColor="@color/on_surface_variant"
+                            android:textColor="?attr/udInkMuted"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -770,11 +775,10 @@
 
         <!-- Compact Logging & Export Card -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/GroupedCard"
+            style="@style/InstrumentCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardCornerRadius="20dp">
+            android:layout_marginTop="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -798,26 +802,30 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:text="Local SQLite · 95-day log"
-                        android:textColor="@color/on_surface_variant"
+                        android:textColor="?attr/udInkMuted"
                         android:textSize="11sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/net_export_csv_btn"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/InstrumentKeycapButton"
                     android:layout_width="wrap_content"
                     android:layout_height="36dp"
                     android:layout_marginEnd="10dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:minWidth="0dp"
+                    android:minHeight="36dp"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
                     android:text="CSV"
-                    android:textSize="12sp" />
+                    android:textSize="11sp" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/net_logging_switch"
+                    style="@style/InstrumentSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>

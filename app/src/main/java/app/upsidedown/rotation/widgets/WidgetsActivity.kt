@@ -134,6 +134,16 @@ class WidgetsActivity : AppCompatActivity() {
         val container = findViewById<LinearLayout>(R.id.new_widgets_container)
         container.removeAllViews()
         val density = resources.displayMetrics.density
+        val cardRadius = AppThemeManager.resolveDimenPx(this, R.attr.udCardCornerRadius, 10f)
+        val chipRadius = AppThemeManager.resolveDimenPx(this, R.attr.udChipCornerRadius, 4f).toInt()
+        val cardBg = AppThemeManager.resolveColor(this, R.attr.udCardSurface)
+        val outlineColor = AppThemeManager.resolveColor(this, R.attr.udOutline)
+        val inkColor = AppThemeManager.resolveColor(this, R.attr.udInk)
+        val mutedColor = AppThemeManager.resolveColor(this, R.attr.udInkMuted)
+        val bgColor = AppThemeManager.resolveColor(this, R.attr.udBackground)
+        val accentContainer = AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+        val bodyFont = AppThemeManager.resolveFont(this, R.attr.udFontBody)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
         val entries = listOf(
             Triple(BatterySparklineWidgetProvider::class.java, R.string.widget_sparkline_label, R.string.widget_sparkline_desc),
             Triple(ChargingGaugeWidgetProvider::class.java, R.string.widget_charging_label, R.string.widget_charging_desc),
@@ -151,10 +161,10 @@ class WidgetsActivity : AppCompatActivity() {
         )
         entries.forEach { (cls, titleRes, descRes) ->
             val card = com.google.android.material.card.MaterialCardView(this).apply {
-                radius = 20 * density
-                setCardBackgroundColor(ContextCompat.getColor(this@WidgetsActivity, R.color.surface_container))
-                strokeWidth = (1 * density).toInt()
-                strokeColor = ContextCompat.getColor(this@WidgetsActivity, R.color.outline_variant)
+                radius = cardRadius
+                setCardBackgroundColor(cardBg)
+                strokeWidth = (1 * density).toInt().coerceAtLeast(1)
+                strokeColor = outlineColor
                 cardElevation = 0f
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -173,31 +183,32 @@ class WidgetsActivity : AppCompatActivity() {
             }
             val titleView = TextView(this).apply {
                 text = getString(titleRes)
-                setTextColor(ContextCompat.getColor(this@WidgetsActivity, R.color.on_surface))
+                setTextColor(inkColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                typeface = Typeface.DEFAULT_BOLD
+                if (bodyFont != null) setTypeface(bodyFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
             }
             val descView = TextView(this).apply {
                 text = getString(descRes)
-                setTextColor(ContextCompat.getColor(this@WidgetsActivity, R.color.on_surface_variant))
+                setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                if (bodyFont != null) typeface = bodyFont
                 setPadding(0, (2 * density).toInt(), 0, 0)
             }
             textCol.addView(titleView)
             textCol.addView(descView)
             val addBtn = MaterialButton(this).apply {
                 text = getString(R.string.widget_add_btn)
-                isAllCaps = false
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                backgroundTintList = ContextCompat.getColorStateList(this@WidgetsActivity, R.color.secondary_container)
-                setTextColor(ContextCompat.getColor(this@WidgetsActivity, R.color.on_secondary_container))
-                rippleColor = ColorStateList.valueOf(
-                    AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udAccentContainer)
-                )
+                isAllCaps = true
+                letterSpacing = 0.06f
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD)
+                backgroundTintList = ColorStateList.valueOf(inkColor)
+                setTextColor(bgColor)
+                rippleColor = ColorStateList.valueOf(accentContainer)
                 strokeWidth = 0
                 elevation = 0f
                 stateListAnimator = null
-                cornerRadius = (19 * density).toInt()
+                cornerRadius = chipRadius
                 insetTop = 0
                 insetBottom = 0
                 minWidth = (64 * density).toInt()
@@ -337,6 +348,15 @@ class WidgetsActivity : AppCompatActivity() {
     private fun renderControls() {
         val style = store.loadGlobalStyle()
         val density = resources.displayMetrics.density
+        val isPocket = AppThemeManager.isPocket(this)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
+        val buttonRadius = AppThemeManager.resolveDimenPx(this, R.attr.udButtonCornerRadius, 8f)
+            .coerceAtMost(8f * density)
+        val chipRadius = AppThemeManager.resolveDimenPx(this, R.attr.udChipCornerRadius, 4f)
+            .coerceAtMost(10f * density)
+        val inkColor = AppThemeManager.resolveColor(this, R.attr.udInk)
+        val accentColor = AppThemeManager.resolveColor(this, R.attr.udAccent)
+        val outlineColor = AppThemeManager.resolveColor(this, R.attr.udOutline)
 
         // Accent Swatches
         accentRow.removeAllViews()
@@ -345,9 +365,14 @@ class WidgetsActivity : AppCompatActivity() {
             val selected = accent == style.accent
             val swatch = View(this).apply {
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
+                    if (isPocket) {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 6f * density
+                    } else {
+                        shape = GradientDrawable.OVAL
+                    }
                     setColor(Color.parseColor(accent.hex))
-                    if (selected) setStroke((2.5f * density).toInt(), Color.WHITE)
+                    if (selected) setStroke((2.5f * density).toInt(), inkColor)
                 }
                 layoutParams = LinearLayout.LayoutParams(swatchSize, swatchSize).apply {
                     marginEnd = (10 * density).toInt()
@@ -369,17 +394,17 @@ class WidgetsActivity : AppCompatActivity() {
             val pill = TextView(this).apply {
                 text = surface.label
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
-                typeface = Typeface.DEFAULT_BOLD
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
                 setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
                 setTextColor(
-                    if (selected) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udOnAccent)
-                    else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udInkMuted)
+                    if (selected) AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udOnAccent)
+                    else AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udInkMuted)
                 )
                 background = if (selected) {
                     GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE
-                        cornerRadius = 8 * density
-                        setColor(app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udAccent))
+                        cornerRadius = buttonRadius
+                        setColor(accentColor)
                     }
                 } else {
                     null
@@ -400,19 +425,23 @@ class WidgetsActivity : AppCompatActivity() {
             val chip = TextView(this).apply {
                 text = card.label
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
-                typeface = Typeface.DEFAULT_BOLD
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
                 gravity = Gravity.CENTER
                 setPadding((10 * density).toInt(), (7 * density).toInt(), (10 * density).toInt(), (7 * density).toInt())
                 setTextColor(
-                    if (included) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udOnAccentContainer)
-                    else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udInkMuted)
+                    if (included) AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udOnAccentContainer)
+                    else AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udInkMuted)
                 )
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 10 * density
+                    cornerRadius = chipRadius
                     setColor(
-                        if (included) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udAccentContainer)
-                        else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udCardElevated)
+                        if (included) AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udAccentContainer)
+                        else AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udCardElevated)
+                    )
+                    setStroke(
+                        (1f * density).toInt().coerceAtLeast(1),
+                        if (included) accentColor else outlineColor
                     )
                 }
                 layoutParams = LinearLayout.LayoutParams(
@@ -456,12 +485,15 @@ class WidgetsActivity : AppCompatActivity() {
         if (stackIds.isEmpty()) return
 
         val density = resources.displayMetrics.density
+        val mutedColor = AppThemeManager.resolveColor(this, R.attr.udInkMuted)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
         stackIds.forEachIndexed { idx, widgetId ->
             val cards = store.loadStackCards(widgetId)
             val label = TextView(this).apply {
                 text = "Placed Stack #${idx + 1}: ${cards.joinToString(" · ") { it.label }}"
-                setTextColor(ContextCompat.getColor(this@WidgetsActivity, R.color.on_surface_variant))
+                setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
+                if (monoFont != null) typeface = monoFont
                 setPadding(0, (4 * density).toInt(), 0, 0)
             }
             placedStacksContainer.addView(label)

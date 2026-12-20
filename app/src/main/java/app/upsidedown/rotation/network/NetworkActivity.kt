@@ -265,17 +265,21 @@ class NetworkActivity : AppCompatActivity() {
 
     private fun styleOrientationPills(active: HudOrientation) {
         val density = resources.displayMetrics.density
+        val radius = AppThemeManager.resolveDimenPx(this, R.attr.udButtonCornerRadius, 8f)
+            .coerceAtMost(8f * density)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
         listOf(hudOrientH to HudOrientation.HORIZONTAL, hudOrientV to HudOrientation.VERTICAL).forEach { (view, orient) ->
             val selected = orient == active
+            if (monoFont != null) view.setTypeface(monoFont, Typeface.BOLD)
             view.setTextColor(
-                if (selected) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccent)
-                else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
+                if (selected) AppThemeManager.resolveColor(this, R.attr.udOnAccent)
+                else AppThemeManager.resolveColor(this, R.attr.udInkMuted)
             )
             view.background = if (selected) {
                 GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 8 * density
-                    setColor(app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
+                    cornerRadius = radius
+                    setColor(AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
                 }
             } else {
                 null
@@ -286,22 +290,24 @@ class NetworkActivity : AppCompatActivity() {
     private fun buildAnchorGrid() {
         hudAnchorGrid.removeAllViews()
         val density = resources.displayMetrics.density
+        val isPocket = AppThemeManager.isPocket(this)
         val active = prefsStore.load().hudPosition
         val cellSize = (22 * density).toInt()
         val margin = (3 * density).toInt()
+        val accentColor = AppThemeManager.resolveColor(this, R.attr.udAccent)
+        val idleColor = AppThemeManager.resolveColor(this, R.attr.udOutline)
 
         HudPosition.values().forEach { pos ->
             val dot = View(this).apply {
                 val selected = pos == active
                 background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(
-                        if (selected) {
-                            app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent)
-                        } else {
-                            Color.parseColor("#3F484A")
-                        }
-                    )
+                    if (isPocket) {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = 4f * density
+                    } else {
+                        shape = GradientDrawable.OVAL
+                    }
+                    setColor(if (selected) accentColor else idleColor)
                 }
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = cellSize
@@ -356,21 +362,24 @@ class NetworkActivity : AppCompatActivity() {
 
     private fun makeSegmentChip(label: String, selected: Boolean, onClick: () -> Unit): TextView {
         val density = resources.displayMetrics.density
+        val radius = AppThemeManager.resolveDimenPx(this, R.attr.udButtonCornerRadius, 8f)
+            .coerceAtMost(8f * density)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
         return TextView(this).apply {
             text = label
             fontFeatureSettings = "tnum"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
-            typeface = Typeface.DEFAULT_BOLD
+            if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
             setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
             setTextColor(
-                if (selected) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udOnAccent)
-                else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udInkMuted)
+                if (selected) AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udOnAccent)
+                else AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udInkMuted)
             )
             background = if (selected) {
                 GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 8 * density
-                    setColor(app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
+                    cornerRadius = radius
+                    setColor(AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
                 }
             } else {
                 null
@@ -547,6 +556,15 @@ class NetworkActivity : AppCompatActivity() {
         if (apps.isEmpty()) return
         val maxBytes = apps.maxOf { it.totalBytes }.coerceAtLeast(1L)
         val density = resources.displayMetrics.density
+        val inkColor = AppThemeManager.resolveColor(this, R.attr.udInk)
+        val mutedColor = AppThemeManager.resolveColor(this, R.attr.udInkMuted)
+        val accentColor = AppThemeManager.resolveColor(this, R.attr.udAccent)
+        val elevatedColor = AppThemeManager.resolveColor(this, R.attr.udCardElevated)
+        val bodyFont = AppThemeManager.resolveFont(this, R.attr.udFontBody)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
+        val barCorner = AppThemeManager.resolveDimenPx(this, R.attr.udChipCornerRadius, 4f)
+            .coerceAtMost(4f * density)
+
         for (app in apps) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -558,17 +576,18 @@ class NetworkActivity : AppCompatActivity() {
             }
             val name = TextView(this).apply {
                 text = app.appLabel
-                setTextColor(ContextCompat.getColor(this@NetworkActivity, R.color.on_surface))
+                setTextColor(inkColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                if (bodyFont != null) typeface = bodyFont
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 maxLines = 1
             }
             val total = TextView(this).apply {
                 text = NetworkFormatPolicy.formatBytes(app.totalBytes)
-                setTextColor(ContextCompat.getColor(this@NetworkActivity, R.color.on_surface_variant))
+                setTextColor(mutedColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 fontFeatureSettings = "tnum"
-                typeface = Typeface.DEFAULT_BOLD
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
             }
             header.addView(name)
             header.addView(total)
@@ -581,8 +600,8 @@ class NetworkActivity : AppCompatActivity() {
                 ).apply { topMargin = (4 * density).toInt() }
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 4 * density
-                    setColor(Color.parseColor("#272B2B"))
+                    cornerRadius = barCorner
+                    setColor(elevatedColor)
                 }
             }
             val mobileWeight = app.mobileBytes.toFloat() / maxBytes.toFloat()
@@ -590,13 +609,13 @@ class NetworkActivity : AppCompatActivity() {
             if (mobileWeight > 0f) {
                 barTrack.addView(View(this).apply {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, mobileWeight)
-                    setBackgroundColor(AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
+                    setBackgroundColor(accentColor)
                 })
             }
             if (wifiWeight > 0f) {
                 barTrack.addView(View(this).apply {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, wifiWeight)
-                    setBackgroundColor(Color.parseColor("#899294"))
+                    setBackgroundColor(mutedColor)
                 })
             }
             val remain = (1f - mobileWeight - wifiWeight).coerceAtLeast(0f)
