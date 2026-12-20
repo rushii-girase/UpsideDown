@@ -1,6 +1,5 @@
 package app.upsidedown.rotation.battery
 
-import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -27,6 +26,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.standby.StandByBatteryFormatter
+import app.upsidedown.rotation.theme.InstrumentDialogHelper
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -364,7 +364,7 @@ class BatteryActivity : AppCompatActivity() {
             startActivityForResult(intent, REQUEST_EXPORT_CSV)
         }
         findViewById<View>(R.id.button_clear_logs).setOnClickListener {
-            AlertDialog.Builder(this)
+            InstrumentDialogHelper.builder(this)
                 .setTitle(R.string.battery_clear_confirm_title)
                 .setMessage(R.string.battery_clear_confirm_message)
                 .setPositiveButton(R.string.battery_clear_logs) { _, _ ->

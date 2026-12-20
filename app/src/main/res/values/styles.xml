@@ -218,6 +218,144 @@
         <item name="rippleColor">?attr/udAccentContainer</item>
     </style>
 
+    <!-- Pocket Instrument Component Styles -->
+    <style name="InstrumentCard" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">?attr/udCardCornerRadius</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardBackgroundColor">?attr/udCardSurface</item>
+        <item name="strokeColor">?attr/udOutline</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="InstrumentKeycapButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">46dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:fontFamily">?attr/udFontMono</item>
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">?attr/udButtonCornerRadius</item>
+        <item name="backgroundTint">?attr/udCardElevated</item>
+        <item name="strokeColor">?attr/udOutline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">?attr/udInk</item>
+    </style>
+
+    <style name="InstrumentIconKeycap" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:minWidth">40dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">?attr/udInk</item>
+        <item name="backgroundTint">?attr/udCardSurface</item>
+        <item name="strokeColor">?attr/udOutline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">?attr/udButtonCornerRadius</item>
+        <item name="rippleColor">?attr/udCardElevated</item>
+    </style>
+
+    <style name="InstrumentSectionIndex">
+        <item name="android:fontFamily">?attr/udFontMono</item>
+        <item name="android:textColor">?attr/udInkMuted</item>
+        <item name="android:textSize">10.5sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.10</item>
+    </style>
+
+    <style name="InstrumentLedBadge">
+        <item name="android:background">@drawable/bg_instrument_led_pill</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:fontFamily">?attr/udFontMono</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">?attr/udOnAccentContainer</item>
+    </style>
+
+    <style name="InstrumentSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:thumb">@drawable/bg_instrument_switch_thumb</item>
+        <item name="track">@drawable/bg_instrument_switch_track</item>
+        <item name="thumbTint">@null</item>
+        <item name="trackTint">@null</item>
+        <item name="thumbIcon">@null</item>
+        <item name="trackDecoration">@null</item>
+        <item name="trackDecorationTint">@null</item>
+        <item name="showText">false</item>
+        <item name="switchMinWidth">44dp</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:textColor">?attr/udInk</item>
+        <item name="android:fontFamily">?attr/udFontBody</item>
+    </style>
+
+    <style name="InstrumentDialogShape" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">?attr/udCardCornerRadius</item>
+    </style>
+
+    <style name="InstrumentDialogAlertStyle" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">?attr/udCardSurface</item>
+        <item name="shapeAppearance">@style/InstrumentDialogShape</item>
+    </style>
+
+    <style name="InstrumentDialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:fontFamily">?attr/udFontDisplay</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?attr/udInk</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="InstrumentDialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:fontFamily">?attr/udFontBody</item>
+        <item name="android:textColor">?attr/udInkMuted</item>
+        <item name="android:textSize">13.5sp</item>
+    </style>
+
+    <style name="InstrumentDialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:fontFamily">?attr/udFontMono</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">?attr/udAccent</item>
+    </style>
+
+    <style name="InstrumentDialogButtonMuted" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:fontFamily">?attr/udFontMono</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="android:textColor">?attr/udInkMuted</item>
+    </style>
+
+    <style name="InstrumentDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:colorBackground">?attr/udCardSurface</item>
+        <item name="colorSurface">?attr/udCardSurface</item>
+        <item name="colorSurfaceContainerHigh">?attr/udCardSurface</item>
+        <item name="colorOutline">?attr/udOutlineStrong</item>
+        <item name="alertDialogStyle">@style/InstrumentDialogAlertStyle</item>
+        <item name="shapeAppearanceOverlay">@style/InstrumentDialogShape</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/InstrumentDialogTitle</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/InstrumentDialogBody</item>
+        <item name="buttonBarPositiveButtonStyle">@style/InstrumentDialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/InstrumentDialogButtonMuted</item>
+        <item name="buttonBarNeutralButtonStyle">@style/InstrumentDialogButtonMuted</item>
+    </style>
+
     <style name="StandByTheme" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowBackground">@color/oled_black</item>
         <item name="android:statusBarColor">@color/oled_black</item>

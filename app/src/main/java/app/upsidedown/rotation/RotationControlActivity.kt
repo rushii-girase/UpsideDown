@@ -2,7 +2,6 @@ package app.upsidedown.rotation
 
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -30,6 +29,7 @@ import app.upsidedown.rotation.rotation.SystemRotationSettings
 import app.upsidedown.rotation.service.RotationCommand
 import app.upsidedown.rotation.service.RotationForegroundService
 import app.upsidedown.rotation.service.BootRestorePolicy
+import app.upsidedown.rotation.theme.InstrumentDialogHelper
 
 class RotationControlActivity : AppCompatActivity() {
     private data class ModeCardViews(
@@ -206,7 +206,7 @@ class RotationControlActivity : AppCompatActivity() {
         if (requestCode != REQUEST_NOTIFICATIONS) return
 
         if (grantResults.firstOrNull() != PackageManager.PERMISSION_GRANTED) {
-            AlertDialog.Builder(this)
+            InstrumentDialogHelper.builder(this)
                 .setTitle(R.string.notification_permission_needed)
                 .setMessage(R.string.notification_permission_recovery)
                 .setPositiveButton(R.string.open_notification_settings) { _, _ ->
@@ -431,7 +431,7 @@ class RotationControlActivity : AppCompatActivity() {
 
     private fun showFailure(cause: Exception) {
         val message = cause.message ?: getString(R.string.unknown_error)
-        AlertDialog.Builder(this)
+        InstrumentDialogHelper.builder(this)
             .setTitle(R.string.operation_failed)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)

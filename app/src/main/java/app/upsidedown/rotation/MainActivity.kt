@@ -21,8 +21,8 @@ import app.upsidedown.rotation.standby.StandByBatteryFormatter
 import app.upsidedown.rotation.standby.StandBySettingsActivity
 import app.upsidedown.rotation.theme.AppThemeManager
 import app.upsidedown.rotation.theme.AppThemeMode
+import app.upsidedown.rotation.theme.InstrumentDialogHelper
 import app.upsidedown.rotation.widgets.WidgetsActivity
-import androidx.appcompat.app.AlertDialog
 
 class MainActivity : AppCompatActivity() {
     private lateinit var rotationSubtitle: TextView
@@ -91,7 +91,7 @@ class MainActivity : AppCompatActivity() {
         val modes = AppThemeMode.values()
         val current = AppThemeManager.load(this)
         val labels = modes.map { "${it.label}\n${it.subtitle}" }.toTypedArray()
-        AlertDialog.Builder(this)
+        InstrumentDialogHelper.builder(this)
             .setTitle("App theme")
             .setSingleChoiceItems(labels, modes.indexOf(current)) { dialog, which ->
                 val chosen = modes[which]
