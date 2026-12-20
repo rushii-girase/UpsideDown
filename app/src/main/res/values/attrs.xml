@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="udBackground" format="color" />
+    <attr name="udSurface" format="color" />
+    <attr name="udCardSurface" format="color" />
+    <attr name="udCardElevated" format="color" />
+    <attr name="udOutline" format="color" />
+    <attr name="udOutlineStrong" format="color" />
+    <attr name="udInk" format="color" />
+    <attr name="udInkMuted" format="color" />
+    <attr name="udAccent" format="color" />
+    <attr name="udOnAccent" format="color" />
+    <attr name="udAccentContainer" format="color" />
+    <attr name="udOnAccentContainer" format="color" />
+    <attr name="udEtaFill" format="color" />
+    <attr name="udEtaStroke" format="color" />
+    <attr name="udFontDisplay" format="reference" />
+    <attr name="udFontBody" format="reference" />
+    <attr name="udFontMono" format="reference" />
+    <attr name="udCardCornerRadius" format="dimension" />
+    <attr name="udButtonCornerRadius" format="dimension" />
+    <attr name="udIsPocketTheme" format="boolean" />
+</resources>

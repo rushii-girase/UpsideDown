@@ -121,6 +121,7 @@ class BatteryActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app.upsidedown.rotation.theme.AppThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_battery)
         batteryManager = getSystemService(BatteryManager::class.java)
@@ -136,6 +137,7 @@ class BatteryActivity : AppCompatActivity() {
         wireControls()
         renderControls()
         refreshHistory()
+        app.upsidedown.rotation.theme.AppThemeManager.applyChrome(this)
     }
 
     override fun onStart() {
@@ -156,6 +158,7 @@ class BatteryActivity : AppCompatActivity() {
         logReceiverRegistered = true
 
         refreshHistory()
+        app.upsidedown.rotation.widgets.WidgetUpdater.refreshAll(this)
         handler.postDelayed(refreshRunnable, 2000L)
     }
 
@@ -390,10 +393,10 @@ class BatteryActivity : AppCompatActivity() {
     }
 
     private fun renderChipSelections() {
-        val activeBg = ContextCompat.getColor(this, R.color.primary_container)
-        val activeInk = ContextCompat.getColor(this, R.color.on_primary_container)
-        val idleBg = ContextCompat.getColor(this, R.color.surface_container_high)
-        val idleInk = ContextCompat.getColor(this, R.color.on_surface_variant)
+        val activeBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+        val activeInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+        val idleBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardElevated)
+        val idleInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
 
         rangeButtons.forEach { (range, btn) ->
             val active = range == selectedRange
@@ -406,7 +409,7 @@ class BatteryActivity : AppCompatActivity() {
             btn.setTextColor(if (active) activeInk else idleInk)
         }
         val density = resources.displayMetrics.density
-        val activeStroke = ContextCompat.getColor(this, R.color.primary)
+        val activeStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
         hudPosViews.forEach { (pos, pill) ->
             val active = pos == prefs.hudPosition
             pill.background = GradientDrawable().apply {
@@ -477,7 +480,11 @@ class BatteryActivity : AppCompatActivity() {
         heroPercent.text = "$percent%"
         heroBar.progress = percent
         ringGauge.percent = percent
-        heroWattage.text = BatteryHealthPolicy.estimateWattage(currentMa, voltageMv) ?: "-- W"
+        heroWattage.text = if (charging) {
+            BatteryHealthPolicy.estimateWattage(currentMa, voltageMv) ?: "-- W"
+        } else {
+            "Battery"
+        }
         val speed = if (charging && !full) BatteryHealthPolicy.chargingSpeedLabel(rawWatts) else null
         speedLabel.text = speed.orEmpty()
         speedLabel.visibility = if (speed != null) View.VISIBLE else View.GONE
@@ -489,16 +496,12 @@ class BatteryActivity : AppCompatActivity() {
             else -> getString(R.string.standby_discharging)
         }
         statusPill.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (charging) R.color.on_primary_container else R.color.on_surface_variant
-            )
+            if (charging) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+            else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         )
         statusPill.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(
-                this,
-                if (charging) R.color.primary_container else R.color.surface_container_high
-            )
+            if (charging) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+            else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardElevated)
         )
 
         val finishFormat = SimpleDateFormat("h:mm a", Locale.getDefault())

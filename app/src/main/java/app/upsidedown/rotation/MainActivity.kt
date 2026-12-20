@@ -19,7 +19,10 @@ import app.upsidedown.rotation.rotation.SharedPreferencesRotationSessionStore
 import app.upsidedown.rotation.standby.SharedPreferencesStandByPreferencesStore
 import app.upsidedown.rotation.standby.StandByBatteryFormatter
 import app.upsidedown.rotation.standby.StandBySettingsActivity
+import app.upsidedown.rotation.theme.AppThemeManager
+import app.upsidedown.rotation.theme.AppThemeMode
 import app.upsidedown.rotation.widgets.WidgetsActivity
+import androidx.appcompat.app.AlertDialog
 
 class MainActivity : AppCompatActivity() {
     private lateinit var rotationSubtitle: TextView
@@ -42,8 +45,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val activeTheme = AppThemeManager.apply(this)
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        val isPocket = activeTheme == AppThemeMode.POCKET_INSTRUMENT
+        setContentView(if (isPocket) R.layout.activity_main_pocket else R.layout.activity_main)
+        if (isPocket) {
+            findViewById<android.view.View>(R.id.hub_root_scroll)?.background =
+                AppThemeManager.createPocketDotGridDrawable(this)
+        }
 
         rotationSubtitle = findViewById(R.id.hub_rotation_subtitle)
         rotationStatus = findViewById(R.id.hub_rotation_status)
@@ -73,6 +82,29 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.hub_card_widgets).setOnClickListener {
             startActivity(Intent(this, WidgetsActivity::class.java))
         }
+        findViewById<android.view.View>(R.id.hub_theme_button).setOnClickListener {
+            showThemePicker()
+        }
+    }
+
+    private fun showThemePicker() {
+        val modes = AppThemeMode.values()
+        val current = AppThemeManager.load(this)
+        val labels = modes.map { "${it.label}\n${it.subtitle}" }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("App theme")
+            .setSingleChoiceItems(labels, modes.indexOf(current)) { dialog, which ->
+                val chosen = modes[which]
+                if (chosen != current) {
+                    AppThemeManager.save(this, chosen)
+                    dialog.dismiss()
+                    recreate()
+                } else {
+                    dialog.dismiss()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     override fun onResume() {
@@ -159,16 +191,12 @@ class MainActivity : AppCompatActivity() {
         val active = transport != TransportType.NONE
         networkStatus.text = if (active) transport.label else getString(R.string.network_status_offline)
         networkStatus.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (active) R.color.on_primary_container else R.color.on_surface_variant
-            )
+            if (active) AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+            else AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         )
         networkStatus.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(
-                this,
-                if (active) R.color.primary_container else R.color.surface_container_high
-            )
+            if (active) AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+            else AppThemeManager.resolveColor(this, R.attr.udCardElevated)
         )
         networkSubtitle.text = if (hotspotOn) {
             "Hotspot active · Speed, usage & history"
@@ -180,16 +208,12 @@ class MainActivity : AppCompatActivity() {
     private fun applyPill(view: TextView, labelRes: Int, highlighted: Boolean) {
         view.text = getString(labelRes)
         view.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (highlighted) R.color.on_primary_container else R.color.on_surface_variant
-            )
+            if (highlighted) AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+            else AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         )
         view.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(
-                this,
-                if (highlighted) R.color.primary_container else R.color.surface_container_high
-            )
+            if (highlighted) AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+            else AppThemeManager.resolveColor(this, R.attr.udCardElevated)
         )
     }
 

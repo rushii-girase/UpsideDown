@@ -82,6 +82,7 @@
     <string name="standby_accent_ice_blue">Ice Blue</string>
     <string name="standby_accent_sage">Sage</string>
     <string name="standby_accent_coral">Coral</string>
+    <string name="standby_accent_signal">Signal</string>
     <string name="standby_accent_soft_white">Soft White</string>
     <string name="standby_clock_style">Clock style</string>
     <string name="standby_clock_digital">Digital</string>

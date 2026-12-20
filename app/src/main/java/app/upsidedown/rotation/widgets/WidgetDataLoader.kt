@@ -135,7 +135,8 @@ object WidgetDataLoader {
         } catch (_: Exception) {
             emptyList()
         }
-        val peakW = batteryHistory.mapNotNull { it.wattageWatts }.maxOrNull() ?: rawWatts
+        val peakW = batteryHistory.filter { it.isCharging }.mapNotNull { it.wattageWatts }.maxOrNull()
+            ?: (if (isCharging) rawWatts else null)
         val peakWText = peakW?.let { String.format(Locale.US, "%.1fW", it) } ?: "--W"
 
         val etaText = if (isCharging && percent < 100) {
@@ -217,7 +218,11 @@ object WidgetDataLoader {
             standBySubtitle = standBySubtitle,
             batteryPercent = percent,
             isCharging = isCharging,
-            wattageText = BatteryHealthPolicy.estimateWattage(currentMa, voltageMv) ?: "-- W",
+            wattageText = if (isCharging) {
+                BatteryHealthPolicy.estimateWattage(currentMa, voltageMv) ?: "-- W"
+            } else {
+                "Idle"
+            },
             peakWattageText = peakWText,
             voltageText = BatteryHealthPolicy.formatVoltage(voltageMv) ?: "-- V",
             currentText = currentMa?.let { "$it mA" } ?: "-- mA",

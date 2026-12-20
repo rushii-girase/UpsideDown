@@ -64,11 +64,21 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             views.setImageViewBitmap(R.id.widget_bat_arc, bitmap)
 
             if (wide) {
+                val isSignal = style.accent == WidgetAccent.SIGNAL
                 views.setTextViewText(R.id.widget_bat_volt, snapshot.voltageText)
                 views.setTextViewText(R.id.widget_bat_curr, snapshot.currentText)
                 views.setTextViewText(R.id.widget_bat_temp, snapshot.healthText)
                 views.setTextColor(R.id.widget_bat_temp, accentInt)
                 views.setTextViewText(R.id.widget_bat_speed, snapshot.speedLabel)
+                views.setInt(
+                    R.id.widget_bat_speed,
+                    "setBackgroundResource",
+                    if (isSignal) R.drawable.bg_widget_chip_active_signal else R.drawable.bg_widget_chip_active
+                )
+                views.setTextColor(
+                    R.id.widget_bat_speed,
+                    if (isSignal) Color.parseColor("#FF7A61") else Color.parseColor("#A8EEF8")
+                )
             } else {
                 views.setTextViewText(R.id.widget_bat_meta, "${snapshot.tempText} · ${snapshot.healthText}")
             }

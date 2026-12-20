@@ -79,8 +79,10 @@ class RotationControlActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app.upsidedown.rotation.theme.AppThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_rotation_control)
+        app.upsidedown.rotation.theme.AppThemeManager.applyChrome(this)
         findViewById<View>(R.id.rotation_back_button).setOnClickListener { finish() }
 
         sessionStore = SharedPreferencesRotationSessionStore(
@@ -437,24 +439,24 @@ class RotationControlActivity : AppCompatActivity() {
     }
 
     private fun updateStatusPillColors(isActive: Boolean, isError: Boolean) {
-        val bgColorRes = when {
-            isActive -> R.color.primary_container
-            isError -> R.color.error_container
-            else -> R.color.surface_container_high
+        val bgColor = when {
+            isActive -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+            isError -> ContextCompat.getColor(this, R.color.error_container)
+            else -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardElevated)
         }
-        val textColorRes = when {
-            isActive -> R.color.on_primary_container
-            isError -> R.color.on_error_container
-            else -> R.color.on_surface_variant
+        val textColor = when {
+            isActive -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+            isError -> ContextCompat.getColor(this, R.color.on_error_container)
+            else -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         }
-        val dotColorRes = when {
-            isActive -> R.color.primary
-            isError -> R.color.error
-            else -> R.color.outline
+        val dotColor = when {
+            isActive -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
+            isError -> ContextCompat.getColor(this, R.color.error)
+            else -> ContextCompat.getColor(this, R.color.outline)
         }
-        statusPill.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, bgColorRes))
-        statusDot.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, dotColorRes))
-        statusText.setTextColor(ContextCompat.getColor(this, textColorRes))
+        statusPill.backgroundTintList = ColorStateList.valueOf(bgColor)
+        statusDot.backgroundTintList = ColorStateList.valueOf(dotColor)
+        statusText.setTextColor(textColor)
     }
 
     private fun updateHeroModeIcon(mode: RotationMode) {
@@ -492,11 +494,11 @@ class RotationControlActivity : AppCompatActivity() {
 
     private fun updateModeCards(selectedMode: RotationMode, interactive: Boolean) {
         val density = resources.displayMetrics.density
-        val selectedBg = ContextCompat.getColor(this, R.color.primary_container)
-        val unselectedBg = ContextCompat.getColor(this, R.color.surface_container_low)
-        val selectedStroke = ContextCompat.getColor(this, R.color.primary)
-        val unselectedStroke = ContextCompat.getColor(this, R.color.outline_variant)
-        val selectedContent = ContextCompat.getColor(this, R.color.on_primary_container)
+        val selectedBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+        val unselectedBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardSurface)
+        val selectedStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
+        val unselectedStroke = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOutline)
+        val selectedContent = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
         val titleDefault = ContextCompat.getColor(this, R.color.on_surface)
         val subtitleDefault = ContextCompat.getColor(this, R.color.on_surface_variant)
 

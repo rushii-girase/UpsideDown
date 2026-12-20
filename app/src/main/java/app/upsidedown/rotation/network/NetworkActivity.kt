@@ -23,6 +23,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import app.upsidedown.rotation.R
+import app.upsidedown.rotation.theme.AppThemeManager
 import app.upsidedown.rotation.battery.HudOrientation
 import app.upsidedown.rotation.battery.HudPosition
 import com.google.android.material.button.MaterialButton
@@ -104,8 +105,10 @@ class NetworkActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app.upsidedown.rotation.theme.AppThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_network)
+        app.upsidedown.rotation.theme.AppThemeManager.applyChrome(this)
 
         prefsStore = NetworkPreferencesStore(
             getSharedPreferences(NetworkPreferencesStore.PREFS_NAME, MODE_PRIVATE)
@@ -265,13 +268,14 @@ class NetworkActivity : AppCompatActivity() {
         listOf(hudOrientH to HudOrientation.HORIZONTAL, hudOrientV to HudOrientation.VERTICAL).forEach { (view, orient) ->
             val selected = orient == active
             view.setTextColor(
-                ContextCompat.getColor(this, if (selected) R.color.on_primary else R.color.on_surface_variant)
+                if (selected) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccent)
+                else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
             )
             view.background = if (selected) {
                 GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 8 * density
-                    setColor(ContextCompat.getColor(this@NetworkActivity, R.color.primary))
+                    setColor(app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
                 }
             } else {
                 null
@@ -293,7 +297,7 @@ class NetworkActivity : AppCompatActivity() {
                     shape = GradientDrawable.OVAL
                     setColor(
                         if (selected) {
-                            ContextCompat.getColor(this@NetworkActivity, R.color.primary)
+                            app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent)
                         } else {
                             Color.parseColor("#3F484A")
                         }
@@ -359,16 +363,14 @@ class NetworkActivity : AppCompatActivity() {
             typeface = Typeface.DEFAULT_BOLD
             setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
             setTextColor(
-                ContextCompat.getColor(
-                    this@NetworkActivity,
-                    if (selected) R.color.on_primary else R.color.on_surface_variant
-                )
+                if (selected) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udOnAccent)
+                else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udInkMuted)
             )
             background = if (selected) {
                 GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 8 * density
-                    setColor(ContextCompat.getColor(this@NetworkActivity, R.color.primary))
+                    setColor(app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
                 }
             } else {
                 null
@@ -445,10 +447,8 @@ class NetworkActivity : AppCompatActivity() {
         transportLabel.text = if (hotspotOn) "${transport.label.uppercase()} · HOTSPOT ON" else transport.label.uppercase()
         statusPill.text = if (transport == TransportType.NONE) getString(R.string.network_status_offline) else "Active"
         statusPill.setTextColor(
-            ContextCompat.getColor(
-                this,
-                if (transport == TransportType.NONE) R.color.on_surface_variant else R.color.primary
-            )
+            if (transport == TransportType.NONE) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
+            else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
         )
 
         val downStr = NetworkFormatPolicy.formatSpeed(rxBps)
@@ -464,7 +464,8 @@ class NetworkActivity : AppCompatActivity() {
 
         hotspotStatusPill.text = if (hotspotOn) "Active" else "Idle"
         hotspotStatusPill.setTextColor(
-            ContextCompat.getColor(this, if (hotspotOn) R.color.primary else R.color.on_surface_variant)
+            if (hotspotOn) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccent)
+            else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         )
     }
 
@@ -589,7 +590,7 @@ class NetworkActivity : AppCompatActivity() {
             if (mobileWeight > 0f) {
                 barTrack.addView(View(this).apply {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, mobileWeight)
-                    setBackgroundColor(ContextCompat.getColor(this@NetworkActivity, R.color.primary))
+                    setBackgroundColor(AppThemeManager.resolveColor(this@NetworkActivity, R.attr.udAccent))
                 })
             }
             if (wifiWeight > 0f) {

@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import app.upsidedown.rotation.R
 
 object BatteryArcBitmapRenderer {
@@ -64,13 +65,23 @@ object BatteryArcBitmapRenderer {
         val cy = sizePx / 2f
         canvas.drawText("$percent%", cx, cy + sizePx * 0.075f, pctPaint)
 
-        // Draw wattage pill nestled in the open bottom gap
+        // Draw wattage pill nestled in the open bottom gap — tinted dynamically to match accentColor
         val label = wattText.replace(" W", "W").replace(" ", "")
+        val pillTextColor = if (isCharging) {
+            ColorUtils.blendARGB(accentColor, Color.WHITE, 0.35f)
+        } else {
+            Color.parseColor("#E0E3E3")
+        }
+        val pillBgColor = if (isCharging) {
+            ColorUtils.blendARGB(Color.parseColor("#111111"), accentColor, 0.24f)
+        } else {
+            Color.parseColor("#272B2B")
+        }
         val pillTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             textSize = sizePx * 0.095f
             typeface = Typeface.create(bodyFont, Typeface.BOLD)
-            color = if (isCharging) Color.parseColor("#A8EEF8") else Color.parseColor("#E0E3E3")
+            color = pillTextColor
             fontFeatureSettings = "tnum"
         }
         val textW = pillTextPaint.measureText(label)
@@ -80,7 +91,7 @@ object BatteryArcBitmapRenderer {
         val pillTop = sizePx - pillH - sizePx * 0.03f
         val pillRect = RectF(cx - pillW / 2f, pillTop, cx + pillW / 2f, pillTop + pillH)
         val pillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = if (isCharging) Color.parseColor("#004F57") else Color.parseColor("#272B2B")
+            color = pillBgColor
         }
         canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillBgPaint)
         val fm = pillTextPaint.fontMetrics

@@ -2,6 +2,7 @@ package app.upsidedown.rotation.widgets
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -17,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.network.NetworkFormatPolicy
+import app.upsidedown.rotation.theme.AppThemeManager
 import com.google.android.material.button.MaterialButton
 import java.util.concurrent.Executors
 
@@ -77,6 +79,7 @@ class WidgetsActivity : AppCompatActivity() {
     private lateinit var placedStacksContainer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app.upsidedown.rotation.theme.AppThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_widgets)
 
@@ -124,6 +127,7 @@ class WidgetsActivity : AppCompatActivity() {
             pinWidget(BentoWidgetProvider::class.java, getString(R.string.widget_bento_label))
         }
         populateNewWidgetCards()
+        app.upsidedown.rotation.theme.AppThemeManager.applyChrome(this)
     }
 
     private fun populateNewWidgetCards() {
@@ -187,7 +191,9 @@ class WidgetsActivity : AppCompatActivity() {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 backgroundTintList = ContextCompat.getColorStateList(this@WidgetsActivity, R.color.secondary_container)
                 setTextColor(ContextCompat.getColor(this@WidgetsActivity, R.color.on_secondary_container))
-                rippleColor = ContextCompat.getColorStateList(this@WidgetsActivity, R.color.primary_container)
+                rippleColor = ColorStateList.valueOf(
+                    AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udAccentContainer)
+                )
                 strokeWidth = 0
                 elevation = 0f
                 stateListAnimator = null
@@ -366,16 +372,14 @@ class WidgetsActivity : AppCompatActivity() {
                 typeface = Typeface.DEFAULT_BOLD
                 setPadding((12 * density).toInt(), (6 * density).toInt(), (12 * density).toInt(), (6 * density).toInt())
                 setTextColor(
-                    ContextCompat.getColor(
-                        this@WidgetsActivity,
-                        if (selected) R.color.on_primary else R.color.on_surface_variant
-                    )
+                    if (selected) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udOnAccent)
+                    else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udInkMuted)
                 )
                 background = if (selected) {
                     GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE
                         cornerRadius = 8 * density
-                        setColor(ContextCompat.getColor(this@WidgetsActivity, R.color.primary))
+                        setColor(app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udAccent))
                     }
                 } else {
                     null
@@ -400,19 +404,15 @@ class WidgetsActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER
                 setPadding((10 * density).toInt(), (7 * density).toInt(), (10 * density).toInt(), (7 * density).toInt())
                 setTextColor(
-                    ContextCompat.getColor(
-                        this@WidgetsActivity,
-                        if (included) R.color.on_primary_container else R.color.on_surface_variant
-                    )
+                    if (included) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udOnAccentContainer)
+                    else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udInkMuted)
                 )
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = 10 * density
                     setColor(
-                        ContextCompat.getColor(
-                            this@WidgetsActivity,
-                            if (included) R.color.primary_container else R.color.surface_container_high
-                        )
+                        if (included) app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udAccentContainer)
+                        else app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this@WidgetsActivity, R.attr.udCardElevated)
                     )
                 }
                 layoutParams = LinearLayout.LayoutParams(

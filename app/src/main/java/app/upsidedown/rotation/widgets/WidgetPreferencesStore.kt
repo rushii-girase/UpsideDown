@@ -29,6 +29,7 @@ enum class WidgetAccent(val label: String, val hex: String) {
     ICE("Ice", "#7CC6FE"),
     SAGE("Sage", "#8CD790"),
     CORAL("Coral", "#E07A5F"),
+    SIGNAL("Signal", "#FF4D2D"),
     WHITE("White", "#E0E3E3");
 
     companion object {

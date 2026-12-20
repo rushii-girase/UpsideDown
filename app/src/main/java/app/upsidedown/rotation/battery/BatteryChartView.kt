@@ -31,10 +31,10 @@ class BatteryChartView @JvmOverloads constructor(
     var onScrubListener: OnScrubListener? = null
 
     private val density = resources.displayMetrics.density
-    private val primaryColor = ContextCompat.getColor(context, R.color.primary)
+    private val primaryColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
     private val tempColor = Color.parseColor("#E07A5F")
-    private val gridColor = ContextCompat.getColor(context, R.color.outline_variant)
-    private val labelColor = ContextCompat.getColor(context, R.color.on_surface_variant)
+    private val gridColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udOutline, ContextCompat.getColor(context, R.color.outline_variant))
+    private val labelColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udInkMuted, ContextCompat.getColor(context, R.color.on_surface_variant))
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE

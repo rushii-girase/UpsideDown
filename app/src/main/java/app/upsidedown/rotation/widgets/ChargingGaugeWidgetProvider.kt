@@ -54,8 +54,14 @@ class ChargingGaugeWidgetProvider : AppWidgetProvider() {
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(R.id.chg_icon, "setColorFilter", accentInt)
-            views.setTextViewText(R.id.chg_watts, snapshot.wattageText.replace(" W", "W"))
-            views.setTextViewText(R.id.chg_badge, snapshot.speedLabel.uppercase())
+            views.setTextViewText(
+                R.id.chg_watts,
+                if (snapshot.isCharging) snapshot.wattageText.replace(" W", "W") else "—"
+            )
+            views.setTextViewText(
+                R.id.chg_badge,
+                if (snapshot.isCharging) snapshot.speedLabel.uppercase() else "IDLE"
+            )
             views.setTextColor(R.id.chg_badge, if (snapshot.isCharging) accentInt else Color.parseColor("#899294"))
             views.setTextViewText(R.id.chg_voltage, snapshot.voltageText)
             views.setTextViewText(R.id.chg_current, snapshot.currentText)

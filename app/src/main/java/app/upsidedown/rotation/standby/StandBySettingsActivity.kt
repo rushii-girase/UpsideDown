@@ -55,8 +55,10 @@ class StandBySettingsActivity : AppCompatActivity() {
     private var binding = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app.upsidedown.rotation.theme.AppThemeManager.apply(this)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_standby_settings)
+        app.upsidedown.rotation.theme.AppThemeManager.applyChrome(this)
 
         store = SharedPreferencesStandByPreferencesStore(
             getSharedPreferences(SharedPreferencesStandByPreferencesStore.PREFS_NAME, MODE_PRIVATE)
@@ -248,10 +250,10 @@ class StandBySettingsActivity : AppCompatActivity() {
             ring.visibility = if (accent == prefs.accent) View.VISIBLE else View.INVISIBLE
         }
 
-        val activeBg = ContextCompat.getColor(this, R.color.primary_container)
-        val activeInk = ContextCompat.getColor(this, R.color.on_primary_container)
-        val idleBg = ContextCompat.getColor(this, R.color.surface_container_high)
-        val idleInk = ContextCompat.getColor(this, R.color.on_surface_variant)
+        val activeBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
+        val activeInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
+        val idleBg = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardElevated)
+        val idleInk = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         styleButtons.forEach { (style, button) ->
             val active = style == prefs.clockStyle
             button.backgroundTintList = ColorStateList.valueOf(if (active) activeBg else idleBg)

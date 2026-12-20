@@ -66,7 +66,11 @@ class BentoWidgetProvider : AppWidgetProvider() {
             )
             views.setTextViewText(
                 R.id.bento_bat_value,
-                "${snapshot.batteryPercent}% · ${snapshot.wattageText.replace(" W", "W")}"
+                if (snapshot.isCharging) {
+                    "${snapshot.batteryPercent}% · ${snapshot.wattageText.replace(" W", "W")}"
+                } else {
+                    "${snapshot.batteryPercent}% · Battery"
+                }
             )
             views.setImageViewBitmap(
                 R.id.bento_bat_bar,

@@ -137,16 +137,25 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                     Triple(R.id.stack_chip_land, RotationMode.LANDSCAPE, 770 + appWidgetId),
                     Triple(R.id.stack_chip_flip, RotationMode.REVERSE_PORTRAIT, 780 + appWidgetId)
                 )
+                val isSignal = style.accent == WidgetAccent.SIGNAL
                 for ((viewId, mode, req) in chips) {
                     val active = snapshot.rotationMode == mode
                     views.setInt(
                         viewId,
                         "setBackgroundResource",
-                        if (active) R.drawable.bg_widget_chip_active else R.drawable.bg_widget_chip_inactive
+                        when {
+                            !active -> R.drawable.bg_widget_chip_inactive
+                            isSignal -> R.drawable.bg_widget_chip_active_signal
+                            else -> R.drawable.bg_widget_chip_active
+                        }
                     )
                     views.setTextColor(
                         viewId,
-                        if (active) Color.parseColor("#101414") else Color.parseColor("#E0E3E3")
+                        when {
+                            !active -> Color.parseColor("#E0E3E3")
+                            isSignal -> Color.parseColor("#FF7A61")
+                            else -> Color.parseColor("#A8EEF8")
+                        }
                     )
                     views.setOnClickPendingIntent(
                         viewId,
@@ -226,6 +235,16 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.stack_sb_accent_val, parts.getOrNull(1) ?: style.accent.label)
                 views.setTextColor(R.id.stack_sb_accent_val, accentInt)
                 views.setInt(R.id.stack_sb_accent_dot, "setColorFilter", accentInt)
+                val isSignal = style.accent == WidgetAccent.SIGNAL
+                views.setInt(
+                    R.id.stack_sb_launch_btn,
+                    "setBackgroundResource",
+                    if (isSignal) R.drawable.bg_widget_chip_active_signal else R.drawable.bg_widget_chip_active
+                )
+                views.setTextColor(
+                    R.id.stack_sb_launch_btn,
+                    if (isSignal) Color.parseColor("#FF7A61") else Color.parseColor("#A8EEF8")
+                )
                 views.setOnClickPendingIntent(
                     R.id.stack_sb_launch_btn,
                     WidgetActionReceiver.actionPendingIntent(context, WidgetActionReceiver.ACTION_LAUNCH_STANDBY, 732 + appWidgetId)

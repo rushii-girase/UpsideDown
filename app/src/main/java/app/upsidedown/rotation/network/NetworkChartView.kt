@@ -32,10 +32,11 @@ class NetworkChartView @JvmOverloads constructor(
     var onScrubListener: OnScrubListener? = null
 
     private val density = resources.displayMetrics.density
-    private val primaryColor = ContextCompat.getColor(context, R.color.primary)
+    private val primaryColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
+    private val selectedBarColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udOnAccentContainer, Color.parseColor("#A8EEF8"))
     private val secondaryColor = Color.parseColor("#E07A5F")
-    private val gridColor = ContextCompat.getColor(context, R.color.outline_variant)
-    private val labelColor = ContextCompat.getColor(context, R.color.on_surface_variant)
+    private val gridColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udOutline, ContextCompat.getColor(context, R.color.outline_variant))
+    private val labelColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udInkMuted, ContextCompat.getColor(context, R.color.on_surface_variant))
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -281,7 +282,7 @@ class NetworkChartView @JvmOverloads constructor(
             canvas.drawRoundRect(barRect, radius, radius, barTrackPaint)
 
             val isSelected = scrubIndex >= 0 && allPoints.getOrNull(scrubIndex) == pt
-            barPrimaryPaint.color = if (isSelected) Color.parseColor("#A8EEF8") else primaryColor
+            barPrimaryPaint.color = if (isSelected) selectedBarColor else primaryColor
 
             val primaryH = (((pt.primaryValue - minY) / spanY).toFloat().coerceIn(0f, 1f)) * plotH
             if (primaryH > 1f) {

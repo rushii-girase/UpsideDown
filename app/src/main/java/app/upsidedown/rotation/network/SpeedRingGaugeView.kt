@@ -18,10 +18,10 @@ class SpeedRingGaugeView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
-    private val primaryColor = ContextCompat.getColor(context, R.color.primary)
-    private val trackColor = ContextCompat.getColor(context, R.color.outline_variant)
-    private val inkColor = ContextCompat.getColor(context, R.color.on_surface)
-    private val mutedColor = ContextCompat.getColor(context, R.color.on_surface_variant)
+    private val primaryColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
+    private val trackColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udOutline, ContextCompat.getColor(context, R.color.outline_variant))
+    private val inkColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udInk, ContextCompat.getColor(context, R.color.on_surface))
+    private val mutedColor = app.upsidedown.rotation.theme.AppThemeManager.resolveColor(context, R.attr.udInkMuted, ContextCompat.getColor(context, R.color.on_surface_variant))
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
