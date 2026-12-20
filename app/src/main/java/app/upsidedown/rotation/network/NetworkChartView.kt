@@ -352,7 +352,7 @@ class NetworkChartView @JvmOverloads constructor(
         val innerH = (innerBottom - innerTop).coerceAtLeast(1f)
         val slotW = plotW / visible.size.coerceAtLeast(1)
         val barW = if (isPocket) {
-            (slotW * 0.58f).coerceIn(3f * density, 22f * density)
+            (slotW * 0.58f).coerceIn(3f * density, 22f * density).coerceAtMost(slotW * 0.85f)
         } else {
             (slotW * 0.62f).coerceIn(4f * density, 26f * density)
         }
@@ -408,18 +408,22 @@ class NetworkChartView @JvmOverloads constructor(
                     canvas.drawRoundRect(barRect, radius, radius, barSecondaryPaint)
                 }
             } else {
-                // Single or secondary-share series: primary in Signal Orange, optional secondary stacked cleanly above.
+                // Non-TOTAL series: secondaryValue is a sub-slice inside [topY, innerBottom] (e.g., tx inside rx+tx).
+                val topY = (innerBottom - primaryH).coerceIn(innerTop, innerBottom)
                 if (sec != null && sec > 0.0) {
                     val secH = (((sec - minY) / spanY).toFloat().coerceIn(0f, 1f)) * innerH
-                    val secBottom = (innerBottom - primaryH - gapPx).coerceAtLeast(innerTop)
-                    val secTop = (secBottom - secH).coerceAtLeast(innerTop)
-                    if (secBottom - secTop > 1f) {
-                        barRect.set(left, secTop, right, secBottom)
+                    val secTop = (innerBottom - secH).coerceIn(topY, innerBottom)
+                    if (innerBottom - secTop > 1f) {
+                        barRect.set(left, secTop, right, innerBottom)
                         canvas.drawRoundRect(barRect, radius, radius, barSecondaryPaint)
                     }
-                }
-                if (primaryH > 1f) {
-                    barRect.set(left, (innerBottom - primaryH).coerceAtLeast(innerTop), right, innerBottom)
+                    val remBottom = secTop - gapPx
+                    if (remBottom - topY > 1f) {
+                        barRect.set(left, topY, right, remBottom)
+                        canvas.drawRoundRect(barRect, radius, radius, barPrimaryPaint)
+                    }
+                } else if (primaryH > 1f) {
+                    barRect.set(left, topY, right, innerBottom)
                     canvas.drawRoundRect(barRect, radius, radius, barPrimaryPaint)
                 }
             }

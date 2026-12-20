@@ -133,7 +133,7 @@ class SpeedRingGaugeView @JvmOverloads constructor(
             val stepDeg = 270f / (tickCount - 1)
             for (i in 0 until tickCount) {
                 val offsetDeg = i * stepDeg
-                if (sweep > 0f && offsetDeg < sweep - 0.5f) continue
+                if (sweep >= 269.5f || (sweep > 0f && offsetDeg < sweep - 0.5f)) continue
                 val rad = Math.toRadians((135f + offsetDeg).toDouble())
                 val cosA = cos(rad).toFloat()
                 val sinA = sin(rad).toFloat()
