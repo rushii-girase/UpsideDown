@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.BatteryActivity
 import app.upsidedown.rotation.network.NetworkActivity
@@ -155,7 +156,7 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                         when {
                             !active -> Color.parseColor("#E0E3E3")
                             isSignal -> Color.parseColor("#FF7A61")
-                            else -> Color.parseColor("#A8EEF8")
+                            else -> ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
                         }
                     )
                     views.setOnClickPendingIntent(
@@ -249,7 +250,7 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextColor(
                     R.id.stack_sb_launch_btn,
-                    if (isSignal) Color.parseColor("#FF7A61") else Color.parseColor("#A8EEF8")
+                    if (isSignal) Color.parseColor("#FF7A61") else ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
                 )
                 views.setOnClickPendingIntent(
                     R.id.stack_sb_launch_btn,

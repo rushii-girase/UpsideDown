@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.RemoteViews
+import androidx.core.graphics.ColorUtils
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.BatteryActivity
 
@@ -77,7 +78,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 )
                 views.setTextColor(
                     R.id.widget_bat_speed,
-                    if (isSignal) Color.parseColor("#FF7A61") else Color.parseColor("#A8EEF8")
+                    if (isSignal) Color.parseColor("#FF7A61") else ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
                 )
             } else {
                 views.setTextViewText(R.id.widget_bat_meta, "${snapshot.tempText} · ${snapshot.healthText}")
