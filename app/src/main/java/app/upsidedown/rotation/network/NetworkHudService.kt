@@ -21,13 +21,16 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.HudOrientation
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class NetworkHudService : Service() {
 
@@ -36,6 +39,7 @@ class NetworkHudService : Service() {
     private var hudView: LinearLayout? = null
     private var downLabel: TextView? = null
     private var upLabel: TextView? = null
+    private var appliedPocketMode: Boolean? = null
 
     private val handler = Handler(Looper.getMainLooper())
     private var screenInteractive = true
@@ -117,50 +121,119 @@ class NetworkHudService : Service() {
 
     private fun attachOrRefreshOverlay() {
         val prefs = prefsStore.load()
+        val isPocket = AppThemeManager.isPocket(this)
         removeOverlay()
 
         val density = resources.displayMetrics.density
         val padH = (8 * density).toInt()
         val padV = (4 * density).toInt()
 
-        val container = LinearLayout(this).apply {
-            orientation = if (prefs.hudOrientation == HudOrientation.HORIZONTAL) {
-                LinearLayout.HORIZONTAL
-            } else {
-                LinearLayout.VERTICAL
+        val container: LinearLayout
+        val down: TextView
+        val up: TextView
+
+        if (isPocket) {
+            val monoFont = ResourcesCompat.getFont(this, R.font.jetbrains_mono)
+            val dotSizePx = (5 * density).toInt().coerceAtLeast(1)
+            val dotView = View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dotSizePx, dotSizePx).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    marginEnd = dotSizePx
+                }
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#FF4D2D"))
+                }
             }
-            gravity = Gravity.CENTER
-            setPadding(padH, padV, padH, padV)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 10 * density
-                setColor(Color.parseColor("#CC191C1D"))
-                setStroke((1 * density).toInt(), Color.parseColor("#663F484A"))
+            down = TextView(this).apply {
+                setTextColor(Color.parseColor("#FAFAFA"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.MONOSPACE
+                fontFeatureSettings = "tnum"
+                includeFontPadding = false
+                text = "↓ 0B"
             }
+            up = TextView(this).apply {
+                setTextColor(Color.parseColor("#A1A1AA"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                typeface = monoFont ?: Typeface.MONOSPACE
+                fontFeatureSettings = "tnum"
+                includeFontPadding = false
+                text = "↑ 0B"
+                if (prefs.hudOrientation == HudOrientation.HORIZONTAL) {
+                    setPadding((6 * density).toInt(), 0, 0, 0)
+                }
+            }
+            val labelsGroup = LinearLayout(this).apply {
+                orientation = if (prefs.hudOrientation == HudOrientation.HORIZONTAL) {
+                    LinearLayout.HORIZONTAL
+                } else {
+                    LinearLayout.VERTICAL
+                }
+                gravity = if (prefs.hudOrientation == HudOrientation.HORIZONTAL) {
+                    Gravity.CENTER_VERTICAL
+                } else {
+                    Gravity.START
+                }
+                addView(down)
+                addView(up)
+            }
+            container = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                elevation = 0f
+                setPadding(padH, padV, padH, padV)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 6f * density
+                    setColor(Color.parseColor("#D9080808"))
+                    setStroke((1 * density).toInt().coerceAtLeast(1), Color.parseColor("#33FFFFFF"))
+                }
+                addView(dotView)
+                addView(labelsGroup)
+            }
+        } else {
+            container = LinearLayout(this).apply {
+                orientation = if (prefs.hudOrientation == HudOrientation.HORIZONTAL) {
+                    LinearLayout.HORIZONTAL
+                } else {
+                    LinearLayout.VERTICAL
+                }
+                gravity = Gravity.CENTER
+                setPadding(padH, padV, padH, padV)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = 10 * density
+                    setColor(Color.parseColor("#CC191C1D"))
+                    setStroke((1 * density).toInt(), Color.parseColor("#663F484A"))
+                }
+            }
+
+            down = TextView(this).apply {
+                setTextColor(ContextCompat.getColor(this@NetworkHudService, R.color.primary))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                typeface = Typeface.DEFAULT_BOLD
+                fontFeatureSettings = "tnum"
+                text = "↓ 0B"
+            }
+            up = TextView(this).apply {
+                setTextColor(Color.parseColor("#E07A5F"))
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
+                fontFeatureSettings = "tnum"
+                text = "↑ 0B"
+                if (prefs.hudOrientation == HudOrientation.HORIZONTAL) {
+                    setPadding((6 * density).toInt(), 0, 0, 0)
+                }
+            }
+
+            container.addView(down)
+            container.addView(up)
         }
 
-        val down = TextView(this).apply {
-            setTextColor(ContextCompat.getColor(this@NetworkHudService, R.color.primary))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            typeface = Typeface.DEFAULT_BOLD
-            fontFeatureSettings = "tnum"
-            text = "↓ 0B"
-        }
-        val up = TextView(this).apply {
-            setTextColor(Color.parseColor("#E07A5F"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f)
-            fontFeatureSettings = "tnum"
-            text = "↑ 0B"
-            if (prefs.hudOrientation == HudOrientation.HORIZONTAL) {
-                setPadding((6 * density).toInt(), 0, 0, 0)
-            }
-        }
-
-        container.addView(down)
-        container.addView(up)
         downLabel = down
         upLabel = up
         hudView = container
+        appliedPocketMode = isPocket
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -180,10 +253,16 @@ class NetworkHudService : Service() {
             windowManager.addView(container, params)
         } catch (_: Exception) {
             hudView = null
+            downLabel = null
+            upLabel = null
+            appliedPocketMode = null
         }
     }
 
     private fun updateHudText() {
+        if (AppThemeManager.isPocket(this) != appliedPocketMode) {
+            attachOrRefreshOverlay()
+        }
         val now = SystemClock.elapsedRealtime()
         val elapsed = (now - lastTs).coerceAtLeast(150L)
         val curRx = TrafficStats.getTotalRxBytes()
@@ -212,6 +291,9 @@ class NetworkHudService : Service() {
             }
         }
         hudView = null
+        downLabel = null
+        upLabel = null
+        appliedPocketMode = null
     }
 
     private fun ensureChannel() {
