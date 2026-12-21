@@ -465,10 +465,13 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         batteryPercent.setTextColor(ink)
         batteryState.setTextColor(muted)
         batteryBar.progressTintList = ColorStateList.valueOf(accent)
+        batteryBar.progressBackgroundTintList = ColorStateList.valueOf(border)
         dayProgressLabel.setTextColor(muted)
         dayProgressBar.progressTintList = ColorStateList.valueOf(accent)
+        dayProgressBar.progressBackgroundTintList = ColorStateList.valueOf(border)
         yearProgressLabel.setTextColor(muted)
         yearProgressBar.progressTintList = ColorStateList.valueOf(accent)
+        yearProgressBar.progressBackgroundTintList = ColorStateList.valueOf(border)
 
         mediaDate.setTextColor(muted)
         mediaHour.setTextColor(ink)

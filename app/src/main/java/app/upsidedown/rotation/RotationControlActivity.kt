@@ -441,12 +441,20 @@ class RotationControlActivity : AppCompatActivity() {
     private fun updateStatusPillColors(isActive: Boolean, isError: Boolean) {
         val bgColor = when {
             isActive -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udAccentContainer)
-            isError -> ContextCompat.getColor(this, R.color.error_container)
+            isError -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(
+                this,
+                com.google.android.material.R.attr.colorErrorContainer,
+                ContextCompat.getColor(this, R.color.error_container)
+            )
             else -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udCardElevated)
         }
         val textColor = when {
             isActive -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udOnAccentContainer)
-            isError -> ContextCompat.getColor(this, R.color.on_error_container)
+            isError -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(
+                this,
+                com.google.android.material.R.attr.colorOnErrorContainer,
+                ContextCompat.getColor(this, R.color.on_error_container)
+            )
             else -> app.upsidedown.rotation.theme.AppThemeManager.resolveColor(this, R.attr.udInkMuted)
         }
         val dotColor = when {
