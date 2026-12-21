@@ -22,6 +22,7 @@ import app.upsidedown.rotation.standby.StandBySettingsActivity
 import app.upsidedown.rotation.theme.AppThemeManager
 import app.upsidedown.rotation.theme.AppThemeMode
 import app.upsidedown.rotation.theme.InstrumentDialogHelper
+import app.upsidedown.rotation.widgets.WidgetUpdater
 import app.upsidedown.rotation.widgets.WidgetsActivity
 
 class MainActivity : AppCompatActivity() {
@@ -97,6 +98,7 @@ class MainActivity : AppCompatActivity() {
                 val chosen = modes[which]
                 if (chosen != current) {
                     AppThemeManager.save(this, chosen)
+                    WidgetUpdater.refreshAll(this)
                     dialog.dismiss()
                     recreate()
                 } else {

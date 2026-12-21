@@ -12,6 +12,7 @@ import app.upsidedown.rotation.battery.BatteryActivity
 import app.upsidedown.rotation.network.NetworkActivity
 import app.upsidedown.rotation.network.NetworkFormatPolicy
 import app.upsidedown.rotation.rotation.RotationMode
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class BentoWidgetProvider : AppWidgetProvider() {
 
@@ -52,6 +53,7 @@ class BentoWidgetProvider : AppWidgetProvider() {
                 WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
             }
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
+            val isPocket = AppThemeManager.isPocket(context)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.bento_rot_icon, "setColorFilter", accentInt)
             views.setInt(R.id.bento_standby_icon, "setColorFilter", accentInt)
@@ -62,7 +64,7 @@ class BentoWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.bento_standby_state, if (snapshot.standByEnabled) "ON" else "OFF")
             views.setImageViewBitmap(
                 R.id.bento_standby_switch,
-                BatteryArcBitmapRenderer.renderToggleSwitch(snapshot.standByEnabled, accentInt)
+                BatteryArcBitmapRenderer.renderToggleSwitch(snapshot.standByEnabled, accentInt, isPocket = isPocket)
             )
             views.setTextViewText(
                 R.id.bento_bat_value,
@@ -74,7 +76,7 @@ class BentoWidgetProvider : AppWidgetProvider() {
             )
             views.setImageViewBitmap(
                 R.id.bento_bat_bar,
-                BatteryArcBitmapRenderer.renderProgressBar(snapshot.batteryPercent, accentInt)
+                BatteryArcBitmapRenderer.renderProgressBar(snapshot.batteryPercent, accentInt, isPocket = isPocket)
             )
             val dataText = if (snapshot.hasUsageAccess) {
                 NetworkFormatPolicy.formatBytes(snapshot.totalTodayBytes)

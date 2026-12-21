@@ -27,6 +27,7 @@
         android:fontFeatureSettings="tnum"
         android:letterSpacing="0.04"
         android:maxLines="1"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="LAND"
         android:textColor="@color/on_surface"
         android:textSize="13sp"
@@ -49,5 +50,5 @@
         android:layout_marginStart="7dp"
         android:contentDescription="Stop rotation override"
         android:foreground="?android:attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/bg_status_dot" />
+        android:src="@drawable/bg_widget_dot_active" />
 </LinearLayout>

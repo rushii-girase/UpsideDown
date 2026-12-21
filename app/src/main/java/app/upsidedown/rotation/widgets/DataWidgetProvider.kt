@@ -10,6 +10,7 @@ import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.network.NetworkActivity
 import app.upsidedown.rotation.network.NetworkFormatPolicy
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class DataWidgetProvider : AppWidgetProvider() {
 
@@ -68,7 +69,11 @@ class DataWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_data_total, totalStr)
             views.setImageViewBitmap(
                 R.id.widget_data_split_bar,
-                BatteryArcBitmapRenderer.renderSplitBar(pct, accentInt)
+                BatteryArcBitmapRenderer.renderSplitBar(
+                    pct,
+                    accentInt,
+                    isPocket = AppThemeManager.isPocket(context)
+                )
             )
 
             if (slim) {

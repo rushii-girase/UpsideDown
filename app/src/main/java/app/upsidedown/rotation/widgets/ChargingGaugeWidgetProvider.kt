@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.BatteryActivity
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class ChargingGaugeWidgetProvider : AppWidgetProvider() {
 
@@ -68,7 +69,11 @@ class ChargingGaugeWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.chg_temp, snapshot.tempText)
             views.setImageViewBitmap(
                 R.id.chg_bar,
-                BatteryArcBitmapRenderer.renderProgressBar(snapshot.batteryPercent, accentInt)
+                BatteryArcBitmapRenderer.renderProgressBar(
+                    snapshot.batteryPercent,
+                    accentInt,
+                    isPocket = AppThemeManager.isPocket(context)
+                )
             )
             views.setOnClickPendingIntent(
                 R.id.widget_root,

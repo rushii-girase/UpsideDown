@@ -22,6 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:fontFeatureSettings="tnum"
+        android:fontFamily="@font/space_grotesk"
         android:text="--W"
         android:textColor="@color/on_surface"
         android:textSize="20sp"
@@ -37,6 +38,7 @@
         android:paddingTop="2dp"
         android:paddingEnd="7dp"
         android:paddingBottom="2dp"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="IDLE"
         android:textColor="@color/primary"
         android:textSize="9sp"
@@ -68,6 +70,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFeatureSettings="tnum"
+                android:fontFamily="@font/jetbrains_mono"
                 android:text="--V"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="9.5sp" />
@@ -79,6 +82,7 @@
                 android:layout_weight="1"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center"
+                android:fontFamily="@font/jetbrains_mono"
                 android:text="--mA"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="9.5sp" />
@@ -90,6 +94,7 @@
                 android:layout_weight="1"
                 android:fontFeatureSettings="tnum"
                 android:gravity="end"
+                android:fontFamily="@font/jetbrains_mono"
                 android:text="--°C"
                 android:textColor="@color/on_surface_variant"
                 android:textSize="9.5sp" />

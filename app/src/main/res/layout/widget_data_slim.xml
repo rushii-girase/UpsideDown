@@ -21,6 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:letterSpacing="0.12"
+            android:fontFamily="@font/jetbrains_mono"
             android:text="TODAY"
             android:textColor="@color/on_surface_variant"
             android:textSize="10sp"
@@ -33,6 +34,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:fontFeatureSettings="tnum"
+            android:fontFamily="@font/space_grotesk"
             android:text="0 B"
             android:textColor="@color/on_surface"
             android:textSize="16sp"
@@ -45,6 +47,7 @@
             android:layout_marginEnd="8dp"
             android:fontFeatureSettings="tnum"
             android:maxLines="1"
+            android:fontFamily="@font/jetbrains_mono"
             android:text="0 B · 0 B"
             android:textColor="@color/on_surface_variant"
             android:textSize="10sp" />

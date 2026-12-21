@@ -11,12 +11,18 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
 import app.upsidedown.rotation.R
+import app.upsidedown.rotation.theme.AppThemeManager
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 object BatteryArcBitmapRenderer {
 
     /**
-     * Matches Stitch 270° open-bottom ring gauge: #272B2B track, accent progress,
-     * centered tabular % in Red Hat Display, and #004F57 wattage pill in the bottom gap.
+     * 270° open-bottom ring gauge:
+     * - Pocket Instrument: radial tick marks on unfilled track (#2EFFFFFF), flat-capped solid
+     *   accent arc, Space Grotesk bold % readout, and rectangular bordered JetBrains Mono wattage chip.
+     * - Classic: rounded #272B2B track, round-cap accent arc, Red Hat Display % and pill wattage badge.
      */
     fun render(
         context: Context,
@@ -24,63 +30,114 @@ object BatteryArcBitmapRenderer {
         wattText: String,
         isCharging: Boolean,
         accentColor: Int = ContextCompat.getColor(context, R.color.primary),
-        sizePx: Int = 240
+        sizePx: Int = 240,
+        isPocket: Boolean = AppThemeManager.isPocket(context)
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
+        val cx = sizePx / 2f
+        val cy = sizePx / 2f
+        val clampedPct = percent.coerceIn(0, 100)
+        val sweep = 270f * (clampedPct / 100f)
+
         val stroke = sizePx * 0.068f
         val inset = stroke * 0.9f
         val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
 
-        val displayFont = ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
-        val bodyFont = ResourcesCompat.getFont(context, R.font.commissioner) ?: Typeface.DEFAULT_BOLD
+        val displayFont = if (isPocket) {
+            ResourcesCompat.getFont(context, R.font.space_grotesk) ?: Typeface.DEFAULT_BOLD
+        } else {
+            ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+        }
+        val labelFont = if (isPocket) {
+            ResourcesCompat.getFont(context, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
+        } else {
+            ResourcesCompat.getFont(context, R.font.commissioner) ?: Typeface.DEFAULT_BOLD
+        }
 
-        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = stroke
-            strokeCap = Paint.Cap.ROUND
-            color = Color.parseColor("#272B2B")
+        if (isPocket) {
+            // Radial tick marks for the unfilled arc (36 ticks across 270°)
+            val radius = (sizePx / 2f) - inset
+            val tickHalfLen = stroke * 0.48f
+            val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = (sizePx * 0.015f).coerceAtLeast(2.2f)
+                strokeCap = Paint.Cap.BUTT
+                color = Color.parseColor("#2EFFFFFF")
+            }
+            val totalTicks = 36
+            val startAngleDeg = 135f
+            for (i in 0..totalTicks) {
+                val frac = i.toFloat() / totalTicks.toFloat()
+                val angleDeg = startAngleDeg + frac * 270f
+                val rad = angleDeg * PI / 180.0
+                val innerR = radius - tickHalfLen
+                val outerR = radius + tickHalfLen
+                canvas.drawLine(
+                    (cx + innerR * cos(rad)).toFloat(),
+                    (cy + innerR * sin(rad)).toFloat(),
+                    (cx + outerR * cos(rad)).toFloat(),
+                    (cy + outerR * sin(rad)).toFloat(),
+                    tickPaint
+                )
+            }
+
+            // Thick flat-capped active arc
+            if (sweep > 0f) {
+                val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = stroke
+                    strokeCap = Paint.Cap.BUTT
+                    color = accentColor
+                }
+                canvas.drawArc(rect, startAngleDeg, sweep, false, arcPaint)
+            }
+        } else {
+            val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                strokeCap = Paint.Cap.ROUND
+                color = Color.parseColor("#272B2B")
+            }
+            val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                strokeCap = Paint.Cap.ROUND
+                color = accentColor
+            }
+            canvas.drawArc(rect, 135f, 270f, false, trackPaint)
+            if (sweep > 0f) {
+                canvas.drawArc(rect, 135f, sweep, false, arcPaint)
+            }
         }
-        val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = stroke
-            strokeCap = Paint.Cap.ROUND
-            color = accentColor
-        }
+
         val pctPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             textSize = sizePx * 0.255f
             typeface = Typeface.create(displayFont, Typeface.BOLD)
-            color = ContextCompat.getColor(context, R.color.on_surface)
+            color = if (isPocket) Color.parseColor("#F4F4F5") else ContextCompat.getColor(context, R.color.on_surface)
             fontFeatureSettings = "tnum"
         }
+        canvas.drawText("$clampedPct%", cx, cy + sizePx * 0.075f, pctPaint)
 
-        canvas.drawArc(rect, 135f, 270f, false, trackPaint)
-        val sweep = 270f * (percent.coerceIn(0, 100) / 100f)
-        if (sweep > 0f) {
-            canvas.drawArc(rect, 135f, sweep, false, arcPaint)
-        }
-
-        val cx = sizePx / 2f
-        val cy = sizePx / 2f
-        canvas.drawText("$percent%", cx, cy + sizePx * 0.075f, pctPaint)
-
-        // Draw wattage pill nestled in the open bottom gap — tinted dynamically to match accentColor
+        // Bottom wattage chip/pill nestled in the open bottom gap
         val label = wattText.replace(" W", "W").replace(" ", "")
-        val pillTextColor = if (isCharging) {
-            ColorUtils.blendARGB(accentColor, Color.WHITE, 0.35f)
-        } else {
-            Color.parseColor("#E0E3E3")
+        val pillTextColor = when {
+            isCharging && isPocket -> ColorUtils.blendARGB(accentColor, Color.WHITE, 0.25f)
+            isCharging -> ColorUtils.blendARGB(accentColor, Color.WHITE, 0.35f)
+            isPocket -> Color.parseColor("#E4E4E7")
+            else -> Color.parseColor("#E0E3E3")
         }
-        val pillBgColor = if (isCharging) {
-            ColorUtils.blendARGB(Color.parseColor("#111111"), accentColor, 0.24f)
-        } else {
-            Color.parseColor("#272B2B")
+        val pillBgColor = when {
+            isCharging && isPocket -> ColorUtils.blendARGB(Color.parseColor("#111111"), accentColor, 0.18f)
+            isCharging -> ColorUtils.blendARGB(Color.parseColor("#111111"), accentColor, 0.24f)
+            isPocket -> Color.parseColor("#18181A")
+            else -> Color.parseColor("#272B2B")
         }
         val pillTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            textSize = sizePx * 0.095f
-            typeface = Typeface.create(bodyFont, Typeface.BOLD)
+            textSize = sizePx * (if (isPocket) 0.088f else 0.095f)
+            typeface = Typeface.create(labelFont, Typeface.BOLD)
             color = pillTextColor
             fontFeatureSettings = "tnum"
         }
@@ -90,10 +147,26 @@ object BatteryArcBitmapRenderer {
         val pillH = sizePx * 0.17f
         val pillTop = sizePx - pillH - sizePx * 0.03f
         val pillRect = RectF(cx - pillW / 2f, pillTop, cx + pillW / 2f, pillTop + pillH)
+        val cornerR = if (isPocket) sizePx * 0.032f else pillH / 2f
+
         val pillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = pillBgColor
         }
-        canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillBgPaint)
+        canvas.drawRoundRect(pillRect, cornerR, cornerR, pillBgPaint)
+        if (isPocket) {
+            val borderColor = if (isCharging) {
+                Color.argb(102, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor))
+            } else {
+                Color.parseColor("#33FFFFFF")
+            }
+            val pillStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = (sizePx * 0.008f).coerceAtLeast(1.5f)
+                color = borderColor
+            }
+            canvas.drawRoundRect(pillRect, cornerR, cornerR, pillStrokePaint)
+        }
+
         val fm = pillTextPaint.fontMetrics
         val textBaseline = pillRect.centerY() - (fm.ascent + fm.descent) / 2f
         canvas.drawText(label, cx, textBaseline, pillTextPaint)
@@ -102,62 +175,102 @@ object BatteryArcBitmapRenderer {
     }
 
     /**
-     * Proportional Mobile (accent) vs. Wi-Fi (#899294) rounded split bar for RemoteViews.
+     * Proportional Mobile (accent) vs. Wi-Fi split bar for RemoteViews.
      */
     fun renderSplitBar(
         mobilePercent: Int,
         accentColor: Int,
         widthPx: Int = 360,
-        heightPx: Int = 16
+        heightPx: Int = 16,
+        isPocket: Boolean = false
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val radius = heightPx / 2f
-        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#899294") }
+        val radius = if (isPocket) (heightPx * 0.28f).coerceAtLeast(3f) else heightPx / 2f
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isPocket) "#A1A1AA" else "#899294")
+        }
         val fgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
         canvas.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), radius, radius, bgPaint)
         val pct = mobilePercent.coerceIn(0, 100)
         if (pct > 0) {
-            val fillW = (widthPx * (pct / 100f)).coerceAtLeast(heightPx.toFloat())
+            val minFill = if (isPocket) (heightPx * 0.6f) else heightPx.toFloat()
+            val fillW = (widthPx * (pct / 100f)).coerceAtLeast(minFill)
             canvas.drawRoundRect(RectF(0f, 0f, fillW, heightPx.toFloat()), radius, radius, fgPaint)
         }
         return bitmap
     }
 
     /**
-     * Minimal thin progress bar for Bento battery tile (#272B2B track, accent fill).
+     * Minimal thin progress bar for Bento battery tile & charging gauge.
      */
     fun renderProgressBar(
         percent: Int,
         accentColor: Int,
         widthPx: Int = 300,
-        heightPx: Int = 10
+        heightPx: Int = 10,
+        isPocket: Boolean = false
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val radius = heightPx / 2f
-        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#272B2B") }
+        val radius = if (isPocket) (heightPx * 0.25f).coerceAtLeast(2f) else heightPx / 2f
+        val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isPocket) "#1C1C1E" else "#272B2B")
+        }
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
         canvas.drawRoundRect(RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat()), radius, radius, track)
         val pct = percent.coerceIn(0, 100)
         if (pct > 0) {
-            val fillW = (widthPx * (pct / 100f)).coerceAtLeast(heightPx.toFloat())
+            val minFill = if (isPocket) (heightPx * 0.6f) else heightPx.toFloat()
+            val fillW = (widthPx * (pct / 100f)).coerceAtLeast(minFill)
             canvas.drawRoundRect(RectF(0f, 0f, fillW, heightPx.toFloat()), radius, radius, fill)
         }
         return bitmap
     }
 
     /**
-     * Crisp iOS-style toggle switch matching Stitch StandBy switch in Bento & Smart Stack.
+     * Toggle switch for Bento & Smart Stack:
+     * - Pocket Instrument: machined rectangular track (6dp-style radius) & square-rounded thumb.
+     * - Classic: oval pill switch.
      */
     fun renderToggleSwitch(
         isOn: Boolean,
         accentColor: Int,
         widthPx: Int = 88,
-        heightPx: Int = 46
+        heightPx: Int = 46,
+        isPocket: Boolean = false
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
+
+        if (isPocket) {
+            val trackRadius = heightPx * 0.24f
+            val thumbRadius = heightPx * 0.16f
+            val strokeW = 2f
+            val trackRect = RectF(strokeW / 2f, strokeW / 2f, widthPx - strokeW / 2f, heightPx - strokeW / 2f)
+            val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = if (isOn) accentColor else Color.parseColor("#1C1C1E")
+            }
+            canvas.drawRoundRect(trackRect, trackRadius, trackRadius, trackPaint)
+            if (!isOn) {
+                val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = strokeW
+                    color = Color.parseColor("#33FFFFFF")
+                }
+                canvas.drawRoundRect(trackRect, trackRadius, trackRadius, borderPaint)
+            }
+            val pad = heightPx * 0.14f
+            val thumbSize = heightPx - pad * 2f
+            val thumbLeft = if (isOn) widthPx - pad - thumbSize else pad
+            val thumbRect = RectF(thumbLeft, pad, thumbLeft + thumbSize, pad + thumbSize)
+            val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = if (isOn) Color.parseColor("#080808") else Color.parseColor("#A1A1AA")
+            }
+            canvas.drawRoundRect(thumbRect, thumbRadius, thumbRadius, thumbPaint)
+            return bitmap
+        }
+
         val radius = heightPx / 2f
         val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = if (isOn) accentColor else Color.parseColor("#3F484A")

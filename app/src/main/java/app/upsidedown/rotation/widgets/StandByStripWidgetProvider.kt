@@ -9,6 +9,7 @@ import android.text.format.DateFormat
 import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.standby.StandBySettingsActivity
+import app.upsidedown.rotation.theme.AppThemeManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -71,7 +72,11 @@ class StandByStripWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.sb_state, if (snapshot.standByEnabled) "Monitor ON" else "Monitor OFF")
             views.setImageViewBitmap(
                 R.id.sb_switch,
-                BatteryArcBitmapRenderer.renderToggleSwitch(snapshot.standByEnabled, accentInt)
+                BatteryArcBitmapRenderer.renderToggleSwitch(
+                    snapshot.standByEnabled,
+                    accentInt,
+                    isPocket = AppThemeManager.isPocket(context)
+                )
             )
             views.setTextColor(R.id.sb_launch_btn, accentInt)
 

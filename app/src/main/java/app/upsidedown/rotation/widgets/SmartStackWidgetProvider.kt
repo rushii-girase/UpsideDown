@@ -15,6 +15,7 @@ import app.upsidedown.rotation.battery.BatteryActivity
 import app.upsidedown.rotation.network.NetworkActivity
 import app.upsidedown.rotation.network.NetworkFormatPolicy
 import app.upsidedown.rotation.rotation.RotationMode
+import app.upsidedown.rotation.theme.AppThemeManager
 import app.upsidedown.rotation.standby.StandBySettingsActivity
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -212,7 +213,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                 R.id.stack_data_bar,
                 BatteryArcBitmapRenderer.renderSplitBar(
                     WidgetPolicy.mobileSharePercent(snapshot.mobileTodayBytes, snapshot.wifiTodayBytes),
-                    accentInt
+                    accentInt,
+                    isPocket = AppThemeManager.isPocket(context)
                 )
             )
 
@@ -222,7 +224,11 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.stack_standby_sub, accentInt)
             views.setImageViewBitmap(
                 R.id.stack_standby_toggle,
-                BatteryArcBitmapRenderer.renderToggleSwitch(snapshot.standByEnabled, accentInt)
+                BatteryArcBitmapRenderer.renderToggleSwitch(
+                    snapshot.standByEnabled,
+                    accentInt,
+                    isPocket = AppThemeManager.isPocket(context)
+                )
             )
             views.setOnClickPendingIntent(
                 R.id.stack_standby_toggle,

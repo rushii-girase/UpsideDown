@@ -14,37 +14,44 @@ import android.graphics.Typeface
 import androidx.core.content.res.ResourcesCompat
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.BatterySample
+import app.upsidedown.rotation.theme.AppThemeManager
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 object WidgetChartsBitmapRenderer {
 
+    private val CLASSIC_DISCHARGE_COLOR = Color.parseColor("#E07A5F")
+    private val POCKET_DISCHARGE_COLOR = Color.parseColor("#A1A1AA")
+
     /**
-     * Smooth 6h battery level sparkline with vertical gradient fill and active endpoint dot.
+     * 6h battery level sparkline with vertical gradient fill and active endpoint dot.
      * Text hints are rendered as real XML TextViews so they are never stretched by launchers.
      */
     fun renderSparkline(
-        @Suppress("UNUSED_PARAMETER") context: Context,
+        context: Context,
         samples: List<BatterySample>,
         fallbackPercent: Int,
         isCharging: Boolean,
         accentColor: Int,
-        dischargeColor: Int = Color.parseColor("#E07A5F"),
+        dischargeColor: Int = if (AppThemeManager.isPocket(context)) POCKET_DISCHARGE_COLOR else CLASSIC_DISCHARGE_COLOR,
         widthPx: Int = 640,
-        heightPx: Int = 200
+        heightPx: Int = 200,
+        isPocket: Boolean = AppThemeManager.isPocket(context)
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val lineColor = if (isCharging) accentColor else dischargeColor
         val padX = 20f
         val padTop = 20f
         val padBottom = 20f
         val plotW = (widthPx - padX * 2f).coerceAtLeast(1f)
         val plotH = (heightPx - padTop - padBottom).coerceAtLeast(1f)
 
-        // Subtle dashed horizontal baseline grid matching Stitch
+        // Subtle dashed horizontal baseline grid
         val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#663F484A")
-            strokeWidth = 1.6f
-            pathEffect = DashPathEffect(floatArrayOf(8f, 8f), 0f)
+            color = if (isPocket) Color.parseColor("#22FFFFFF") else Color.parseColor("#663F484A")
+            strokeWidth = if (isPocket) 1.5f else 1.6f
+            pathEffect = DashPathEffect(if (isPocket) floatArrayOf(6f, 6f) else floatArrayOf(8f, 8f), 0f)
         }
         canvas.drawLine(padX, padTop, widthPx - padX, padTop, gridPaint)
         canvas.drawLine(padX, padTop + plotH / 2f, widthPx - padX, padTop + plotH / 2f, gridPaint)
@@ -66,60 +73,68 @@ object WidgetChartsBitmapRenderer {
             listOf(Triple(padX, y, isCharging), Triple(widthPx - padX, y, isCharging))
         }
 
-        // Draw two-tone cubic segments (discharging = coral, charging = accent)
         val fillBottom = padTop + plotH
         for (i in 1 until points.size) {
             val prev = points[i - 1]
             val cur = points[i]
             val segColor = if (cur.third) accentColor else dischargeColor
-            val cx = (prev.first + cur.first) / 2f
             val segLine = Path().apply {
                 moveTo(prev.first, prev.second)
-                cubicTo(cx, prev.second, cx, cur.second, cur.first, cur.second)
+                if (isPocket) {
+                    // Crisp oscilloscope polyline
+                    lineTo(cur.first, cur.second)
+                } else {
+                    val cx = (prev.first + cur.first) / 2f
+                    cubicTo(cx, prev.second, cx, cur.second, cur.first, cur.second)
+                }
             }
             val segFill = Path(segLine).apply {
                 lineTo(cur.first, fillBottom)
                 lineTo(prev.first, fillBottom)
                 close()
             }
-            val alphaTop = Color.argb(74, Color.red(segColor), Color.green(segColor), Color.blue(segColor))
+            val topAlpha = if (isPocket) 54 else 74
+            val alphaTop = Color.argb(topAlpha, Color.red(segColor), Color.green(segColor), Color.blue(segColor))
             val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(0f, padTop, 0f, fillBottom, alphaTop, Color.TRANSPARENT, Shader.TileMode.CLAMP)
             }
             val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
-                strokeWidth = 5f
-                strokeCap = Paint.Cap.ROUND
-                strokeJoin = Paint.Join.ROUND
+                strokeWidth = if (isPocket) 4f else 5f
+                strokeCap = if (isPocket) Paint.Cap.SQUARE else Paint.Cap.ROUND
+                strokeJoin = if (isPocket) Paint.Join.MITER else Paint.Join.ROUND
                 color = segColor
             }
             canvas.drawPath(segFill, fillPaint)
             canvas.drawPath(segLine, strokePaint)
         }
 
-        // Endpoint glow dot (drawn cleanly with uniform scaleType="fitCenter")
+        // Endpoint LED dot
         val last = points.last()
         val endColor = if (last.third) accentColor else dischargeColor
         val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(90, Color.red(endColor), Color.green(endColor), Color.blue(endColor))
+            color = Color.argb(if (isPocket) 72 else 90, Color.red(endColor), Color.green(endColor), Color.blue(endColor))
         }
         val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = endColor }
-        canvas.drawCircle(last.first, last.second, 13f, haloPaint)
-        canvas.drawCircle(last.first, last.second, 6.5f, dotPaint)
+        canvas.drawCircle(last.first, last.second, if (isPocket) 11f else 13f, haloPaint)
+        canvas.drawCircle(last.first, last.second, if (isPocket) 5.5f else 6.5f, dotPaint)
 
         return bitmap
     }
 
     /**
-     * 7-day stacked rounded vertical bars (Mobile = accent, Wi-Fi = #3F484A / #004F57 for today).
-     * Day labels are rendered as real XML TextViews below the ImageView so they stay crisp.
+     * 7-day stacked vertical bars:
+     * - Pocket Instrument: narrow flat-topped bars (2dp radius) seated on #181818 tracks,
+     *   Mobile = accent, Wi-Fi = #A1A1AA (today) / #52525B (other days).
+     * - Classic: rounded bars with #3F484A / #004F57 Wi-Fi stacks.
      */
     fun renderSevenDayBars(
-        @Suppress("UNUSED_PARAMETER") context: Context,
+        context: Context,
         days: List<DailyDataPoint>,
         accentColor: Int,
         widthPx: Int = 640,
-        heightPx: Int = 200
+        heightPx: Int = 200,
+        isPocket: Boolean = AppThemeManager.isPocket(context)
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -131,12 +146,22 @@ object WidgetChartsBitmapRenderer {
 
         val count = if (days.isEmpty()) 7 else days.size
         val slotW = (widthPx - padX * 2f) / count
-        val barW = (slotW * 0.44f).coerceIn(18f, 48f)
+        val barW = if (isPocket) {
+            (slotW * 0.34f).coerceIn(14f, 38f)
+        } else {
+            (slotW * 0.44f).coerceIn(18f, 48f)
+        }
         val maxTotal = days.maxOfOrNull { (it.mobileBytes + it.wifiBytes).toFloat() }?.coerceAtLeast(1f) ?: 1f
 
-        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#232829") }
-        val wifiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#3F484A") }
-        val wifiTodayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#004F57") }
+        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isPocket) "#181818" else "#232829")
+        }
+        val wifiPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isPocket) "#52525B" else "#3F484A")
+        }
+        val wifiTodayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor(if (isPocket) "#A1A1AA" else "#004F57")
+        }
         val mobilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
 
         for (i in 0 until count) {
@@ -144,7 +169,7 @@ object WidgetChartsBitmapRenderer {
             val left = cx - barW / 2f
             val right = cx + barW / 2f
             val bottom = padTop + plotH
-            val radius = barW / 3f
+            val radius = if (isPocket) 4f else barW / 3f
 
             canvas.drawRoundRect(RectF(left, padTop, right, bottom), radius, radius, trackPaint)
 
@@ -177,7 +202,9 @@ object WidgetChartsBitmapRenderer {
     }
 
     /**
-     * Circular countdown ring for the Focus / Pomodoro widget with Red Hat Display time.
+     * Circular countdown ring for the Focus / Pomodoro widget:
+     * - Pocket Instrument: 48-tick radial segmented circular dial + Space Grotesk bold time.
+     * - Classic: solid circular arc + Red Hat Display bold time.
      */
     fun renderFocusRing(
         context: Context,
@@ -185,49 +212,88 @@ object WidgetChartsBitmapRenderer {
         totalSeconds: Int,
         isRunning: Boolean,
         accentColor: Int,
-        sizePx: Int = 200
+        sizePx: Int = 200,
+        isPocket: Boolean = AppThemeManager.isPocket(context)
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val stroke = sizePx * 0.068f
-        val inset = stroke * 0.9f
-        val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
+        val cx = sizePx / 2f
+        val cy = sizePx / 2f
         val progress = if (totalSeconds > 0) {
             (remainingSeconds.toFloat() / totalSeconds.toFloat()).coerceIn(0f, 1f)
         } else 0f
 
-        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = stroke
-            color = Color.parseColor("#272B2B")
-        }
-        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = stroke
-            strokeCap = Paint.Cap.ROUND
-            color = if (isRunning) accentColor else Color.parseColor("#6B7678")
-        }
-        canvas.drawArc(rect, 0f, 360f, false, trackPaint)
-        if (progress > 0f) {
-            canvas.drawArc(rect, -90f, progress * 360f, false, ringPaint)
+        if (isPocket) {
+            val tickCount = 48
+            val activeTicks = (progress * tickCount).toInt().coerceIn(0, tickCount)
+            val outerR = sizePx * 0.455f
+            val innerR = sizePx * 0.375f
+            val tickW = (sizePx * 0.017f).coerceAtLeast(2.2f)
+            val inactivePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = tickW
+                strokeCap = Paint.Cap.BUTT
+                color = Color.parseColor("#2EFFFFFF")
+            }
+            val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = tickW
+                strokeCap = Paint.Cap.BUTT
+                color = if (isRunning) accentColor else Color.parseColor("#71717A")
+            }
+            for (i in 0 until tickCount) {
+                val angleDeg = -90f + (i.toFloat() / tickCount.toFloat()) * 360f
+                val rad = angleDeg * PI / 180.0
+                val paint = if (i < activeTicks) activePaint else inactivePaint
+                canvas.drawLine(
+                    (cx + innerR * cos(rad)).toFloat(),
+                    (cy + innerR * sin(rad)).toFloat(),
+                    (cx + outerR * cos(rad)).toFloat(),
+                    (cy + outerR * sin(rad)).toFloat(),
+                    paint
+                )
+            }
+        } else {
+            val stroke = sizePx * 0.068f
+            val inset = stroke * 0.9f
+            val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
+            val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                color = Color.parseColor("#272B2B")
+            }
+            val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = stroke
+                strokeCap = Paint.Cap.ROUND
+                color = if (isRunning) accentColor else Color.parseColor("#6B7678")
+            }
+            canvas.drawArc(rect, 0f, 360f, false, trackPaint)
+            if (progress > 0f) {
+                canvas.drawArc(rect, -90f, progress * 360f, false, ringPaint)
+            }
         }
 
-        val displayFont = ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+        val displayFont = if (isPocket) {
+            ResourcesCompat.getFont(context, R.font.space_grotesk) ?: Typeface.DEFAULT_BOLD
+        } else {
+            ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+        }
         val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
-            textSize = sizePx * 0.23f
+            textSize = sizePx * 0.225f
             typeface = Typeface.create(displayFont, Typeface.BOLD)
-            color = Color.parseColor("#E0E3E3")
+            color = Color.parseColor(if (isPocket) "#F4F4F5" else "#E0E3E3")
             fontFeatureSettings = "tnum"
         }
         val fm = timePaint.fontMetrics
-        val baseline = (sizePx / 2f) - (fm.ascent + fm.descent) / 2f
-        canvas.drawText(WidgetPolicy.formatTimerMmSs(remainingSeconds), sizePx / 2f, baseline, timePaint)
+        val baseline = cy - (fm.ascent + fm.descent) / 2f
+        canvas.drawText(WidgetPolicy.formatTimerMmSs(remainingSeconds), cx, baseline, timePaint)
         return bitmap
     }
 
     /**
-     * Crisp tabular Red Hat Display clock bitmap for StandBy Clock Strip & Smart Stack Clock card.
+     * Crisp tabular clock bitmap for StandBy Clock Strip & Smart Stack Clock card.
      */
     fun renderClockText(
         context: Context,
@@ -235,17 +301,26 @@ object WidgetChartsBitmapRenderer {
         amPmText: String,
         accentColor: Int,
         widthPx: Int = 340,
-        heightPx: Int = 92
+        heightPx: Int = 92,
+        isPocket: Boolean = AppThemeManager.isPocket(context)
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val displayFont = ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
-        val bodyFont = ResourcesCompat.getFont(context, R.font.commissioner) ?: Typeface.DEFAULT_BOLD
+        val displayFont = if (isPocket) {
+            ResourcesCompat.getFont(context, R.font.space_grotesk) ?: Typeface.DEFAULT_BOLD
+        } else {
+            ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+        }
+        val labelFont = if (isPocket) {
+            ResourcesCompat.getFont(context, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
+        } else {
+            ResourcesCompat.getFont(context, R.font.commissioner) ?: Typeface.DEFAULT_BOLD
+        }
 
         val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = heightPx * 0.78f
             typeface = Typeface.create(displayFont, Typeface.BOLD)
-            color = Color.parseColor("#E0E3E3")
+            color = Color.parseColor(if (isPocket) "#F4F4F5" else "#E0E3E3")
             fontFeatureSettings = "tnum"
         }
         val fm = timePaint.fontMetrics
@@ -255,8 +330,8 @@ object WidgetChartsBitmapRenderer {
         if (amPmText.isNotBlank()) {
             val timeW = timePaint.measureText(timeText)
             val amPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = heightPx * 0.28f
-                typeface = Typeface.create(bodyFont, Typeface.BOLD)
+                textSize = heightPx * (if (isPocket) 0.25f else 0.28f)
+                typeface = Typeface.create(labelFont, Typeface.BOLD)
                 color = accentColor
             }
             canvas.drawText(amPmText, timeW + 10f, baseline - 2f, amPaint)

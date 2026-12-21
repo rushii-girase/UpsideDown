@@ -22,6 +22,7 @@
         android:layout_marginTop="4dp"
         android:fontFeatureSettings="tnum"
         android:maxLines="1"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="34°C · Good"
         android:textColor="@color/on_surface_variant"
         android:textSize="10.5sp" />

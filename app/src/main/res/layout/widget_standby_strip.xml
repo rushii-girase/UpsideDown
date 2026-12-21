@@ -28,6 +28,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFeatureSettings="tnum"
+            android:fontFamily="@font/jetbrains_mono"
             android:text="--%"
             android:textColor="@color/on_surface"
             android:textSize="12sp"
@@ -38,6 +39,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
+            android:fontFamily="@font/jetbrains_mono"
             android:text="Monitor OFF"
             android:textColor="@color/on_surface_variant"
             android:textSize="9.5sp" />
@@ -60,6 +62,7 @@
         android:paddingTop="7dp"
         android:paddingEnd="12dp"
         android:paddingBottom="7dp"
+        android:fontFamily="@font/jetbrains_mono"
         android:text="Launch"
         android:textColor="@color/primary"
         android:textSize="11sp"

@@ -27,6 +27,7 @@
             android:layout_marginStart="6dp"
             android:layout_weight="1"
             android:letterSpacing="0.08"
+            android:fontFamily="@font/jetbrains_mono"
             android:text="HOTSPOT OFF"
             android:textColor="@color/on_surface_variant"
             android:textSize="9sp"
@@ -52,6 +53,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFeatureSettings="tnum"
+            android:fontFamily="@font/space_grotesk"
             android:text="0 B"
             android:textColor="@color/on_surface"
             android:textSize="22sp"
@@ -62,6 +64,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
+            android:fontFamily="@font/jetbrains_mono"
             android:text="No session"
             android:textColor="@color/on_surface_variant"
             android:textSize="10.5sp" />
