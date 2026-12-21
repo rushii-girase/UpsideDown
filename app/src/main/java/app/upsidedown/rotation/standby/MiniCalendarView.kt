@@ -4,12 +4,14 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import app.upsidedown.rotation.R
+import app.upsidedown.rotation.theme.AppThemeManager
 import java.util.Calendar
 
 class MiniCalendarView @JvmOverloads constructor(
@@ -19,14 +21,22 @@ class MiniCalendarView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
-    private val bodyTypeface: Typeface? = ResourcesCompat.getFont(context, R.font.commissioner)
+    private val isPocket = AppThemeManager.isPocket(context)
+    private val bodyTypeface: Typeface? = if (isPocket) {
+        AppThemeManager.resolveFont(context, R.attr.udFontMono)
+            ?: ResourcesCompat.getFont(context, R.font.jetbrains_mono)
+    } else {
+        ResourcesCompat.getFont(context, R.font.commissioner)
+    }
     private val weekDays = listOf("S", "M", "T", "W", "T", "F", "S")
+    private val todayRect = RectF()
+    private val todayCornerRadius = 4f * density
 
     private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create(bodyTypeface ?: Typeface.SANS_SERIF, Typeface.BOLD)
-        textSize = 11f * density
+        textSize = (if (isPocket) 10.5f else 11f) * density
         letterSpacing = 0.12f
-        color = ContextCompat.getColor(context, R.color.primary)
+        color = AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
     }
     private val weekPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.RIGHT
@@ -44,20 +54,20 @@ class MiniCalendarView @JvmOverloads constructor(
     private val dayPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(bodyTypeface ?: Typeface.SANS_SERIF, Typeface.NORMAL)
-        textSize = 11.5f * density
+        textSize = (if (isPocket) 11f else 11.5f) * density
         fontFeatureSettings = "tnum"
         color = ContextCompat.getColor(context, R.color.oled_ink)
     }
     private val todayBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = ContextCompat.getColor(context, R.color.primary)
+        color = AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
     }
     private val todayTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.create(bodyTypeface ?: Typeface.SANS_SERIF, Typeface.BOLD)
-        textSize = 11.5f * density
+        textSize = (if (isPocket) 11f else 11.5f) * density
         fontFeatureSettings = "tnum"
-        color = Color.BLACK
+        color = if (isPocket) Color.parseColor("#080808") else Color.BLACK
     }
 
     private var grid: MonthGrid = Calendar.getInstance().let {
@@ -114,7 +124,13 @@ class MiniCalendarView @JvmOverloads constructor(
             val cy = startY + rowH * row + rowH / 2f
             val textY = cy - (fm.ascent + fm.descent) / 2f
             if (cell.isToday) {
-                canvas.drawCircle(cx, cy, circleRadius, todayBgPaint)
+                if (isPocket) {
+                    val half = circleRadius
+                    todayRect.set(cx - half, cy - half, cx + half, cy + half)
+                    canvas.drawRoundRect(todayRect, todayCornerRadius, todayCornerRadius, todayBgPaint)
+                } else {
+                    canvas.drawCircle(cx, cy, circleRadius, todayBgPaint)
+                }
                 canvas.drawText(day.toString(), cx, textY, todayTextPaint)
             } else {
                 canvas.drawText(day.toString(), cx, textY, dayPaint)

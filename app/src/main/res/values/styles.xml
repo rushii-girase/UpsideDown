@@ -396,4 +396,55 @@
         <item name="udChipCornerRadius">999dp</item>
         <item name="udIsPocketTheme">false</item>
     </style>
+
+    <!-- StandBy OLED Pocket Instrument Theme -->
+    <style name="StandByTheme.PocketInstrument" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#FF4D2D</item>
+        <item name="colorOnPrimary">#080808</item>
+        <item name="colorSurface">#080808</item>
+        <item name="colorOnSurface">#FAFAFA</item>
+        <item name="colorOnSurfaceVariant">#8E8E93</item>
+        <item name="colorOutline">#52525B</item>
+        <item name="colorOutlineVariant">#26FFFFFF</item>
+        <item name="android:fontFamily">@font/space_grotesk</item>
+        <item name="fontFamily">@font/space_grotesk</item>
+        <item name="android:windowBackground">@color/oled_black</item>
+        <item name="android:statusBarColor">@color/oled_black</item>
+        <item name="android:navigationBarColor">@color/oled_black</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Semantic UpsideDown Theme Tokens (StandBy Pocket Instrument) -->
+        <item name="udBackground">#080808</item>
+        <item name="udSurface">#0C0C0C</item>
+        <item name="udCardSurface">#0C0C0C</item>
+        <item name="udCardElevated">#181818</item>
+        <item name="udOutline">#26FFFFFF</item>
+        <item name="udOutlineStrong">#44FFFFFF</item>
+        <item name="udInk">#FAFAFA</item>
+        <item name="udInkMuted">#8E8E93</item>
+        <item name="udInkDim">#52525B</item>
+        <item name="udAccent">#FF4D2D</item>
+        <item name="udOnAccent">#080808</item>
+        <item name="udAccentContainer">#2A1410</item>
+        <item name="udOnAccentContainer">#FF7A61</item>
+        <item name="udEtaFill">#332A1410</item>
+        <item name="udEtaStroke">#66FF4D2D</item>
+        <item name="udSeriesSecondary">#A1A1AA</item>
+        <item name="udDanger">#C94A3F</item>
+        <item name="udGridDot">#24FFFFFF</item>
+        <item name="udSurfaceStroke">#26FFFFFF</item>
+        <item name="udSwitchTrackOff">#181818</item>
+        <item name="udSwitchTrackOn">#2A1410</item>
+        <item name="udSwitchThumbOff">#8E8E93</item>
+        <item name="udSwitchThumbOn">#FF4D2D</item>
+        <item name="udFontDisplay">@font/space_grotesk</item>
+        <item name="udFontBody">@font/space_grotesk</item>
+        <item name="udFontMono">@font/jetbrains_mono</item>
+        <item name="udCardCornerRadius">10dp</item>
+        <item name="udButtonCornerRadius">8dp</item>
+        <item name="udInnerCornerRadius">8dp</item>
+        <item name="udChipCornerRadius">4dp</item>
+        <item name="udIsPocketTheme">true</item>
+    </style>
 </resources>

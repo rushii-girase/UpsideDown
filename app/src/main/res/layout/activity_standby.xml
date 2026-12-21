@@ -12,9 +12,67 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:paddingStart="28dp"
-        android:paddingTop="16dp"
+        android:paddingTop="14dp"
         android:paddingEnd="28dp"
         android:paddingBottom="12dp">
+
+        <!-- Optional Pocket Instrument slim top hairline strip -->
+        <LinearLayout
+            android:id="@+id/standby_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/standby_panel_tag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="?attr/udFontMono"
+                android:letterSpacing="0.14"
+                android:text="STANDBY // 01"
+                android:textColor="?attr/udAccent"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/standby_top_live_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_oled_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp">
+
+                <View
+                    android:id="@+id/standby_top_live_dot"
+                    android:layout_width="5dp"
+                    android:layout_height="5dp"
+                    android:background="@drawable/bg_status_dot" />
+
+                <TextView
+                    android:id="@+id/standby_top_live_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="?attr/udFontMono"
+                    android:letterSpacing="0.10"
+                    android:text="LIVE"
+                    android:textColor="?attr/udInkMuted"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
 
         <ViewFlipper
             android:id="@+id/standby_flipper"
@@ -42,7 +100,7 @@
                         android:id="@+id/standby_date"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:letterSpacing="0.14"
                         android:textColor="@color/oled_muted"
                         android:textSize="12sp"
@@ -53,6 +111,7 @@
                         android:id="@+id/face_digital"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:visibility="gone">
 
@@ -60,8 +119,9 @@
                             android:id="@+id/standby_hour"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
                             android:textColor="@color/oled_ink"
                             android:textSize="88sp"
                             android:textStyle="bold" />
@@ -70,18 +130,45 @@
                             android:id="@+id/standby_colon"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
+                            android:includeFontPadding="false"
                             android:text=":"
-                            android:textColor="@color/primary"
+                            android:textColor="?attr/udAccent"
                             android:textSize="88sp"
                             android:textStyle="bold" />
+
+                        <!-- Pocket Instrument Dot-Matrix Colon -->
+                        <LinearLayout
+                            android:id="@+id/standby_dot_colon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginEnd="6dp"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <View
+                                android:id="@+id/standby_dot_colon_top"
+                                android:layout_width="9dp"
+                                android:layout_height="9dp"
+                                android:background="@drawable/bg_status_pill" />
+
+                            <View
+                                android:id="@+id/standby_dot_colon_bottom"
+                                android:layout_width="9dp"
+                                android:layout_height="9dp"
+                                android:layout_marginTop="14dp"
+                                android:background="@drawable/bg_status_pill" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/standby_minute"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
                             android:textColor="@color/oled_ink"
                             android:textSize="88sp"
                             android:textStyle="bold" />
@@ -99,7 +186,7 @@
                             android:id="@+id/stacked_hour"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:text="10"
@@ -111,11 +198,11 @@
                             android:id="@+id/stacked_minute"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:text="42"
-                            android:textColor="@color/primary"
+                            android:textColor="?attr/udAccent"
                             android:textSize="86sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -160,7 +247,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:fontFeatureSettings="tnum"
                             android:text="@string/standby_no_alarm"
                             android:textColor="@color/oled_ink"
@@ -173,7 +260,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:ellipsize="end"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:gravity="center"
                         android:maxLines="2"
                         android:textColor="@color/oled_muted"
@@ -230,7 +317,7 @@
                                 android:id="@+id/standby_battery_percent"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/red_hat_display"
+                                android:fontFamily="?attr/udFontDisplay"
                                 android:fontFeatureSettings="tnum"
                                 android:text="84%"
                                 android:textColor="@color/oled_ink"
@@ -244,7 +331,7 @@
                                 android:layout_marginStart="10dp"
                                 android:layout_weight="1"
                                 android:ellipsize="end"
-                                android:fontFamily="@font/commissioner"
+                                android:fontFamily="?attr/udFontMono"
                                 android:fontFeatureSettings="tnum"
                                 android:maxLines="1"
                                 android:text="@string/standby_discharging"
@@ -280,7 +367,7 @@
                                     android:id="@+id/standby_day_progress_label"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="@font/commissioner"
+                                    android:fontFamily="?attr/udFontMono"
                                     android:fontFeatureSettings="tnum"
                                     android:letterSpacing="0.08"
                                     android:text="DAY 0%"
@@ -309,7 +396,7 @@
                                     android:id="@+id/standby_year_progress_label"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="@font/commissioner"
+                                    android:fontFamily="?attr/udFontMono"
                                     android:fontFeatureSettings="tnum"
                                     android:letterSpacing="0.08"
                                     android:text="YEAR 0%"
@@ -349,7 +436,7 @@
                         android:id="@+id/standby_media_date"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontMono"
                         android:letterSpacing="0.12"
                         android:textColor="@color/oled_muted"
                         android:textSize="12sp"
@@ -364,7 +451,7 @@
                             android:id="@+id/standby_media_hour"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:textColor="@color/oled_ink"
                             android:textSize="48sp"
@@ -374,9 +461,9 @@
                             android:id="@+id/standby_media_colon"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:text=":"
-                            android:textColor="@color/primary"
+                            android:textColor="?attr/udAccent"
                             android:textSize="48sp"
                             android:textStyle="bold" />
 
@@ -384,7 +471,7 @@
                             android:id="@+id/standby_media_minute"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:textColor="@color/oled_ink"
                             android:textSize="48sp"
@@ -413,7 +500,7 @@
                         android:id="@+id/standby_media_title"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/red_hat_display"
+                        android:fontFamily="?attr/udFontDisplay"
                         android:gravity="center"
                         android:text="@string/standby_nothing_playing"
                         android:textColor="@color/oled_ink"
@@ -425,7 +512,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:fontFamily="@font/commissioner"
+                        android:fontFamily="?attr/udFontBody"
                         android:gravity="center"
                         android:text="@string/standby_media_keys_hint"
                         android:textColor="@color/oled_muted"
@@ -493,7 +580,7 @@
                             android:id="@+id/standby_focus_label"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/commissioner"
+                            android:fontFamily="?attr/udFontMono"
                             android:letterSpacing="0.16"
                             android:text="@string/standby_focus_label"
                             android:textColor="@color/oled_muted"
@@ -504,7 +591,7 @@
                             android:id="@+id/standby_focus_time"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/red_hat_display"
+                            android:fontFamily="?attr/udFontDisplay"
                             android:fontFeatureSettings="tnum"
                             android:text="25:00"
                             android:textColor="@color/oled_ink"
@@ -598,22 +685,22 @@
             <View
                 android:id="@+id/dot_0"
                 android:layout_width="20dp"
-                android:layout_height="6dp"
+                android:layout_height="4dp"
                 android:background="@drawable/bg_status_pill" />
 
             <View
                 android:id="@+id/dot_1"
                 android:layout_width="6dp"
-                android:layout_height="6dp"
+                android:layout_height="4dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_status_dot" />
+                android:background="@drawable/bg_status_pill" />
 
             <View
                 android:id="@+id/dot_2"
                 android:layout_width="6dp"
-                android:layout_height="6dp"
+                android:layout_height="4dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_status_dot" />
+                android:background="@drawable/bg_status_pill" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

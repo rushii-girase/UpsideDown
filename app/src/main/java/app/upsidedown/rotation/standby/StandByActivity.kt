@@ -34,6 +34,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import app.upsidedown.rotation.R
+import app.upsidedown.rotation.theme.AppThemeManager
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -43,9 +44,16 @@ import kotlin.math.abs
 class StandByActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var store: SharedPreferencesStandByPreferencesStore
     private lateinit var prefs: StandByPreferences
+    private var isPocket = false
     private lateinit var flipper: ViewFlipper
     private lateinit var shiftContainer: LinearLayout
     private lateinit var gestureDetector: GestureDetector
+
+    private var topBar: View? = null
+    private var panelTag: TextView? = null
+    private var topLivePill: View? = null
+    private var topLiveDot: View? = null
+    private var topLiveLabel: TextView? = null
 
     private lateinit var dateView: TextView
     private lateinit var faceDigital: View
@@ -54,6 +62,9 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var faceAnalog: AnalogClockFaceView
     private lateinit var hourView: TextView
     private lateinit var colonView: TextView
+    private var dotColon: View? = null
+    private var dotColonTop: View? = null
+    private var dotColonBottom: View? = null
     private lateinit var minuteView: TextView
     private lateinit var stackedHour: TextView
     private lateinit var stackedMinute: TextView
@@ -81,12 +92,15 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var mediaCard: View
     private lateinit var mediaTitle: TextView
     private lateinit var mediaArtist: TextView
+    private lateinit var mediaPrev: MaterialButton
     private lateinit var mediaPlayPause: MaterialButton
+    private lateinit var mediaNext: MaterialButton
 
     private lateinit var focusRing: FocusRingView
     private lateinit var focusLabel: TextView
     private lateinit var focusTime: TextView
     private lateinit var focusToggle: MaterialButton
+    private lateinit var focusReset: MaterialButton
     private lateinit var focusPresetButtons: Map<Int, MaterialButton>
 
     private lateinit var dotsContainer: ViewGroup
@@ -140,6 +154,8 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        isPocket = AppThemeManager.isPocket(this)
+        setTheme(if (isPocket) R.style.StandByTheme_PocketInstrument else R.style.StandByTheme)
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
@@ -233,6 +249,11 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
     private fun bindViews() {
         flipper = findViewById(R.id.standby_flipper)
         shiftContainer = findViewById(R.id.standby_shift_container)
+        topBar = findViewById(R.id.standby_top_bar)
+        panelTag = findViewById(R.id.standby_panel_tag)
+        topLivePill = findViewById(R.id.standby_top_live_pill)
+        topLiveDot = findViewById(R.id.standby_top_live_dot)
+        topLiveLabel = findViewById(R.id.standby_top_live_label)
         dateView = findViewById(R.id.standby_date)
         faceDigital = findViewById(R.id.face_digital)
         faceStacked = findViewById(R.id.face_stacked)
@@ -240,6 +261,9 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         faceAnalog = findViewById(R.id.face_analog)
         hourView = findViewById(R.id.standby_hour)
         colonView = findViewById(R.id.standby_colon)
+        dotColon = findViewById(R.id.standby_dot_colon)
+        dotColonTop = findViewById(R.id.standby_dot_colon_top)
+        dotColonBottom = findViewById(R.id.standby_dot_colon_bottom)
         minuteView = findViewById(R.id.standby_minute)
         stackedHour = findViewById(R.id.stacked_hour)
         stackedMinute = findViewById(R.id.stacked_minute)
@@ -267,12 +291,15 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         mediaCard = findViewById(R.id.standby_media_card)
         mediaTitle = findViewById(R.id.standby_media_title)
         mediaArtist = findViewById(R.id.standby_media_artist)
+        mediaPrev = findViewById(R.id.standby_media_prev)
         mediaPlayPause = findViewById(R.id.standby_media_play_pause)
+        mediaNext = findViewById(R.id.standby_media_next)
 
         focusRing = findViewById(R.id.standby_focus_ring)
         focusLabel = findViewById(R.id.standby_focus_label)
         focusTime = findViewById(R.id.standby_focus_time)
         focusToggle = findViewById(R.id.standby_focus_toggle)
+        focusReset = findViewById(R.id.standby_focus_reset)
         focusPresetButtons = mapOf(
             15 to findViewById(R.id.focus_preset_15),
             25 to findViewById(R.id.focus_preset_25),
@@ -370,14 +397,61 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
     private fun applyTheme() {
         val nightRed = isNightRedActive()
         val accent = Color.parseColor(prefs.effectiveAccentHex(nightRed))
-        val ink = if (nightRed) Color.parseColor(StandByAccent.NIGHT_RED_HEX) else ContextCompat.getColor(this, R.color.oled_ink)
-        val muted = if (nightRed) Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX) else ContextCompat.getColor(this, R.color.oled_muted)
-        val border = if (nightRed) Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX) else ContextCompat.getColor(this, R.color.oled_border)
-        val surface = if (nightRed) ContextCompat.getColor(this, R.color.night_red_surface) else ContextCompat.getColor(this, R.color.oled_surface)
+        val ink = if (nightRed) {
+            Color.parseColor(StandByAccent.NIGHT_RED_HEX)
+        } else if (isPocket) {
+            Color.parseColor("#FAFAFA")
+        } else {
+            ContextCompat.getColor(this, R.color.oled_ink)
+        }
+        val muted = if (nightRed) {
+            Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
+        } else if (isPocket) {
+            Color.parseColor("#8E8E93")
+        } else {
+            ContextCompat.getColor(this, R.color.oled_muted)
+        }
+        val border = if (nightRed) {
+            Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
+        } else if (isPocket) {
+            Color.parseColor("#26FFFFFF")
+        } else {
+            ContextCompat.getColor(this, R.color.oled_border)
+        }
+        val surface = if (nightRed) {
+            ContextCompat.getColor(this, R.color.night_red_surface)
+        } else if (isPocket) {
+            Color.parseColor("#0C0C0C")
+        } else {
+            ContextCompat.getColor(this, R.color.oled_surface)
+        }
+        val onAccent = if (isPocket) Color.parseColor("#080808") else Color.BLACK
+        val density = resources.displayMetrics.density
+        val strokePx = (1 * density).toInt()
+
+        topBar?.visibility = if (isPocket) View.VISIBLE else View.GONE
+        panelTag?.setTextColor(accent)
+        topLiveDot?.backgroundTintList = ColorStateList.valueOf(accent)
+        topLiveLabel?.setTextColor(muted)
+        (topLivePill?.background?.mutate() as? GradientDrawable)?.apply {
+            setColor(surface)
+            setStroke(strokePx, border)
+            if (isPocket) cornerRadius = 4f * density
+        }
 
         dateView.setTextColor(muted)
         hourView.setTextColor(ink)
         colonView.setTextColor(accent)
+        colonView.visibility = if (isPocket) View.GONE else View.VISIBLE
+        dotColon?.visibility = if (isPocket) View.VISIBLE else View.GONE
+        val dotRadius = 2f * density
+        listOf(dotColonTop, dotColonBottom).forEach { dot ->
+            dot?.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dotRadius
+                setColor(accent)
+            }
+        }
         minuteView.setTextColor(ink)
         stackedHour.setTextColor(ink)
         stackedMinute.setTextColor(accent)
@@ -403,23 +477,40 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         mediaTitle.setTextColor(ink)
         mediaArtist.setTextColor(muted)
         mediaPlayPause.backgroundTintList = ColorStateList.valueOf(accent)
-        mediaPlayPause.setTextColor(Color.BLACK)
+        mediaPlayPause.setTextColor(onAccent)
+        mediaPlayPause.isAllCaps = isPocket
+        listOf(mediaPrev, mediaNext, focusReset).forEach { btn ->
+            btn.isAllCaps = isPocket
+            if (isPocket) {
+                btn.backgroundTintList = ColorStateList.valueOf(surface)
+                btn.strokeColor = ColorStateList.valueOf(border)
+                btn.strokeWidth = strokePx
+                btn.setTextColor(ink)
+            }
+        }
 
         focusLabel.setTextColor(muted)
         focusTime.setTextColor(ink)
         focusRing.setColors(accent, border)
         focusToggle.backgroundTintList = ColorStateList.valueOf(accent)
-        focusToggle.setTextColor(Color.BLACK)
+        focusToggle.setTextColor(onAccent)
+        focusToggle.isAllCaps = isPocket
         focusPresetButtons.forEach { (minutes, button) ->
             val selected = focusState.totalSeconds == minutes * 60
+            button.isAllCaps = isPocket
             button.backgroundTintList = ColorStateList.valueOf(if (selected) accent else surface)
-            button.setTextColor(if (selected) Color.BLACK else muted)
+            button.setTextColor(if (selected) onAccent else muted)
+            if (isPocket) {
+                button.strokeColor = ColorStateList.valueOf(if (selected) accent else border)
+                button.strokeWidth = strokePx
+            }
         }
 
         listOf(alarmPill, calendarCard, batteryCard, mediaCard).forEach { view ->
             (view.background?.mutate() as? GradientDrawable)?.apply {
                 setColor(surface)
-                setStroke((1 * resources.displayMetrics.density).toInt(), border)
+                setStroke(strokePx, border)
+                if (isPocket) cornerRadius = 10f * density
             }
         }
         updateDots()
@@ -428,15 +519,30 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
     private fun updateDots() {
         TransitionManager.beginDelayedTransition(dotsContainer)
         val current = flipper.displayedChild
-        val accent = Color.parseColor(prefs.effectiveAccentHex(isNightRedActive()))
-        val inactive = if (isNightRedActive()) Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX) else ContextCompat.getColor(this, R.color.oled_border)
+        panelTag?.text = "STANDBY // 0${current + 1}"
+        val nightRed = isNightRedActive()
+        val accent = Color.parseColor(prefs.effectiveAccentHex(nightRed))
+        val inactive = if (nightRed) {
+            Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
+        } else if (isPocket) {
+            Color.parseColor("#26FFFFFF")
+        } else {
+            ContextCompat.getColor(this, R.color.oled_border)
+        }
         val density = resources.displayMetrics.density
+        val dotHeight = ((if (isPocket) 4 else 6) * density).toInt()
+        val corner = (if (isPocket) 1.5f else 3f) * density
         dots.forEachIndexed { index, dot ->
             val active = index == current
             val params = dot.layoutParams
             params.width = ((if (active) 20 else 6) * density).toInt()
+            params.height = dotHeight
             dot.layoutParams = params
-            dot.backgroundTintList = ColorStateList.valueOf(if (active) accent else inactive)
+            dot.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = corner
+                setColor(if (active) accent else inactive)
+            }
         }
     }
 

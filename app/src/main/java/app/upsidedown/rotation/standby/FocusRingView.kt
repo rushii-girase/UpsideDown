@@ -10,6 +10,10 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import app.upsidedown.rotation.R
+import app.upsidedown.rotation.theme.AppThemeManager
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
 
 class FocusRingView @JvmOverloads constructor(
     context: Context,
@@ -17,19 +21,21 @@ class FocusRingView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private val strokePx = 6f * resources.displayMetrics.density
+    private val density = resources.displayMetrics.density
+    private val isPocket = AppThemeManager.isPocket(context)
+    private val strokePx = 6f * density
     private val rect = RectF()
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = strokePx
+        strokeWidth = if (isPocket) 2f * density else strokePx
         color = ContextCompat.getColor(context, R.color.oled_border)
-        strokeCap = Paint.Cap.ROUND
+        strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
     }
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = strokePx
-        color = ContextCompat.getColor(context, R.color.primary)
-        strokeCap = Paint.Cap.ROUND
+        strokeWidth = if (isPocket) 2.5f * density else strokePx
+        color = AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
+        strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
     }
 
     private var displayedProgress = 0f
@@ -71,6 +77,31 @@ class FocusRingView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (isPocket) {
+            val cx = width / 2f
+            val cy = height / 2f
+            val outer = min(cx, cy) - 2f * density
+            if (outer <= 0f) return
+            val totalTicks = 48
+            val activeTicks = (displayedProgress * totalTicks).toInt().coerceIn(0, totalTicks)
+            val baseLen = 9f * density
+            val cardinalLen = 13f * density
+            for (i in 0 until totalTicks) {
+                val angle = Math.toRadians((i * (360.0 / totalTicks) - 90.0))
+                val isCardinal = i % 12 == 0
+                val inner = outer - if (isCardinal) cardinalLen else baseLen
+                val paint = if (i < activeTicks) progressPaint else trackPaint
+                canvas.drawLine(
+                    cx + (cos(angle) * inner).toFloat(),
+                    cy + (sin(angle) * inner).toFloat(),
+                    cx + (cos(angle) * outer).toFloat(),
+                    cy + (sin(angle) * outer).toFloat(),
+                    paint
+                )
+            }
+            return
+        }
+
         val pad = strokePx / 2f + 2f
         rect.set(pad, pad, width - pad, height - pad)
         canvas.drawOval(rect, trackPaint)

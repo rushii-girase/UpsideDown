@@ -11,6 +11,7 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import app.upsidedown.rotation.R
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class FlipClockView @JvmOverloads constructor(
     context: Context,
@@ -19,8 +20,10 @@ class FlipClockView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
+    private val isPocket = AppThemeManager.isPocket(context)
     private val tileRect = RectF()
-    private val displayTypeface: Typeface? = ResourcesCompat.getFont(context, R.font.red_hat_display)
+    private val displayTypeface: Typeface? = AppThemeManager.resolveFont(context, R.attr.udFontDisplay)
+        ?: ResourcesCompat.getFont(context, if (isPocket) R.font.space_grotesk else R.font.red_hat_display)
 
     private val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -28,7 +31,7 @@ class FlipClockView @JvmOverloads constructor(
     }
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.25f * density
+        strokeWidth = (if (isPocket) 1f else 1.25f) * density
         color = ContextCompat.getColor(context, R.color.oled_border)
     }
     private val splitPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -45,7 +48,7 @@ class FlipClockView @JvmOverloads constructor(
 
     private var hourText = "10"
     private var minuteText = "42"
-    private var accentColor = ContextCompat.getColor(context, R.color.primary)
+    private var accentColor = AppThemeManager.resolveColor(context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary))
     private var inkColor = ContextCompat.getColor(context, R.color.oled_ink)
 
     fun setTimeText(hour: String, minute: String) {
@@ -64,11 +67,11 @@ class FlipClockView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val gap = 14f * density
+        val gap = (if (isPocket) 12f else 14f) * density
         val tileW = (width - gap) / 2f
         val tileH = height.toFloat()
         if (tileW <= 0f || tileH <= 0f) return
-        val radius = 24f * density
+        val radius = (if (isPocket) 10f else 24f) * density
 
         textPaint.textSize = (tileH * 0.56f).coerceAtMost(tileW * 0.62f)
         val metrics = textPaint.fontMetrics
