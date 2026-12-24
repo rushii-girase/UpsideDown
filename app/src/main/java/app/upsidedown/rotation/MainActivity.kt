@@ -295,7 +295,7 @@ class MainActivity : AppCompatActivity() {
             val currentUa = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: Int.MIN_VALUE
             val wattageLabel = if (voltageMv > 0 && currentUa != Int.MIN_VALUE && currentUa != 0) {
                 val watts = abs((voltageMv / 1000.0) * (currentUa / 1_000_000.0))
-                if (watts >= 0.5) String.format("%.1fW", watts) else if (charging) "Chg" else "Idle"
+                if (watts >= 0.5) String.format(java.util.Locale.US, "%.1fW", watts) else if (charging) "Chg" else "Idle"
             } else {
                 if (charging) "Chg" else "Idle"
             }

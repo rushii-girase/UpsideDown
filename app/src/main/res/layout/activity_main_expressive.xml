@@ -328,7 +328,8 @@
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/hub_card_battery"
                     android:layout_width="0dp"
-                    android:layout_height="172dp"
+                    android:layout_height="match_parent"
+                    android:minHeight="172dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:clickable="true"
@@ -432,7 +433,8 @@
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/hub_card_standby"
                     android:layout_width="0dp"
-                    android:layout_height="172dp"
+                    android:layout_height="match_parent"
+                    android:minHeight="172dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:clickable="true"
