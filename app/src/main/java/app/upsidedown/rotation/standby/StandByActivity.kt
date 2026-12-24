@@ -494,18 +494,23 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         mediaPlayPause.backgroundTintList = ColorStateList.valueOf(accent)
         mediaPlayPause.setTextColor(onAccent)
         mediaPlayPause.isAllCaps = isPocket
-        if (expressiveActive) mediaPlayPause.cornerRadius = capsuleRadiusPx
+        if (isExpressive) mediaPlayPause.cornerRadius = capsuleRadiusPx
         listOf(mediaPrev, mediaNext, focusReset).forEach { btn ->
             btn.isAllCaps = isPocket
+            if (isExpressive) btn.cornerRadius = capsuleRadiusPx
             if (isPocket) {
                 btn.backgroundTintList = ColorStateList.valueOf(surface)
                 btn.strokeColor = ColorStateList.valueOf(border)
                 btn.strokeWidth = strokePx
                 btn.setTextColor(ink)
             } else if (expressiveActive) {
-                btn.cornerRadius = capsuleRadiusPx
                 btn.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2B2930"))
                 btn.strokeWidth = 0
+                btn.setTextColor(ink)
+            } else if (isExpressive && nightRed) {
+                btn.backgroundTintList = ColorStateList.valueOf(surface)
+                btn.strokeColor = ColorStateList.valueOf(border)
+                btn.strokeWidth = strokePx
                 btn.setTextColor(ink)
             }
         }
@@ -516,17 +521,17 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         focusToggle.backgroundTintList = ColorStateList.valueOf(accent)
         focusToggle.setTextColor(onAccent)
         focusToggle.isAllCaps = isPocket
-        if (expressiveActive) focusToggle.cornerRadius = capsuleRadiusPx
+        if (isExpressive) focusToggle.cornerRadius = capsuleRadiusPx
         focusPresetButtons.forEach { (minutes, button) ->
             val selected = focusState.totalSeconds == minutes * 60
             button.isAllCaps = isPocket
+            if (isExpressive) button.cornerRadius = capsuleRadiusPx
             button.backgroundTintList = ColorStateList.valueOf(if (selected) accent else surface)
             button.setTextColor(if (selected) onAccent else muted)
             if (isPocket) {
                 button.strokeColor = ColorStateList.valueOf(if (selected) accent else border)
                 button.strokeWidth = strokePx
             } else if (expressiveActive) {
-                button.cornerRadius = capsuleRadiusPx
                 button.strokeWidth = 0
             }
         }
@@ -560,7 +565,7 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         }
         val density = resources.displayMetrics.density
         val dotHeight = ((if (isPocket) 4 else 6) * density).toInt()
-        val activeWidth = (if (isExpressive && !nightRed) 22 else 20) * density
+        val activeWidth = (if (isExpressive) 22 else 20) * density
         val corner = (if (isPocket) 1.5f else 3f) * density
         dots.forEachIndexed { index, dot ->
             val active = index == current
