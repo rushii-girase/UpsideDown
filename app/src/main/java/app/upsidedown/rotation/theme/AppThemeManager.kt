@@ -19,7 +19,8 @@ import app.upsidedown.rotation.R
 
 enum class AppThemeMode(val label: String, val subtitle: String, val styleRes: Int) {
     CLASSIC("Classic Teal", "Red Hat · #101414 / #8DD2DC", R.style.AppTheme),
-    POCKET_INSTRUMENT("Pocket Instrument", "Space Grotesk · Mono · #FF4D2D", R.style.AppTheme_PocketInstrument);
+    POCKET_INSTRUMENT("Pocket Instrument", "Space Grotesk · Mono · #FF4D2D", R.style.AppTheme_PocketInstrument),
+    M3_EXPRESSIVE_BENTO("M3 Expressive Bento", "Outfit · Inter · #D0BCFF / #B8F2E6", R.style.AppTheme_M3ExpressiveBento);
 
     companion object {
         fun fromNameOrDefault(name: String?): AppThemeMode =
@@ -50,6 +51,8 @@ object AppThemeManager {
     }
 
     fun isPocket(context: Context): Boolean = load(context) == AppThemeMode.POCKET_INSTRUMENT
+
+    fun isExpressive(context: Context): Boolean = load(context) == AppThemeMode.M3_EXPRESSIVE_BENTO
 
     @ColorInt
     fun resolveColor(context: Context, @AttrRes attrRes: Int, @ColorInt fallback: Int = Color.WHITE): Int {

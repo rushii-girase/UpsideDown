@@ -30,5 +30,13 @@
     <attr name="udButtonCornerRadius" format="dimension" />
     <attr name="udInnerCornerRadius" format="dimension" />
     <attr name="udChipCornerRadius" format="dimension" />
+    <attr name="udCardStrokeWidth" format="dimension" />
+    <attr name="udSecondaryAccent" format="color" />
+    <attr name="udOnSecondaryAccent" format="color" />
+    <attr name="udSecondaryContainer" format="color" />
+    <attr name="udTertiaryAccent" format="color" />
+    <attr name="udOnTertiaryAccent" format="color" />
+    <attr name="udTertiaryContainer" format="color" />
     <attr name="udIsPocketTheme" format="boolean" />
+    <attr name="udIsExpressiveTheme" format="boolean" />
 </resources>

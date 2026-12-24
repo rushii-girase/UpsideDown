@@ -14,15 +14,21 @@ class AppThemeManagerTest {
         assertEquals(AppThemeMode.CLASSIC, AppThemeMode.fromNameOrDefault("   "))
         assertEquals(AppThemeMode.CLASSIC, AppThemeMode.fromNameOrDefault("DOES_NOT_EXIST"))
         assertEquals(AppThemeMode.CLASSIC, AppThemeMode.fromNameOrDefault("pocket_instrument"))
+        assertEquals(AppThemeMode.CLASSIC, AppThemeMode.fromNameOrDefault("m3_expressive_bento"))
         assertEquals(AppThemeMode.CLASSIC, AppThemeMode.fromNameOrDefault("CLASSIC"))
         assertEquals(AppThemeMode.POCKET_INSTRUMENT, AppThemeMode.fromNameOrDefault("POCKET_INSTRUMENT"))
+        assertEquals(AppThemeMode.M3_EXPRESSIVE_BENTO, AppThemeMode.fromNameOrDefault("M3_EXPRESSIVE_BENTO"))
     }
 
     @Test
     fun themeModes_haveDistinctStylesAndMetadata() {
         val modes = AppThemeMode.values()
-        assertEquals(2, modes.size)
+        assertEquals(3, modes.size)
+        assertEquals(3, modes.map { it.styleRes }.toSet().size)
+        assertEquals(3, modes.map { it.label }.toSet().size)
         assertNotEquals(AppThemeMode.CLASSIC.styleRes, AppThemeMode.POCKET_INSTRUMENT.styleRes)
+        assertNotEquals(AppThemeMode.CLASSIC.styleRes, AppThemeMode.M3_EXPRESSIVE_BENTO.styleRes)
+        assertNotEquals(AppThemeMode.POCKET_INSTRUMENT.styleRes, AppThemeMode.M3_EXPRESSIVE_BENTO.styleRes)
         modes.forEach { mode ->
             assertTrue(mode.label.isNotBlank())
             assertTrue(mode.subtitle.isNotBlank())

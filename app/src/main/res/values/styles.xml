@@ -61,7 +61,15 @@
         <item name="udButtonCornerRadius">16dp</item>
         <item name="udInnerCornerRadius">14dp</item>
         <item name="udChipCornerRadius">999dp</item>
+        <item name="udCardStrokeWidth">1dp</item>
+        <item name="udSecondaryAccent">@color/secondary</item>
+        <item name="udOnSecondaryAccent">@color/on_secondary</item>
+        <item name="udSecondaryContainer">@color/secondary_container</item>
+        <item name="udTertiaryAccent">#E5A93C</item>
+        <item name="udOnTertiaryAccent">#261A00</item>
+        <item name="udTertiaryContainer">#3D2E10</item>
         <item name="udIsPocketTheme">false</item>
+        <item name="udIsExpressiveTheme">false</item>
     </style>
 
     <!-- Pocket Instrument Theme (Nothing OS × Teenage Engineering) -->
@@ -127,7 +135,93 @@
         <item name="udButtonCornerRadius">8dp</item>
         <item name="udInnerCornerRadius">8dp</item>
         <item name="udChipCornerRadius">4dp</item>
+        <item name="udCardStrokeWidth">1dp</item>
+        <item name="udSecondaryAccent">#A1A1AA</item>
+        <item name="udOnSecondaryAccent">#080808</item>
+        <item name="udSecondaryContainer">#181818</item>
+        <item name="udTertiaryAccent">#FF7A61</item>
+        <item name="udOnTertiaryAccent">#080808</item>
+        <item name="udTertiaryContainer">#2A1410</item>
         <item name="udIsPocketTheme">true</item>
+        <item name="udIsExpressiveTheme">false</item>
+    </style>
+
+    <!-- M3 Expressive Bento Theme (Obsidian-Plum + Tri-Tonal Pastels) -->
+    <style name="AppTheme.M3ExpressiveBento" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#1D192B</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondary">#B8F2E6</item>
+        <item name="colorOnSecondary">#07211C</item>
+        <item name="colorSecondaryContainer">#163832</item>
+        <item name="colorOnSecondaryContainer">#B8F2E6</item>
+        <item name="colorTertiary">#FFD88A</item>
+        <item name="colorOnTertiary">#261A00</item>
+        <item name="colorTertiaryContainer">#4A3710</item>
+        <item name="colorOnTertiaryContainer">#FFE9B8</item>
+        <item name="colorError">#F2B8B5</item>
+        <item name="colorOnError">#601410</item>
+        <item name="colorErrorContainer">#8C1D18</item>
+        <item name="colorOnErrorContainer">#F9DEDC</item>
+        <item name="android:colorBackground">#141218</item>
+        <item name="colorOnBackground">#E6E0E9</item>
+        <item name="colorSurface">#141218</item>
+        <item name="colorOnSurface">#E6E0E9</item>
+        <item name="colorOnSurfaceVariant">#CAC4D0</item>
+        <item name="colorOutline">#3B383E</item>
+        <item name="colorOutlineVariant">#2B2930</item>
+        <item name="colorSurfaceContainerLowest">#0F0D13</item>
+        <item name="colorSurfaceContainerLow">#211F26</item>
+        <item name="colorSurfaceContainer">#211F26</item>
+        <item name="colorSurfaceContainerHigh">#2B2930</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:statusBarColor">#141218</item>
+        <item name="android:navigationBarColor">#141218</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#141218</item>
+
+        <!-- Semantic UpsideDown Theme Tokens (M3 Expressive Bento) -->
+        <item name="udBackground">#141218</item>
+        <item name="udSurface">#141218</item>
+        <item name="udCardSurface">#211F26</item>
+        <item name="udCardElevated">#2B2930</item>
+        <item name="udOutline">#00000000</item>
+        <item name="udOutlineStrong">#3B383E</item>
+        <item name="udSurfaceStroke">#00000000</item>
+        <item name="udInk">#E6E0E9</item>
+        <item name="udInkMuted">#CAC4D0</item>
+        <item name="udInkDim">#938F99</item>
+        <item name="udAccent">#D0BCFF</item>
+        <item name="udOnAccent">#1D192B</item>
+        <item name="udAccentContainer">#4F378B</item>
+        <item name="udOnAccentContainer">#EADDFF</item>
+        <item name="udSecondaryAccent">#B8F2E6</item>
+        <item name="udOnSecondaryAccent">#07211C</item>
+        <item name="udSecondaryContainer">#163832</item>
+        <item name="udTertiaryAccent">#FFD88A</item>
+        <item name="udOnTertiaryAccent">#261A00</item>
+        <item name="udTertiaryContainer">#4A3710</item>
+        <item name="udEtaFill">#26B8F2E6</item>
+        <item name="udEtaStroke">#00000000</item>
+        <item name="udSeriesSecondary">#FFD88A</item>
+        <item name="udDanger">#F2B8B5</item>
+        <item name="udGridDot">#00000000</item>
+        <item name="udFontDisplay">@font/outfit</item>
+        <item name="udFontBody">@font/inter</item>
+        <item name="udFontMono">@font/inter</item>
+        <item name="udCardCornerRadius">28dp</item>
+        <item name="udInnerCornerRadius">20dp</item>
+        <item name="udButtonCornerRadius">999dp</item>
+        <item name="udChipCornerRadius">999dp</item>
+        <item name="udCardStrokeWidth">0dp</item>
+        <item name="udSwitchTrackOff">#2B2930</item>
+        <item name="udSwitchTrackOn">#D0BCFF</item>
+        <item name="udSwitchThumbOff">#938F99</item>
+        <item name="udSwitchThumbOn">#1D192B</item>
+        <item name="udIsPocketTheme">false</item>
+        <item name="udIsExpressiveTheme">true</item>
     </style>
 
     <style name="DisplayHeading">
@@ -394,7 +488,15 @@
         <item name="udButtonCornerRadius">16dp</item>
         <item name="udInnerCornerRadius">14dp</item>
         <item name="udChipCornerRadius">999dp</item>
+        <item name="udCardStrokeWidth">1dp</item>
+        <item name="udSecondaryAccent">@color/secondary</item>
+        <item name="udOnSecondaryAccent">@color/on_secondary</item>
+        <item name="udSecondaryContainer">@color/oled_surface</item>
+        <item name="udTertiaryAccent">#E5A93C</item>
+        <item name="udOnTertiaryAccent">#261A00</item>
+        <item name="udTertiaryContainer">@color/oled_surface</item>
         <item name="udIsPocketTheme">false</item>
+        <item name="udIsExpressiveTheme">false</item>
     </style>
 
     <!-- StandBy OLED Pocket Instrument Theme -->
@@ -445,6 +547,89 @@
         <item name="udButtonCornerRadius">8dp</item>
         <item name="udInnerCornerRadius">8dp</item>
         <item name="udChipCornerRadius">4dp</item>
+        <item name="udCardStrokeWidth">1dp</item>
+        <item name="udSecondaryAccent">#A1A1AA</item>
+        <item name="udOnSecondaryAccent">#080808</item>
+        <item name="udSecondaryContainer">#181818</item>
+        <item name="udTertiaryAccent">#FF7A61</item>
+        <item name="udOnTertiaryAccent">#080808</item>
+        <item name="udTertiaryContainer">#2A1410</item>
         <item name="udIsPocketTheme">true</item>
+        <item name="udIsExpressiveTheme">false</item>
+    </style>
+
+    <!-- StandBy OLED M3 Expressive Bento Theme -->
+    <style name="StandByTheme.M3Expressive" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#D0BCFF</item>
+        <item name="colorOnPrimary">#1D192B</item>
+        <item name="colorPrimaryContainer">#4F378B</item>
+        <item name="colorOnPrimaryContainer">#EADDFF</item>
+        <item name="colorSecondary">#B8F2E6</item>
+        <item name="colorOnSecondary">#07211C</item>
+        <item name="colorSecondaryContainer">#163832</item>
+        <item name="colorOnSecondaryContainer">#B8F2E6</item>
+        <item name="colorTertiary">#FFD88A</item>
+        <item name="colorOnTertiary">#261A00</item>
+        <item name="colorTertiaryContainer">#4A3710</item>
+        <item name="colorOnTertiaryContainer">#FFE9B8</item>
+        <item name="colorError">#F2B8B5</item>
+        <item name="colorOnError">#601410</item>
+        <item name="colorErrorContainer">#8C1D18</item>
+        <item name="colorOnErrorContainer">#F9DEDC</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="colorOnBackground">#E6E0E9</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorOnSurface">#E6E0E9</item>
+        <item name="colorOnSurfaceVariant">#CAC4D0</item>
+        <item name="colorOutline">#3B383E</item>
+        <item name="colorOutlineVariant">#2B2930</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- Semantic UpsideDown Theme Tokens (StandBy M3 Expressive Bento) -->
+        <item name="udBackground">#000000</item>
+        <item name="udSurface">#000000</item>
+        <item name="udCardSurface">#1D1B22</item>
+        <item name="udCardElevated">#2B2930</item>
+        <item name="udOutline">#00000000</item>
+        <item name="udOutlineStrong">#3B383E</item>
+        <item name="udSurfaceStroke">#00000000</item>
+        <item name="udInk">#E6E0E9</item>
+        <item name="udInkMuted">#CAC4D0</item>
+        <item name="udInkDim">#938F99</item>
+        <item name="udAccent">#D0BCFF</item>
+        <item name="udOnAccent">#1D192B</item>
+        <item name="udAccentContainer">#4F378B</item>
+        <item name="udOnAccentContainer">#EADDFF</item>
+        <item name="udSecondaryAccent">#B8F2E6</item>
+        <item name="udOnSecondaryAccent">#07211C</item>
+        <item name="udSecondaryContainer">#163832</item>
+        <item name="udTertiaryAccent">#FFD88A</item>
+        <item name="udOnTertiaryAccent">#261A00</item>
+        <item name="udTertiaryContainer">#4A3710</item>
+        <item name="udEtaFill">#26B8F2E6</item>
+        <item name="udEtaStroke">#00000000</item>
+        <item name="udSeriesSecondary">#FFD88A</item>
+        <item name="udDanger">#F2B8B5</item>
+        <item name="udGridDot">#00000000</item>
+        <item name="udFontDisplay">@font/outfit</item>
+        <item name="udFontBody">@font/inter</item>
+        <item name="udFontMono">@font/inter</item>
+        <item name="udCardCornerRadius">28dp</item>
+        <item name="udInnerCornerRadius">20dp</item>
+        <item name="udButtonCornerRadius">999dp</item>
+        <item name="udChipCornerRadius">999dp</item>
+        <item name="udCardStrokeWidth">0dp</item>
+        <item name="udSwitchTrackOff">#2B2930</item>
+        <item name="udSwitchTrackOn">#D0BCFF</item>
+        <item name="udSwitchThumbOff">#938F99</item>
+        <item name="udSwitchThumbOn">#1D192B</item>
+        <item name="udIsPocketTheme">false</item>
+        <item name="udIsExpressiveTheme">true</item>
     </style>
 </resources>
