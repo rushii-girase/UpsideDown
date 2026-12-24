@@ -31,8 +31,8 @@ import app.upsidedown.rotation.widgets.WidgetsActivity
 import kotlin.math.abs
 
 class MainActivity : AppCompatActivity() {
-    private lateinit var rotationSubtitle: TextView
-    private lateinit var rotationStatus: TextView
+    private var rotationSubtitle: TextView? = null
+    private var rotationStatus: TextView? = null
     private lateinit var standbySubtitle: TextView
     private lateinit var standbyStatus: TextView
     private lateinit var batteryGlyph: TextView
@@ -124,10 +124,8 @@ class MainActivity : AppCompatActivity() {
             expressiveModeLand = findViewById(R.id.hub_expressive_mode_land)
             expressiveModeRev = findViewById(R.id.hub_expressive_mode_rev)
 
-            val cycleBtn = findViewById<View>(R.id.hub_expressive_rot_cycle)
             val standbyLaunch = findViewById<View>(R.id.hub_expressive_standby_launch)
 
-            cycleBtn?.setOnClickListener(openRotation)
             expressiveModeAuto?.setOnClickListener(openRotation)
             expressiveModePort?.setOnClickListener(openRotation)
             expressiveModeLand?.setOnClickListener(openRotation)
@@ -141,7 +139,6 @@ class MainActivity : AppCompatActivity() {
                 networkCard,
                 widgetsCard,
                 themeButton,
-                cycleBtn,
                 standbyLaunch
             ).forEach(ExpressiveMotion::attachSpringPress)
         }
@@ -150,22 +147,155 @@ class MainActivity : AppCompatActivity() {
     private fun showThemePicker() {
         val modes = AppThemeMode.values()
         val current = AppThemeManager.load(this)
-        val labels = modes.map { "${it.label}\n${it.subtitle}" }.toTypedArray()
-        InstrumentDialogHelper.builder(this)
-            .setTitle("App theme")
-            .setSingleChoiceItems(labels, modes.indexOf(current)) { dialog, which ->
-                val chosen = modes[which]
-                if (chosen != current) {
-                    AppThemeManager.save(this, chosen)
-                    WidgetUpdater.refreshAll(this)
-                    dialog.dismiss()
-                    recreate()
-                } else {
-                    dialog.dismiss()
+        val density = resources.displayMetrics.density
+        val isPocket = current == AppThemeMode.POCKET_INSTRUMENT
+        val contentView = layoutInflater.inflate(R.layout.dialog_theme_picker, null)
+        val optionsContainer = contentView.findViewById<android.widget.LinearLayout>(R.id.theme_picker_options)
+        val cancelBtn = contentView.findViewById<TextView>(R.id.theme_picker_cancel)
+
+        val dialogBg = if (isPocket) Color.parseColor("#111111") else Color.parseColor("#211F26")
+        val cardIdleBg = if (isPocket) Color.parseColor("#181818") else Color.parseColor("#2B2930")
+        val cardActiveBg = if (isPocket) Color.parseColor("#201412") else Color.parseColor("#4F378B")
+        val strokeIdle = if (isPocket) Color.parseColor("#26FFFFFF") else Color.TRANSPARENT
+        val strokeActive = if (isPocket) Color.parseColor("#FF4D2D") else Color.parseColor("#D0BCFF")
+        val ink = if (isPocket) Color.parseColor("#FAFAFA") else Color.parseColor("#E6E0E9")
+        val inkMuted = if (isPocket) Color.parseColor("#8E8E93") else Color.parseColor("#CAC4D0")
+        val activeBadgeBg = if (isPocket) Color.parseColor("#FF4D2D") else Color.parseColor("#D0BCFF")
+        val activeBadgeInk = if (isPocket) Color.parseColor("#080808") else Color.parseColor("#1D192B")
+        val cardRadius = (if (isPocket) 10f else 20f) * density
+        val dialogRadius = (if (isPocket) 12f else 28f) * density
+
+        contentView.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = dialogRadius
+            setColor(dialogBg)
+            if (isPocket) setStroke((1f * density).toInt().coerceAtLeast(1), Color.parseColor("#2EFFFFFF"))
+        }
+
+        val dialog = InstrumentDialogHelper.builder(this)
+            .setView(contentView)
+            .create()
+
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+
+        val displayFont = AppThemeManager.resolveFont(this, R.attr.udFontDisplay)
+        val monoFont = AppThemeManager.resolveFont(this, R.attr.udFontMono)
+
+        modes.forEachIndexed { index, mode ->
+            val selected = mode == current
+            val card = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                val hPad = (14 * density).toInt()
+                val vPad = (14 * density).toInt()
+                setPadding(hPad, vPad, hPad, vPad)
+                isClickable = true
+                isFocusable = true
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                    cornerRadius = cardRadius
+                    setColor(if (selected) cardActiveBg else cardIdleBg)
+                    val sw = if (selected) (1.5f * density).toInt().coerceAtLeast(1) else if (isPocket) (1f * density).toInt().coerceAtLeast(1) else 0
+                    if (sw > 0) setStroke(sw, if (selected) strokeActive else strokeIdle)
+                }
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (index > 0) topMargin = (10 * density).toInt()
+                }
+                setOnClickListener {
+                    if (mode != current) {
+                        AppThemeManager.save(this@MainActivity, mode)
+                        WidgetUpdater.refreshAll(this@MainActivity)
+                        dialog.dismiss()
+                        recreate()
+                    } else {
+                        dialog.dismiss()
+                    }
                 }
             }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+
+            // Mini palette swatch preview strip
+            val swatchStrip = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = (12 * density).toInt() }
+            }
+            val hexes = if (mode == AppThemeMode.M3_EXPRESSIVE_BENTO) {
+                listOf("#D0BCFF", "#B8F2E6", "#FFD88A")
+            } else {
+                listOf("#080808", "#2A1410", "#FF4D2D")
+            }
+            hexes.forEachIndexed { sIdx, hex ->
+                swatchStrip.addView(View(this).apply {
+                    val sz = (14 * density).toInt()
+                    layoutParams = android.widget.LinearLayout.LayoutParams(sz, sz).apply {
+                        if (sIdx > 0) marginStart = (-4 * density).toInt()
+                    }
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = if (mode == AppThemeMode.POCKET_INSTRUMENT) {
+                            android.graphics.drawable.GradientDrawable.RECTANGLE
+                        } else {
+                            android.graphics.drawable.GradientDrawable.OVAL
+                        }
+                        if (mode == AppThemeMode.POCKET_INSTRUMENT) cornerRadius = 3f * density
+                        setColor(Color.parseColor(hex))
+                        setStroke((1.5f * density).toInt().coerceAtLeast(1), if (selected) cardActiveBg else cardIdleBg)
+                    }
+                })
+            }
+            card.addView(swatchStrip)
+
+            val textCol = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            textCol.addView(TextView(this).apply {
+                text = mode.label
+                setTextColor(ink)
+                textSize = 15f
+                typeface = displayFont ?: android.graphics.Typeface.DEFAULT_BOLD
+            })
+            textCol.addView(TextView(this).apply {
+                text = mode.subtitle
+                setTextColor(inkMuted)
+                textSize = 11.5f
+                setPadding(0, (2 * density).toInt(), 0, 0)
+                if (monoFont != null) typeface = monoFont
+            })
+            card.addView(textCol)
+
+            if (selected) {
+                card.addView(TextView(this).apply {
+                    text = "ACTIVE"
+                    setTextColor(activeBadgeInk)
+                    textSize = 9.5f
+                    if (monoFont != null) setTypeface(monoFont, android.graphics.Typeface.BOLD)
+                    else typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    setPadding((8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt())
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                        cornerRadius = (if (isPocket) 4f else 999f) * density
+                        setColor(activeBadgeBg)
+                    }
+                })
+            }
+
+            optionsContainer.addView(card)
+        }
+
+        cancelBtn.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            cornerRadius = (if (isPocket) 8f else 999f) * density
+            setColor(cardIdleBg)
+            if (isPocket) setStroke((1f * density).toInt().coerceAtLeast(1), strokeIdle)
+        }
+        cancelBtn.setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     override fun onResume() {
@@ -206,18 +336,7 @@ class MainActivity : AppCompatActivity() {
         val active = session != null
         val mode = session?.mode ?: RotationMode.AUTO
         if (isExpressive) {
-            rotationStatus.text = getString(if (active) R.string.state_active else R.string.state_stopped)
-            rotationStatus.setTextColor(Color.parseColor(if (active) "#D0BCFF" else "#1D192B"))
-            rotationStatus.backgroundTintList = ColorStateList.valueOf(
-                Color.parseColor(if (active) "#1D192B" else "#1A1D192B")
-            )
-            expressiveRotValue?.text = when (mode) {
-                RotationMode.AUTO -> "AUTO"
-                RotationMode.PORTRAIT -> "PORT"
-                RotationMode.LANDSCAPE -> "LAND"
-                RotationMode.REVERSE_PORTRAIT -> "180°"
-                RotationMode.REVERSE_LANDSCAPE -> "REV"
-            }
+            expressiveRotValue?.text = if (active) "ON" else "OFF"
             updateExpressiveModeChip(expressiveModeAuto, mode == RotationMode.AUTO)
             updateExpressiveModeChip(expressiveModePort, mode == RotationMode.PORTRAIT)
             updateExpressiveModeChip(expressiveModeLand, mode == RotationMode.LANDSCAPE)
@@ -226,9 +345,11 @@ class MainActivity : AppCompatActivity() {
                 mode == RotationMode.REVERSE_PORTRAIT || mode == RotationMode.REVERSE_LANDSCAPE
             )
         } else {
-            applyPill(rotationStatus, if (active) R.string.state_active else R.string.state_stopped, active)
+            rotationStatus?.let {
+                applyPill(it, if (active) R.string.state_active else R.string.state_stopped, active)
+            }
         }
-        rotationSubtitle.text = if (session != null) {
+        rotationSubtitle?.text = if (session != null) {
             val modeRes = when (session.mode) {
                 RotationMode.AUTO -> R.string.mode_auto
                 RotationMode.PORTRAIT -> R.string.mode_portrait
