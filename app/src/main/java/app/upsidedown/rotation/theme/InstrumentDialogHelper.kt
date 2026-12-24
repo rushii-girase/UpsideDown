@@ -7,8 +7,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
 
 object InstrumentDialogHelper {
-    fun builder(context: Context): AlertDialog.Builder =
-        if (AppThemeManager.isPocket(context)) {
+    fun builder(context: Context): AlertDialog.Builder = when {
+        AppThemeManager.isPocket(context) -> {
             object : MaterialAlertDialogBuilder(context, R.style.InstrumentDialogTheme) {
                 override fun create(): AlertDialog {
                     (background as? MaterialShapeDrawable)?.apply {
@@ -22,7 +22,21 @@ object InstrumentDialogHelper {
                     }
                 }
             }
-        } else {
-            AlertDialog.Builder(context)
         }
+
+        AppThemeManager.isExpressive(context) -> {
+            object : MaterialAlertDialogBuilder(context, R.style.ExpressiveDialogTheme) {
+                override fun create(): AlertDialog {
+                    (background as? MaterialShapeDrawable)?.apply {
+                        setStroke(0f, 0)
+                    }
+                    return super.create().apply {
+                        window?.setDimAmount(0.6f)
+                    }
+                }
+            }
+        }
+
+        else -> AlertDialog.Builder(context)
+    }
 }

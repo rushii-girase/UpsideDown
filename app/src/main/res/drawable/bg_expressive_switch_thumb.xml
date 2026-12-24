@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <inset
+            android:insetBottom="3dp"
+            android:insetLeft="3dp"
+            android:insetRight="3dp"
+            android:insetTop="3dp">
+            <shape android:shape="oval">
+                <size
+                    android:width="22dp"
+                    android:height="22dp" />
+                <solid android:color="?attr/udSwitchThumbOn" />
+            </shape>
+        </inset>
+    </item>
+    <item>
+        <inset
+            android:insetBottom="6dp"
+            android:insetLeft="6dp"
+            android:insetRight="6dp"
+            android:insetTop="6dp">
+            <shape android:shape="oval">
+                <size
+                    android:width="16dp"
+                    android:height="16dp" />
+                <solid android:color="?attr/udSwitchThumbOff" />
+            </shape>
+        </inset>
+    </item>
+</selector>
