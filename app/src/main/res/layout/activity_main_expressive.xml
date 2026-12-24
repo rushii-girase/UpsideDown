@@ -1,0 +1,852 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/hub_root_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/udBackground">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="104dp">
+
+            <!-- Expressive Flagship Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:letterSpacing="0.10"
+                        android:text="UPSIDEDOWN HUB"
+                        android:textAllCaps="true"
+                        android:textColor="#CAC4D0"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:fontFamily="@font/outfit_bold"
+                        android:text="Device Control"
+                        android:textColor="#E6E0E9"
+                        android:textSize="26sp" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:id="@+id/hub_theme_button"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_expressive_pill"
+                    android:backgroundTint="#211F26"
+                    android:clickable="true"
+                    android:contentDescription="Change app theme"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_brand_mark"
+                        app:tint="#D0BCFF" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_expressive_pill"
+                    android:backgroundTint="#211F26"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp">
+
+                    <View
+                        android:layout_width="7dp"
+                        android:layout_height="7dp"
+                        android:background="@drawable/bg_status_dot"
+                        android:backgroundTint="#B8F2E6" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="Offline"
+                        android:textColor="#B8F2E6"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 1. Hero Rotation Squircle (Solid Lavender #D0BCFF) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/hub_card_rotation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="#D0BCFF"
+                app:cardCornerRadius="32dp"
+                app:cardElevation="0dp"
+                app:rippleColor="#1A1D192B"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <!-- Hero Top Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <FrameLayout
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_widget_tile_inner"
+                            android:backgroundTint="#1A1D192B">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_mode_auto"
+                                app:tint="#1D192B" />
+                        </FrameLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:alpha="0.78"
+                                android:fontFamily="@font/inter_bold"
+                                android:letterSpacing="0.08"
+                                android:text="ROTATION CONTROL"
+                                android:textColor="#1D192B"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/hub_rotation_subtitle"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:alpha="0.82"
+                                android:fontFamily="@font/inter_medium"
+                                android:maxLines="1"
+                                android:text="Sensor-guided orientation"
+                                android:textColor="#1D192B"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/hub_rotation_status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_expressive_pill"
+                            android:backgroundTint="#1D192B"
+                            android:fontFamily="@font/inter_bold"
+                            android:paddingStart="10dp"
+                            android:paddingTop="5dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="5dp"
+                            android:text="@string/state_stopped"
+                            android:textAllCaps="true"
+                            android:textColor="#D0BCFF"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <!-- Hero Middle Row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/hub_expressive_rot_value"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/outfit_extrabold"
+                            android:includeFontPadding="false"
+                            android:letterSpacing="-0.02"
+                            android:text="AUTO"
+                            android:textColor="#1D192B"
+                            android:textSize="42sp" />
+
+                        <LinearLayout
+                            android:id="@+id/hub_expressive_rot_cycle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:background="@drawable/bg_expressive_pill"
+                            android:backgroundTint="#1D192B"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp">
+
+                            <ImageView
+                                android:layout_width="15dp"
+                                android:layout_height="15dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_widget_sync"
+                                app:tint="#E6E0E9" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:fontFamily="@font/inter_bold"
+                                android:text="Cycle"
+                                android:textColor="#E6E0E9"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Hero 4-Option Segmented Pill Rail -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/bg_expressive_pill"
+                        android:backgroundTint="#1A1D192B"
+                        android:orientation="horizontal"
+                        android:padding="4dp">
+
+                        <TextView
+                            android:id="@+id/hub_expressive_mode_auto"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_expressive_pill"
+                            android:backgroundTint="#1D192B"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="@font/inter_bold"
+                            android:gravity="center"
+                            android:text="Auto"
+                            android:textColor="#D0BCFF"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/hub_expressive_mode_port"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_expressive_pill"
+                            android:backgroundTint="@android:color/transparent"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="@font/inter_semibold"
+                            android:gravity="center"
+                            android:text="Port"
+                            android:textColor="#1D192B"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/hub_expressive_mode_land"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_expressive_pill"
+                            android:backgroundTint="@android:color/transparent"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="@font/inter_semibold"
+                            android:gravity="center"
+                            android:text="Land"
+                            android:textColor="#1D192B"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/hub_expressive_mode_rev"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_expressive_pill"
+                            android:backgroundTint="@android:color/transparent"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="@font/inter_semibold"
+                            android:gravity="center"
+                            android:text="180°"
+                            android:textColor="#1D192B"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 2 & 3. Expressive Tonal Bento Pair (Battery Mint + StandBy Amber) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <!-- Battery & Charging Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/hub_card_battery"
+                    android:layout_width="0dp"
+                    android:layout_height="172dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="#211F26"
+                    app:cardCornerRadius="28dp"
+                    app:cardElevation="0dp"
+                    app:rippleColor="#1AB8F2E6"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:background="@drawable/bg_expressive_pill"
+                                android:backgroundTint="#B8F2E6">
+
+                                <ImageView
+                                    android:layout_width="19dp"
+                                    android:layout_height="19dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_widget_bolt"
+                                    app:tint="#07211C" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                android:id="@+id/hub_expressive_wattage"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_expressive_pill"
+                                android:backgroundTint="#26B8F2E6"
+                                android:fontFamily="@font/inter_bold"
+                                android:fontFeatureSettings="tnum"
+                                android:paddingStart="8dp"
+                                android:paddingTop="3dp"
+                                android:paddingEnd="8dp"
+                                android:paddingBottom="3dp"
+                                android:text="Idle"
+                                android:textColor="#B8F2E6"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/hub_battery_glyph"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/outfit_extrabold"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
+                            android:text="--%"
+                            android:textColor="#B8F2E6"
+                            android:textSize="38sp" />
+
+                        <TextView
+                            android:id="@+id/hub_battery_status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter_semibold"
+                            android:text="Battery"
+                            android:textColor="#E6E0E9"
+                            android:textSize="11.5sp" />
+
+                        <TextView
+                            android:id="@+id/hub_battery_subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:fontFamily="@font/inter_regular"
+                            android:fontFeatureSettings="tnum"
+                            android:maxLines="1"
+                            android:text="--"
+                            android:textColor="#CAC4D0"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Landscape StandBy Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/hub_card_standby"
+                    android:layout_width="0dp"
+                    android:layout_height="172dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="#211F26"
+                    app:cardCornerRadius="28dp"
+                    app:cardElevation="0dp"
+                    app:rippleColor="#1AFFD88A"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <FrameLayout
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:background="@drawable/bg_expressive_pill"
+                                android:backgroundTint="#FFD88A">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_widget_moon"
+                                    app:tint="#261A00" />
+                            </FrameLayout>
+
+                            <View
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:layout_weight="1" />
+
+                            <TextView
+                                android:id="@+id/hub_standby_status"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_expressive_pill"
+                                android:backgroundTint="#FFD88A"
+                                android:fontFamily="@font/inter_bold"
+                                android:paddingStart="9dp"
+                                android:paddingTop="3dp"
+                                android:paddingEnd="9dp"
+                                android:paddingBottom="3dp"
+                                android:text="OFF"
+                                android:textAllCaps="true"
+                                android:textColor="#261A00"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/outfit_bold"
+                            android:text="StandBy"
+                            android:textColor="#E6E0E9"
+                            android:textSize="20sp" />
+
+                        <TextView
+                            android:id="@+id/hub_standby_subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:fontFamily="@font/inter_regular"
+                            android:maxLines="1"
+                            android:text="Digital Clock"
+                            android:textColor="#CAC4D0"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/hub_expressive_standby_launch"
+                            android:layout_width="match_parent"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_expressive_pill"
+                            android:backgroundTint="#2B2930"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="@font/inter_bold"
+                            android:gravity="center"
+                            android:text="Launch →"
+                            android:textColor="#FFD88A"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- 4. Network & Data Row -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/hub_card_network"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="#211F26"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:rippleColor="#1AD0BCFF"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_widget_tile_inner"
+                        android:backgroundTint="#2B2930">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_widget_data"
+                            app:tint="#D0BCFF" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_bold"
+                                android:text="Network &amp; data"
+                                android:textColor="#E6E0E9"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/hub_network_status"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:background="@drawable/bg_expressive_pill"
+                                android:backgroundTint="#2B2930"
+                                android:fontFamily="@font/inter_bold"
+                                android:paddingStart="8dp"
+                                android:paddingTop="2dp"
+                                android:paddingEnd="8dp"
+                                android:paddingBottom="2dp"
+                                android:text="@string/network_status_offline"
+                                android:textColor="#CAC4D0"
+                                android:textSize="10sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/hub_network_subtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/inter_regular"
+                            android:maxLines="1"
+                            android:text="@string/hub_network_subtitle"
+                            android:textColor="#CAC4D0"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:background="@drawable/bg_expressive_pill"
+                        android:backgroundTint="#2B2930">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:rotation="180"
+                            android:src="@drawable/ic_arrow_back"
+                            app:tint="#CAC4D0" />
+                    </FrameLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 5. Home Screen Widgets Banner -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/hub_card_widgets"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="#2B2930"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:rippleColor="#1AD0BCFF"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_widget_tile_inner"
+                        android:backgroundTint="#26D0BCFF">
+
+                        <ImageView
+                            android:layout_width="21dp"
+                            android:layout_height="21dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_widget_hud"
+                            app:tint="#D0BCFF" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_bold"
+                            android:text="Home Screen Widgets"
+                            android:textColor="#E6E0E9"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="@font/inter_regular"
+                            android:fontFeatureSettings="tnum"
+                            android:text="18 widgets available"
+                            android:textColor="#CAC4D0"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_expressive_pill"
+                        android:backgroundTint="#D0BCFF"
+                        android:fontFamily="@font/inter_bold"
+                        android:paddingStart="14dp"
+                        android:paddingTop="8dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="8dp"
+                        android:text="Browse"
+                        android:textColor="#1D192B"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/hub_app_version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/inter_medium"
+                android:gravity="center"
+                android:textColor="#938F99"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Floating Bottom Capsule Dock -->
+    <LinearLayout
+        android:id="@+id/hub_expressive_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_expressive_pill"
+        android:backgroundTint="#211F26"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:id="@+id/dock_hub"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_expressive_pill"
+            android:backgroundTint="#D0BCFF"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="18dp">
+
+            <ImageView
+                android:layout_width="17dp"
+                android:layout_height="17dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_hud"
+                app:tint="#1D192B" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:fontFamily="@font/inter_bold"
+                android:text="Hub"
+                android:textColor="#1D192B"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <FrameLayout
+            android:id="@+id/dock_battery"
+            android:layout_width="44dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_expressive_pill"
+            android:backgroundTint="@android:color/transparent"
+            android:clickable="true"
+            android:contentDescription="Battery"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_bolt"
+                app:tint="#CAC4D0" />
+        </FrameLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <FrameLayout
+            android:id="@+id/dock_network"
+            android:layout_width="44dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_expressive_pill"
+            android:backgroundTint="@android:color/transparent"
+            android:clickable="true"
+            android:contentDescription="Network"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_data"
+                app:tint="#CAC4D0" />
+        </FrameLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <FrameLayout
+            android:id="@+id/dock_widgets"
+            android:layout_width="44dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_expressive_pill"
+            android:backgroundTint="@android:color/transparent"
+            android:clickable="true"
+            android:contentDescription="Widgets"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="19dp"
+                android:layout_height="19dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_standby"
+                app:tint="#CAC4D0" />
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>
