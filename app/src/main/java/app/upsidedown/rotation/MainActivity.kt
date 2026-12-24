@@ -66,7 +66,6 @@ class MainActivity : AppCompatActivity() {
             when (activeTheme) {
                 AppThemeMode.POCKET_INSTRUMENT -> R.layout.activity_main_pocket
                 AppThemeMode.M3_EXPRESSIVE_BENTO -> R.layout.activity_main_expressive
-                AppThemeMode.CLASSIC -> R.layout.activity_main
             }
         )
         if (isPocket) {
@@ -127,10 +126,6 @@ class MainActivity : AppCompatActivity() {
 
             val cycleBtn = findViewById<View>(R.id.hub_expressive_rot_cycle)
             val standbyLaunch = findViewById<View>(R.id.hub_expressive_standby_launch)
-            val dockHub = findViewById<View>(R.id.dock_hub)
-            val dockBattery = findViewById<View>(R.id.dock_battery)
-            val dockNetwork = findViewById<View>(R.id.dock_network)
-            val dockWidgets = findViewById<View>(R.id.dock_widgets)
 
             cycleBtn?.setOnClickListener(openRotation)
             expressiveModeAuto?.setOnClickListener(openRotation)
@@ -138,9 +133,6 @@ class MainActivity : AppCompatActivity() {
             expressiveModeLand?.setOnClickListener(openRotation)
             expressiveModeRev?.setOnClickListener(openRotation)
             standbyLaunch?.setOnClickListener(openStandBy)
-            dockBattery?.setOnClickListener(openBattery)
-            dockNetwork?.setOnClickListener(openNetwork)
-            dockWidgets?.setOnClickListener(openWidgets)
 
             listOfNotNull(
                 rotationCard,
@@ -150,11 +142,7 @@ class MainActivity : AppCompatActivity() {
                 widgetsCard,
                 themeButton,
                 cycleBtn,
-                standbyLaunch,
-                dockHub,
-                dockBattery,
-                dockNetwork,
-                dockWidgets
+                standbyLaunch
             ).forEach(ExpressiveMotion::attachSpringPress)
         }
     }
