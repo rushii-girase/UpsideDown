@@ -21,6 +21,7 @@ class AnalogClockFaceView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val isPocket = AppThemeManager.isPocket(context)
+    private val isExpressive = AppThemeManager.isExpressive(context)
     private val facePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
         color = ContextCompat.getColor(context, R.color.oled_surface)
@@ -91,10 +92,10 @@ class AnalogClockFaceView @JvmOverloads constructor(
             } else {
                 if (cardinal) 12f else 6f
             }) * density
-            tickPaint.strokeWidth = (if (isPocket) {
-                if (cardinal) 3.2f else 1.4f
-            } else {
-                if (cardinal) 3f else 1.5f
+            tickPaint.strokeWidth = (when {
+                isPocket -> if (cardinal) 3.2f else 1.4f
+                isExpressive -> if (cardinal) 4f else 2.2f
+                else -> if (cardinal) 3f else 1.5f
             }) * density
             canvas.drawLine(
                 cx + (cos(angle) * inner).toFloat(),
@@ -126,6 +127,16 @@ class AnalogClockFaceView @JvmOverloads constructor(
                 secondPaint
             )
             canvas.drawCircle(cx, cy, 3.5f * density, capPaint)
+        } else if (isExpressive) {
+            handPaint.strokeWidth = 6.5f * density
+            drawHand(canvas, cx, cy, hourAngle, radius * 0.48f, handPaint)
+
+            handPaint.strokeWidth = 4.5f * density
+            drawHand(canvas, cx, cy, minuteAngle, radius * 0.72f, handPaint)
+
+            secondPaint.strokeWidth = 2.2f * density
+            drawHand(canvas, cx, cy, secondAngle, radius * 0.80f, secondPaint)
+            canvas.drawCircle(cx, cy, 5f * density, capPaint)
         } else {
             handPaint.strokeWidth = 6f * density
             drawHand(canvas, cx, cy, hourAngle, radius * 0.48f, handPaint)

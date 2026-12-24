@@ -3,6 +3,7 @@ package app.upsidedown.rotation.standby
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
@@ -23,12 +24,13 @@ class FocusRingView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val isPocket = AppThemeManager.isPocket(context)
-    private val strokePx = 6f * density
+    private val isExpressive = AppThemeManager.isExpressive(context)
+    private val strokePx = (if (isExpressive) 11f else 6f) * density
     private val rect = RectF()
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = if (isPocket) 2f * density else strokePx
-        color = ContextCompat.getColor(context, R.color.oled_border)
+        color = if (isExpressive) Color.parseColor("#33CAC4D0") else ContextCompat.getColor(context, R.color.oled_border)
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
     }
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

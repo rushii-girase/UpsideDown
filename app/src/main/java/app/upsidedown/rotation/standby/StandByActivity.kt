@@ -45,6 +45,7 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var store: SharedPreferencesStandByPreferencesStore
     private lateinit var prefs: StandByPreferences
     private var isPocket = false
+    private var isExpressive = false
     private lateinit var flipper: ViewFlipper
     private lateinit var shiftContainer: LinearLayout
     private lateinit var gestureDetector: GestureDetector
@@ -155,7 +156,14 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isPocket = AppThemeManager.isPocket(this)
-        setTheme(if (isPocket) R.style.StandByTheme_PocketInstrument else R.style.StandByTheme)
+        isExpressive = AppThemeManager.isExpressive(this)
+        setTheme(
+            when {
+                isPocket -> R.style.StandByTheme_PocketInstrument
+                isExpressive -> R.style.StandByTheme_M3Expressive
+                else -> R.style.StandByTheme
+            }
+        )
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true)
@@ -396,38 +404,42 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
 
     private fun applyTheme() {
         val nightRed = isNightRedActive()
+        val expressiveActive = isExpressive && !nightRed
         val accent = Color.parseColor(prefs.effectiveAccentHex(nightRed))
-        val ink = if (nightRed) {
-            Color.parseColor(StandByAccent.NIGHT_RED_HEX)
-        } else if (isPocket) {
-            Color.parseColor("#FAFAFA")
-        } else {
-            ContextCompat.getColor(this, R.color.oled_ink)
+        val ink = when {
+            nightRed -> Color.parseColor(StandByAccent.NIGHT_RED_HEX)
+            isPocket -> Color.parseColor("#FAFAFA")
+            isExpressive -> Color.parseColor("#E6E0E9")
+            else -> ContextCompat.getColor(this, R.color.oled_ink)
         }
-        val muted = if (nightRed) {
-            Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
-        } else if (isPocket) {
-            Color.parseColor("#8E8E93")
-        } else {
-            ContextCompat.getColor(this, R.color.oled_muted)
+        val muted = when {
+            nightRed -> Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
+            isPocket -> Color.parseColor("#8E8E93")
+            isExpressive -> Color.parseColor("#CAC4D0")
+            else -> ContextCompat.getColor(this, R.color.oled_muted)
         }
-        val border = if (nightRed) {
-            Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
-        } else if (isPocket) {
-            Color.parseColor("#26FFFFFF")
-        } else {
-            ContextCompat.getColor(this, R.color.oled_border)
+        val border = when {
+            nightRed -> Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
+            isPocket -> Color.parseColor("#26FFFFFF")
+            isExpressive -> Color.parseColor("#2B2930")
+            else -> ContextCompat.getColor(this, R.color.oled_border)
         }
-        val surface = if (nightRed) {
-            ContextCompat.getColor(this, R.color.night_red_surface)
-        } else if (isPocket) {
-            Color.parseColor("#0C0C0C")
-        } else {
-            ContextCompat.getColor(this, R.color.oled_surface)
+        val surface = when {
+            nightRed -> ContextCompat.getColor(this, R.color.night_red_surface)
+            isPocket -> Color.parseColor("#0C0C0C")
+            isExpressive -> Color.parseColor("#1D1B22")
+            else -> ContextCompat.getColor(this, R.color.oled_surface)
         }
-        val onAccent = if (isPocket) Color.parseColor("#080808") else Color.BLACK
+        val onAccent = when {
+            nightRed -> Color.BLACK
+            isPocket -> Color.parseColor("#080808")
+            isExpressive -> Color.parseColor("#1D192B")
+            else -> Color.BLACK
+        }
+        val trackColor = if (expressiveActive) Color.parseColor("#33CAC4D0") else border
         val density = resources.displayMetrics.density
         val strokePx = (1 * density).toInt()
+        val capsuleRadiusPx = (999 * density).toInt()
 
         topBar?.visibility = if (isPocket) View.VISIBLE else View.GONE
         panelTag?.setTextColor(accent)
@@ -465,13 +477,13 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         batteryPercent.setTextColor(ink)
         batteryState.setTextColor(muted)
         batteryBar.progressTintList = ColorStateList.valueOf(accent)
-        batteryBar.progressBackgroundTintList = ColorStateList.valueOf(border)
+        batteryBar.progressBackgroundTintList = ColorStateList.valueOf(trackColor)
         dayProgressLabel.setTextColor(muted)
         dayProgressBar.progressTintList = ColorStateList.valueOf(accent)
-        dayProgressBar.progressBackgroundTintList = ColorStateList.valueOf(border)
+        dayProgressBar.progressBackgroundTintList = ColorStateList.valueOf(trackColor)
         yearProgressLabel.setTextColor(muted)
         yearProgressBar.progressTintList = ColorStateList.valueOf(accent)
-        yearProgressBar.progressBackgroundTintList = ColorStateList.valueOf(border)
+        yearProgressBar.progressBackgroundTintList = ColorStateList.valueOf(trackColor)
 
         mediaDate.setTextColor(muted)
         mediaHour.setTextColor(ink)
@@ -482,6 +494,7 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         mediaPlayPause.backgroundTintList = ColorStateList.valueOf(accent)
         mediaPlayPause.setTextColor(onAccent)
         mediaPlayPause.isAllCaps = isPocket
+        if (expressiveActive) mediaPlayPause.cornerRadius = capsuleRadiusPx
         listOf(mediaPrev, mediaNext, focusReset).forEach { btn ->
             btn.isAllCaps = isPocket
             if (isPocket) {
@@ -489,15 +502,21 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
                 btn.strokeColor = ColorStateList.valueOf(border)
                 btn.strokeWidth = strokePx
                 btn.setTextColor(ink)
+            } else if (expressiveActive) {
+                btn.cornerRadius = capsuleRadiusPx
+                btn.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2B2930"))
+                btn.strokeWidth = 0
+                btn.setTextColor(ink)
             }
         }
 
         focusLabel.setTextColor(muted)
         focusTime.setTextColor(ink)
-        focusRing.setColors(accent, border)
+        focusRing.setColors(accent, trackColor)
         focusToggle.backgroundTintList = ColorStateList.valueOf(accent)
         focusToggle.setTextColor(onAccent)
         focusToggle.isAllCaps = isPocket
+        if (expressiveActive) focusToggle.cornerRadius = capsuleRadiusPx
         focusPresetButtons.forEach { (minutes, button) ->
             val selected = focusState.totalSeconds == minutes * 60
             button.isAllCaps = isPocket
@@ -506,14 +525,22 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
             if (isPocket) {
                 button.strokeColor = ColorStateList.valueOf(if (selected) accent else border)
                 button.strokeWidth = strokePx
+            } else if (expressiveActive) {
+                button.cornerRadius = capsuleRadiusPx
+                button.strokeWidth = 0
             }
         }
 
         listOf(alarmPill, calendarCard, batteryCard, mediaCard).forEach { view ->
             (view.background?.mutate() as? GradientDrawable)?.apply {
                 setColor(surface)
-                setStroke(strokePx, border)
-                if (isPocket) cornerRadius = 10f * density
+                if (expressiveActive) {
+                    setStroke(0, Color.TRANSPARENT)
+                    cornerRadius = 28f * density
+                } else {
+                    setStroke(strokePx, border)
+                    if (isPocket) cornerRadius = 10f * density
+                }
             }
         }
         updateDots()
@@ -525,20 +552,20 @@ class StandByActivity : AppCompatActivity(), SensorEventListener {
         panelTag?.text = "STANDBY // 0${current + 1}"
         val nightRed = isNightRedActive()
         val accent = Color.parseColor(prefs.effectiveAccentHex(nightRed))
-        val inactive = if (nightRed) {
-            Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
-        } else if (isPocket) {
-            Color.parseColor("#26FFFFFF")
-        } else {
-            ContextCompat.getColor(this, R.color.oled_border)
+        val inactive = when {
+            nightRed -> Color.parseColor(StandByAccent.NIGHT_RED_MUTED_HEX)
+            isPocket -> Color.parseColor("#26FFFFFF")
+            isExpressive -> Color.parseColor("#3B383E")
+            else -> ContextCompat.getColor(this, R.color.oled_border)
         }
         val density = resources.displayMetrics.density
         val dotHeight = ((if (isPocket) 4 else 6) * density).toInt()
+        val activeWidth = (if (isExpressive && !nightRed) 22 else 20) * density
         val corner = (if (isPocket) 1.5f else 3f) * density
         dots.forEachIndexed { index, dot ->
             val active = index == current
             val params = dot.layoutParams
-            params.width = ((if (active) 20 else 6) * density).toInt()
+            params.width = (if (active) activeWidth else 6 * density).toInt()
             params.height = dotHeight
             dot.layoutParams = params
             dot.background = GradientDrawable().apply {

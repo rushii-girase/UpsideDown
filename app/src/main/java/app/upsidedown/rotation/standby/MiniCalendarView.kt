@@ -22,11 +22,13 @@ class MiniCalendarView @JvmOverloads constructor(
 
     private val density = resources.displayMetrics.density
     private val isPocket = AppThemeManager.isPocket(context)
-    private val bodyTypeface: Typeface? = if (isPocket) {
-        AppThemeManager.resolveFont(context, R.attr.udFontMono)
+    private val isExpressive = AppThemeManager.isExpressive(context)
+    private val bodyTypeface: Typeface? = when {
+        isPocket -> AppThemeManager.resolveFont(context, R.attr.udFontMono)
             ?: ResourcesCompat.getFont(context, R.font.jetbrains_mono)
-    } else {
-        ResourcesCompat.getFont(context, R.font.commissioner)
+        isExpressive -> AppThemeManager.resolveFont(context, R.attr.udFontBody)
+            ?: ResourcesCompat.getFont(context, R.font.inter)
+        else -> ResourcesCompat.getFont(context, R.font.commissioner)
     }
     private val weekDays = listOf("S", "M", "T", "W", "T", "F", "S")
     private val todayRect = RectF()
@@ -67,7 +69,11 @@ class MiniCalendarView @JvmOverloads constructor(
         typeface = Typeface.create(bodyTypeface ?: Typeface.SANS_SERIF, Typeface.BOLD)
         textSize = (if (isPocket) 11f else 11.5f) * density
         fontFeatureSettings = "tnum"
-        color = if (isPocket) Color.parseColor("#080808") else Color.BLACK
+        color = when {
+            isPocket -> Color.parseColor("#080808")
+            isExpressive -> Color.parseColor("#1D192B")
+            else -> Color.BLACK
+        }
     }
 
     private var grid: MonthGrid = Calendar.getInstance().let {
