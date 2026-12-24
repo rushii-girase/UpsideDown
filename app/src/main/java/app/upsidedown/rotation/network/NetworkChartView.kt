@@ -44,19 +44,39 @@ class NetworkChartView @JvmOverloads constructor(
             AppThemeManager.isPocket(context)
         }
     }
+    private val isExpressive: Boolean = !isPocket && run {
+        val tv = TypedValue()
+        if (context.theme.resolveAttribute(R.attr.udIsExpressiveTheme, tv, true)) {
+            tv.data != 0
+        } else {
+            AppThemeManager.isExpressive(context)
+        }
+    }
 
     private val primaryColor = AppThemeManager.resolveColor(
         context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary)
     )
-    private val selectedBarColor = AppThemeManager.resolveColor(
-        context, R.attr.udOnAccentContainer, ContextCompat.getColor(context, R.color.on_primary_container)
-    )
-    private val secondaryColor = AppThemeManager.resolveColor(
-        context, R.attr.udSeriesSecondary, ContextCompat.getColor(context, R.color.secondary)
-    )
-    private val trackColor = AppThemeManager.resolveColor(
-        context, R.attr.udCardElevated, ContextCompat.getColor(context, R.color.surface_container_high)
-    )
+    private val selectedBarColor = if (isExpressive) {
+        Color.parseColor("#EADDFF")
+    } else {
+        AppThemeManager.resolveColor(
+            context, R.attr.udOnAccentContainer, ContextCompat.getColor(context, R.color.on_primary_container)
+        )
+    }
+    private val secondaryColor = if (isExpressive) {
+        AppThemeManager.resolveColor(context, R.attr.udTertiaryAccent, Color.parseColor("#FFD88A"))
+    } else {
+        AppThemeManager.resolveColor(
+            context, R.attr.udSeriesSecondary, ContextCompat.getColor(context, R.color.secondary)
+        )
+    }
+    private val trackColor = if (isExpressive) {
+        Color.parseColor("#2B2930")
+    } else {
+        AppThemeManager.resolveColor(
+            context, R.attr.udCardElevated, ContextCompat.getColor(context, R.color.surface_container_high)
+        )
+    }
     private val gridColor = AppThemeManager.resolveColor(
         context, R.attr.udOutline, ContextCompat.getColor(context, R.color.outline_variant)
     )
@@ -67,24 +87,33 @@ class NetworkChartView @JvmOverloads constructor(
         context, R.attr.udInk, ContextCompat.getColor(context, R.color.on_surface)
     )
     private val wellBorderColor = ContextCompat.getColor(context, R.color.oled_border)
-    private val wellFillColor = Color.parseColor("#0A0A0B")
-    private val monoTypeface = if (isPocket) {
-        runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono) }.getOrNull()
-    } else {
-        null
+    private val wellFillColor = if (isExpressive) Color.parseColor("#1B1920") else Color.parseColor("#0A0A0B")
+    private val chartTypeface = when {
+        isPocket -> runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono) }.getOrNull()
+        isExpressive -> runCatching { ResourcesCompat.getFont(context, R.font.inter) }.getOrNull()
+        else -> null
     }
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = if (isPocket) 2f * density else 2.2f * density
+        strokeWidth = when {
+            isPocket -> 2f * density
+            isExpressive -> 3f * density
+            else -> 2.2f * density
+        }
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
         color = primaryColor
     }
     private val secondaryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = if (isPocket) 1.2f * density else 1.4f * density
+        strokeWidth = when {
+            isPocket -> 1.2f * density
+            isExpressive -> 1.6f * density
+            else -> 1.4f * density
+        }
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
         color = secondaryColor
     }
     private val barPrimaryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -138,15 +167,24 @@ class NetworkChartView @JvmOverloads constructor(
         strokeWidth = 1.2f * density
         color = inkColor
     }
+    private val dotHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2f * density
+        color = Color.parseColor("#141218")
+    }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
-            if (isPocket) 9.5f else 10.5f,
+            when {
+                isPocket -> 9.5f
+                isExpressive -> 10f
+                else -> 10.5f
+            },
             resources.displayMetrics
         )
         color = labelColor
         fontFeatureSettings = "tnum"
-        if (monoTypeface != null) typeface = monoTypeface
+        if (chartTypeface != null) typeface = chartTypeface
     }
 
     private val linePath = Path()
@@ -279,9 +317,9 @@ class NetworkChartView @JvmOverloads constructor(
         val plotBottom = height - 24f * density
         val plotW = (plotRight - plotLeft).coerceAtLeast(1f)
         val plotH = (plotBottom - plotTop).coerceAtLeast(1f)
-        val wellRadius = 6f * density
+        val wellRadius = if (isExpressive) 20f * density else 6f * density
 
-        if (isPocket) {
+        if (isPocket || isExpressive) {
             wellRect.set(plotLeft, plotTop, plotRight, plotBottom)
             canvas.drawRoundRect(wellRect, wellRadius, wellRadius, wellBgPaint)
         }
@@ -347,8 +385,8 @@ class NetworkChartView @JvmOverloads constructor(
         minY: Double,
         spanY: Double
     ) {
-        val innerTop = if (isPocket) plotTop + 4f * density else plotTop
-        val innerBottom = if (isPocket) plotBottom - 3f * density else plotBottom
+        val innerTop = if (isPocket || isExpressive) plotTop + 4f * density else plotTop
+        val innerBottom = if (isPocket || isExpressive) plotBottom - 3f * density else plotBottom
         val innerH = (innerBottom - innerTop).coerceAtLeast(1f)
         val slotW = plotW / visible.size.coerceAtLeast(1)
         val barW = if (isPocket) {
@@ -356,9 +394,20 @@ class NetworkChartView @JvmOverloads constructor(
         } else {
             (slotW * 0.62f).coerceIn(4f * density, 26f * density)
         }
-        val radius = if (isPocket) 2f * density else (barW / 3f).coerceAtMost(6f * density)
+        val radius = when {
+            isPocket -> 2f * density
+            isExpressive -> (barW / 2f).coerceAtMost(8f * density)
+            else -> (barW / 3f).coerceAtMost(6f * density)
+        }
         val gapPx = 1.5f * density
         var selectedCx = -1f
+
+        if (isExpressive) {
+            wellClipPath.reset()
+            wellClipPath.addRoundRect(wellRect, 20f * density, 20f * density, Path.Direction.CW)
+            canvas.save()
+            canvas.clipPath(wellClipPath)
+        }
 
         for (i in visible.indices) {
             val pt = visible[i]
@@ -377,7 +426,7 @@ class NetworkChartView @JvmOverloads constructor(
             val primaryH = (((pt.primaryValue - minY) / spanY).toFloat().coerceIn(0f, 1f)) * innerH
             val sec = pt.secondaryValue
 
-            if (!isPocket) {
+            if (!isPocket && !isExpressive) {
                 if (primaryH > 1f) {
                     barRect.set(left, innerBottom - primaryH, right, innerBottom)
                     canvas.drawRoundRect(barRect, radius, radius, barPrimaryPaint)
@@ -429,6 +478,10 @@ class NetworkChartView @JvmOverloads constructor(
             }
         }
 
+        if (isExpressive) {
+            canvas.restore()
+        }
+
         if (isPocket && selectedCx >= 0f) {
             canvas.drawLine(selectedCx, plotTop, selectedCx, plotBottom, crosshairPaint)
         }
@@ -455,6 +508,10 @@ class NetworkChartView @JvmOverloads constructor(
         val maxTs = visible.last().timestampMs
         val spanTs = (maxTs - minTs).coerceAtLeast(1L).toFloat()
 
+        var prevX = 0f
+        var prevY = 0f
+        var prevSx = 0f
+        var prevSy = 0f
         for (i in visible.indices) {
             val p = visible[i]
             val x = if (visible.size == 1) plotLeft + plotW / 2f else plotLeft + ((p.timestampMs - minTs) / spanTs) * plotW
@@ -463,19 +520,30 @@ class NetworkChartView @JvmOverloads constructor(
                 linePath.moveTo(x, y)
                 fillPath.moveTo(x, plotBottom)
                 fillPath.lineTo(x, y)
+            } else if (isExpressive) {
+                val midX = (prevX + x) / 2f
+                linePath.cubicTo(midX, prevY, midX, y, x, y)
+                fillPath.cubicTo(midX, prevY, midX, y, x, y)
             } else {
                 linePath.lineTo(x, y)
                 fillPath.lineTo(x, y)
             }
+            prevX = x
+            prevY = y
             val sec = p.secondaryValue
             if (sec != null) {
                 val sy = plotBottom - (((sec - minY) / spanY).toFloat().coerceIn(0f, 1f) * plotH)
                 if (!hasSecondary) {
                     secondaryPath.moveTo(x, sy)
                     hasSecondary = true
+                } else if (isExpressive) {
+                    val midX = (prevSx + x) / 2f
+                    secondaryPath.cubicTo(midX, prevSy, midX, sy, x, sy)
                 } else {
                     secondaryPath.lineTo(x, sy)
                 }
+                prevSx = x
+                prevSy = sy
             }
         }
 
@@ -483,8 +551,16 @@ class NetworkChartView @JvmOverloads constructor(
         fillPath.lineTo(lastX, plotBottom)
         fillPath.close()
 
-        val topAlpha = if (isPocket) 0x33 else 72
-        val bottomAlpha = if (isPocket) 0 else 4
+        val topAlpha = when {
+            isPocket -> 0x33
+            isExpressive -> 0x44
+            else -> 72
+        }
+        val bottomAlpha = when {
+            isPocket -> 0
+            isExpressive -> 0
+            else -> 4
+        }
         fillPaint.shader = LinearGradient(
             0f, plotTop, 0f, plotBottom,
             Color.argb(topAlpha, Color.red(primaryColor), Color.green(primaryColor), Color.blue(primaryColor)),
@@ -492,9 +568,10 @@ class NetworkChartView @JvmOverloads constructor(
             Shader.TileMode.CLAMP
         )
 
-        if (isPocket) {
+        if (isPocket || isExpressive) {
+            val clipRadius = if (isExpressive) 20f * density else 6f * density
             wellClipPath.reset()
-            wellClipPath.addRoundRect(wellRect, 6f * density, 6f * density, Path.Direction.CW)
+            wellClipPath.addRoundRect(wellRect, clipRadius, clipRadius, Path.Direction.CW)
             canvas.save()
             canvas.clipPath(wellClipPath)
         }
@@ -503,7 +580,7 @@ class NetworkChartView @JvmOverloads constructor(
         canvas.drawPath(linePath, linePaint)
         if (hasSecondary) canvas.drawPath(secondaryPath, secondaryPaint)
 
-        if (isPocket) {
+        if (isPocket || isExpressive) {
             canvas.restore()
         }
 
@@ -513,11 +590,18 @@ class NetworkChartView @JvmOverloads constructor(
                 val sx = if (visible.size == 1) plotLeft + plotW / 2f else plotLeft + ((sp.timestampMs - minTs) / spanTs) * plotW
                 val sy = plotBottom - (((sp.primaryValue - minY) / spanY).toFloat().coerceIn(0f, 1f) * plotH)
                 canvas.drawLine(sx, plotTop, sx, plotBottom, crosshairPaint)
-                if (isPocket) {
-                    canvas.drawCircle(sx, sy, 4f * density, dotPaint)
-                    canvas.drawCircle(sx, sy, 4f * density, dotRingPaint)
-                } else {
-                    canvas.drawCircle(sx, sy, 4.5f * density, dotPaint)
+                when {
+                    isPocket -> {
+                        canvas.drawCircle(sx, sy, 4f * density, dotPaint)
+                        canvas.drawCircle(sx, sy, 4f * density, dotRingPaint)
+                    }
+                    isExpressive -> {
+                        canvas.drawCircle(sx, sy, 5f * density, dotPaint)
+                        canvas.drawCircle(sx, sy, 5f * density, dotHaloPaint)
+                    }
+                    else -> {
+                        canvas.drawCircle(sx, sy, 4.5f * density, dotPaint)
+                    }
                 }
             }
         }

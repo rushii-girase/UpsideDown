@@ -32,6 +32,14 @@ class SpeedRingGaugeView @JvmOverloads constructor(
             AppThemeManager.isPocket(context)
         }
     }
+    private val isExpressive: Boolean = !isPocket && run {
+        val tv = TypedValue()
+        if (context.theme.resolveAttribute(R.attr.udIsExpressiveTheme, tv, true)) {
+            tv.data != 0
+        } else {
+            AppThemeManager.isExpressive(context)
+        }
+    }
 
     private val primaryColor = AppThemeManager.resolveColor(
         context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary)
@@ -46,28 +54,41 @@ class SpeedRingGaugeView @JvmOverloads constructor(
         context, R.attr.udInkMuted, ContextCompat.getColor(context, R.color.on_surface_variant)
     )
 
-    private val valueTypeface: Typeface? = if (isPocket) {
-        runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono_bold) }.getOrNull()
-    } else {
-        val base = resolveThemeFont(context, R.attr.udFontBody)
-        if (base != null) Typeface.create(base, Typeface.BOLD) else Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+    private val valueTypeface: Typeface? = when {
+        isPocket -> runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono_bold) }.getOrNull()
+        isExpressive -> runCatching { ResourcesCompat.getFont(context, R.font.outfit_extrabold) }.getOrNull()
+            ?: runCatching { ResourcesCompat.getFont(context, R.font.outfit) }.getOrNull()
+        else -> {
+            val base = resolveThemeFont(context, R.attr.udFontBody)
+            if (base != null) Typeface.create(base, Typeface.BOLD) else Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        }
     }
-    private val subTypeface: Typeface? = if (isPocket) {
-        runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono) }.getOrNull()
-    } else {
-        resolveThemeFont(context, R.attr.udFontBody)
+    private val subTypeface: Typeface? = when {
+        isPocket -> runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono) }.getOrNull()
+        isExpressive -> runCatching { ResourcesCompat.getFont(context, R.font.inter) }.getOrNull()
+        else -> resolveThemeFont(context, R.attr.udFontBody)
     }
 
     private val classicStrokePx = 7f * density
     private val pocketStrokePx = 6.5f * density
+    private val expressiveStrokePx = 11f * density
     private val tickCount = 40
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = classicStrokePx
+        strokeWidth = if (isExpressive) expressiveStrokePx else classicStrokePx
         strokeCap = Paint.Cap.ROUND
-        color = trackColor
-        alpha = 120
+        if (isExpressive) {
+            color = Color.argb(
+                0x26,
+                Color.red(primaryColor),
+                Color.green(primaryColor),
+                Color.blue(primaryColor)
+            )
+        } else {
+            color = trackColor
+            alpha = 120
+        }
     }
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -77,7 +98,11 @@ class SpeedRingGaugeView @JvmOverloads constructor(
     }
     private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = if (isPocket) pocketStrokePx else classicStrokePx
+        strokeWidth = when {
+            isPocket -> pocketStrokePx
+            isExpressive -> expressiveStrokePx
+            else -> classicStrokePx
+        }
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
         color = primaryColor
     }
@@ -112,7 +137,7 @@ class SpeedRingGaugeView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val size = min(width, height).toFloat()
-        val inset = 8f * density
+        val inset = if (isExpressive) expressiveStrokePx / 2f + 2f * density else 8f * density
         val left = (width - size) / 2f + inset
         val top = (height - size) / 2f + inset
         arcRect.set(left, top, left + size - inset * 2f, top + size - inset * 2f)

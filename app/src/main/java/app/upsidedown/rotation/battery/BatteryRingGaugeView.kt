@@ -30,9 +30,20 @@ class BatteryRingGaugeView @JvmOverloads constructor(
             AppThemeManager.isPocket(context)
         }
     }
+    private val isExpressive: Boolean = !isPocket && run {
+        val tv = TypedValue()
+        if (context.theme.resolveAttribute(R.attr.udIsExpressiveTheme, tv, true)) {
+            tv.data != 0
+        } else {
+            AppThemeManager.isExpressive(context)
+        }
+    }
 
     private val accentColor = AppThemeManager.resolveColor(
         context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary)
+    )
+    private val secondaryAccentColor = AppThemeManager.resolveColor(
+        context, R.attr.udSecondaryAccent, Color.parseColor("#B8F2E6")
     )
     private val elevatedColor = AppThemeManager.resolveColor(
         context, R.attr.udCardElevated, ContextCompat.getColor(context, R.color.surface_container_high)
@@ -43,19 +54,33 @@ class BatteryRingGaugeView @JvmOverloads constructor(
 
     private val classicStrokePx = 7f * density
     private val pocketStrokePx = 6.5f * density
+    private val expressiveStrokePx = 11f * density
     private val tickCount = 40
     private val rect = RectF()
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = classicStrokePx
-        color = elevatedColor
+        strokeWidth = if (isExpressive) expressiveStrokePx else classicStrokePx
+        color = if (isExpressive) {
+            Color.argb(
+                0x26,
+                Color.red(secondaryAccentColor),
+                Color.green(secondaryAccentColor),
+                Color.blue(secondaryAccentColor)
+            )
+        } else {
+            elevatedColor
+        }
         strokeCap = Paint.Cap.ROUND
     }
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = if (isPocket) pocketStrokePx else classicStrokePx
-        color = accentColor
+        strokeWidth = when {
+            isPocket -> pocketStrokePx
+            isExpressive -> expressiveStrokePx
+            else -> classicStrokePx
+        }
+        color = if (isExpressive) secondaryAccentColor else accentColor
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
     }
     private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -73,6 +98,20 @@ class BatteryRingGaugeView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (isExpressive) {
+            val size = min(width, height).toFloat()
+            val pad = expressiveStrokePx / 2f + 2f * density
+            val cx = width / 2f
+            val cy = height / 2f
+            val radius = (size / 2f - pad).coerceAtLeast(0f)
+            if (radius <= 0f) return
+            rect.set(cx - radius, cy - radius, cx + radius, cy + radius)
+            canvas.drawOval(rect, trackPaint)
+            if (percent > 0) {
+                canvas.drawArc(rect, -90f, 360f * (percent / 100f), false, progressPaint)
+            }
+            return
+        }
         if (!isPocket) {
             val pad = classicStrokePx / 2f + 2f
             rect.set(pad, pad, width - pad, height - pad)

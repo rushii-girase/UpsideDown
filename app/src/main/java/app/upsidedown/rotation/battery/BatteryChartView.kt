@@ -44,13 +44,27 @@ class BatteryChartView @JvmOverloads constructor(
             AppThemeManager.isPocket(context)
         }
     }
+    private val isExpressive: Boolean = !isPocket && run {
+        val tv = TypedValue()
+        if (context.theme.resolveAttribute(R.attr.udIsExpressiveTheme, tv, true)) {
+            tv.data != 0
+        } else {
+            AppThemeManager.isExpressive(context)
+        }
+    }
 
     private val primaryColor = AppThemeManager.resolveColor(
         context, R.attr.udAccent, ContextCompat.getColor(context, R.color.primary)
     )
-    private val tempColor = AppThemeManager.resolveColor(
-        context, R.attr.udSeriesSecondary, ContextCompat.getColor(context, R.color.secondary)
+    private val expressivePrimaryColor = AppThemeManager.resolveColor(
+        context, R.attr.udSecondaryAccent, Color.parseColor("#B8F2E6")
     )
+    private val seriesColor = if (isExpressive) expressivePrimaryColor else primaryColor
+    private val tempColor = if (isExpressive) {
+        AppThemeManager.resolveColor(context, R.attr.udTertiaryAccent, Color.parseColor("#FFD88A"))
+    } else {
+        AppThemeManager.resolveColor(context, R.attr.udSeriesSecondary, ContextCompat.getColor(context, R.color.secondary))
+    }
     private val gridColor = AppThemeManager.resolveColor(
         context, R.attr.udOutline, ContextCompat.getColor(context, R.color.outline_variant)
     )
@@ -61,24 +75,33 @@ class BatteryChartView @JvmOverloads constructor(
         context, R.attr.udInk, ContextCompat.getColor(context, R.color.on_surface)
     )
     private val wellBorderColor = ContextCompat.getColor(context, R.color.oled_border)
-    private val wellFillColor = Color.parseColor("#0A0A0B")
-    private val monoTypeface = if (isPocket) {
-        runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono) }.getOrNull()
-    } else {
-        null
+    private val wellFillColor = if (isExpressive) Color.parseColor("#1B1920") else Color.parseColor("#0A0A0B")
+    private val chartTypeface = when {
+        isPocket -> runCatching { ResourcesCompat.getFont(context, R.font.jetbrains_mono) }.getOrNull()
+        isExpressive -> runCatching { ResourcesCompat.getFont(context, R.font.inter) }.getOrNull()
+        else -> null
     }
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = if (isPocket) 2f * density else 2.2f * density
+        strokeWidth = when {
+            isPocket -> 2f * density
+            isExpressive -> 3f * density
+            else -> 2.2f * density
+        }
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
-        color = primaryColor
+        color = seriesColor
     }
     private val tempLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = if (isPocket) 1.2f * density else 1.4f * density
+        strokeWidth = when {
+            isPocket -> 1.2f * density
+            isExpressive -> 1.6f * density
+            else -> 1.4f * density
+        }
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
         color = tempColor
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -115,22 +138,31 @@ class BatteryChartView @JvmOverloads constructor(
     }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = primaryColor
+        color = seriesColor
     }
     private val dotRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 1.2f * density
         color = inkColor
     }
+    private val dotHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2f * density
+        color = Color.parseColor("#141218")
+    }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
-            if (isPocket) 9.5f else 10.5f,
+            when {
+                isPocket -> 9.5f
+                isExpressive -> 10f
+                else -> 10.5f
+            },
             resources.displayMetrics
         )
         color = labelColor
         fontFeatureSettings = "tnum"
-        if (monoTypeface != null) typeface = monoTypeface
+        if (chartTypeface != null) typeface = chartTypeface
     }
 
     private val linePath = Path()
@@ -268,8 +300,8 @@ class BatteryChartView @JvmOverloads constructor(
         val plotH = bottom - top
         if (plotW <= 0f || plotH <= 0f) return
 
-        val wellRadius = 6f * density
-        if (isPocket) {
+        val wellRadius = if (isExpressive) 20f * density else 6f * density
+        if (isPocket || isExpressive) {
             wellRect.set(left, top, right, bottom)
             canvas.drawRoundRect(wellRect, wellRadius, wellRadius, wellBgPaint)
         }
@@ -282,8 +314,8 @@ class BatteryChartView @JvmOverloads constructor(
             textPaint.textAlign = Paint.Align.CENTER
             canvas.drawText(
                 context.getString(R.string.battery_chart_empty),
-                if (isPocket) left + plotW / 2f else width / 2f,
-                if (isPocket) top + plotH / 2f + 3f * density else height / 2f,
+                if (isPocket || isExpressive) left + plotW / 2f else width / 2f,
+                if (isPocket || isExpressive) top + plotH / 2f + 3f * density else height / 2f,
                 textPaint
             )
             return
@@ -327,6 +359,8 @@ class BatteryChartView @JvmOverloads constructor(
         linePath.reset()
         fillPath.reset()
         val count = visible.size
+        var prevX = 0f
+        var prevY = 0f
         for (i in 0 until count) {
             val x = if (count == 1) left + plotW / 2f else left + (i.toFloat() / (count - 1)) * plotW
             val norm = ((values[i] - minV) / (maxV - minV)).coerceIn(0f, 1f)
@@ -335,25 +369,35 @@ class BatteryChartView @JvmOverloads constructor(
                 linePath.moveTo(x, y)
                 fillPath.moveTo(x, bottom)
                 fillPath.lineTo(x, y)
+            } else if (isExpressive) {
+                val midX = (prevX + x) / 2f
+                linePath.cubicTo(midX, prevY, midX, y, x, y)
+                fillPath.cubicTo(midX, prevY, midX, y, x, y)
             } else {
                 linePath.lineTo(x, y)
                 fillPath.lineTo(x, y)
             }
+            prevX = x
+            prevY = y
             if (i == count - 1) {
                 fillPath.lineTo(x, bottom)
                 fillPath.close()
             }
         }
 
-        val topAlpha = if (isPocket) 0x33 else 65
+        val topAlpha = when {
+            isPocket -> 0x33
+            isExpressive -> 0x44
+            else -> 65
+        }
         fillPaint.shader = LinearGradient(
             0f, top, 0f, bottom,
-            Color.argb(topAlpha, Color.red(primaryColor), Color.green(primaryColor), Color.blue(primaryColor)),
+            Color.argb(topAlpha, Color.red(seriesColor), Color.green(seriesColor), Color.blue(seriesColor)),
             Color.TRANSPARENT,
             Shader.TileMode.CLAMP
         )
 
-        if (isPocket) {
+        if (isPocket || isExpressive) {
             wellClipPath.reset()
             wellClipPath.addRoundRect(wellRect, wellRadius, wellRadius, Path.Direction.CW)
             canvas.save()
@@ -370,17 +414,30 @@ class BatteryChartView @JvmOverloads constructor(
             val tMax = (temps.maxOrNull() ?: 45f) + 2f
             val span = (tMax - tMin).coerceAtLeast(1f)
             tempPath.reset()
+            var prevTx = 0f
+            var prevTy = 0f
             for (i in temps.indices) {
                 val x = left + (i.toFloat() / (temps.size - 1)) * plotW
                 val y = bottom - ((temps[i] - tMin) / span).coerceIn(0f, 1f) * plotH
-                if (i == 0) tempPath.moveTo(x, y) else tempPath.lineTo(x, y)
+                if (i == 0) {
+                    tempPath.moveTo(x, y)
+                } else if (isExpressive) {
+                    val midX = (prevTx + x) / 2f
+                    tempPath.cubicTo(midX, prevTy, midX, y, x, y)
+                } else {
+                    tempPath.lineTo(x, y)
+                }
+                prevTx = x
+                prevTy = y
             }
             canvas.drawPath(tempPath, tempLinePaint)
         }
 
-        if (isPocket) {
+        if (isPocket || isExpressive) {
             canvas.restore()
-            canvas.drawRoundRect(wellRect, wellRadius, wellRadius, wellBorderPaint)
+            if (isPocket) {
+                canvas.drawRoundRect(wellRect, wellRadius, wellRadius, wellBorderPaint)
+            }
         }
 
         // Scrub crosshair + dot
@@ -389,11 +446,18 @@ class BatteryChartView @JvmOverloads constructor(
             val norm = ((values[scrubIndex] - minV) / (maxV - minV)).coerceIn(0f, 1f)
             val y = bottom - norm * plotH
             canvas.drawLine(x, top, x, bottom, crosshairPaint)
-            if (isPocket) {
-                canvas.drawCircle(x, y, 4f * density, dotPaint)
-                canvas.drawCircle(x, y, 4f * density, dotRingPaint)
-            } else {
-                canvas.drawCircle(x, y, 4.5f * density, dotPaint)
+            when {
+                isPocket -> {
+                    canvas.drawCircle(x, y, 4f * density, dotPaint)
+                    canvas.drawCircle(x, y, 4f * density, dotRingPaint)
+                }
+                isExpressive -> {
+                    canvas.drawCircle(x, y, 5f * density, dotPaint)
+                    canvas.drawCircle(x, y, 5f * density, dotHaloPaint)
+                }
+                else -> {
+                    canvas.drawCircle(x, y, 4.5f * density, dotPaint)
+                }
             }
         }
     }
