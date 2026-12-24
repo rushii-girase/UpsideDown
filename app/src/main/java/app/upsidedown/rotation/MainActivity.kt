@@ -210,11 +210,13 @@ class MainActivity : AppCompatActivity() {
                         val appCtx = applicationContext
                         AppThemeManager.save(appCtx, mode)
                         WidgetUpdater.refreshAll(appCtx)
-                        window.decorView.post {
-                            if (!isFinishing && !isDestroyed) {
-                                recreate()
-                            }
+                        val restart = Intent(this@MainActivity, MainActivity::class.java).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
+                        startActivity(restart)
+                        @Suppress("DEPRECATION")
+                        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+                        finish()
                     }
                 }
             }
