@@ -205,13 +205,16 @@ class MainActivity : AppCompatActivity() {
                     if (index > 0) topMargin = (10 * density).toInt()
                 }
                 setOnClickListener {
+                    dialog.dismiss()
                     if (mode != current) {
-                        AppThemeManager.save(this@MainActivity, mode)
-                        WidgetUpdater.refreshAll(this@MainActivity)
-                        dialog.dismiss()
-                        recreate()
-                    } else {
-                        dialog.dismiss()
+                        val appCtx = applicationContext
+                        AppThemeManager.save(appCtx, mode)
+                        WidgetUpdater.refreshAll(appCtx)
+                        window.decorView.post {
+                            if (!isFinishing && !isDestroyed) {
+                                recreate()
+                            }
+                        }
                     }
                 }
             }

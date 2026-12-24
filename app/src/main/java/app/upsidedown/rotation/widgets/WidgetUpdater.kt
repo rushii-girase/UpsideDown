@@ -12,7 +12,11 @@ object WidgetUpdater {
     fun refreshAll(context: Context) {
         val appContext = context.applicationContext
         executor.execute {
-            refreshAllSync(appContext)
+            try {
+                refreshAllSync(appContext)
+            } catch (t: Throwable) {
+                android.util.Log.e("WidgetUpdater", "Widget refresh failed", t)
+            }
         }
     }
 
