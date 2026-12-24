@@ -33,6 +33,7 @@ import androidx.core.content.res.ResourcesCompat
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.standby.StandByBatteryFormatter
 import app.upsidedown.rotation.theme.AppThemeManager
+import app.upsidedown.rotation.theme.AppThemeMode
 
 class BatteryHudService : Service() {
     private lateinit var prefsStore: BatteryPreferencesStore
@@ -45,7 +46,7 @@ class BatteryHudService : Service() {
     private var dotDrawable: GradientDrawable? = null
     private var hudText: TextView? = null
     private var layoutParams: WindowManager.LayoutParams? = null
-    private var appliedPocketMode: Boolean? = null
+    private var appliedThemeMode: AppThemeMode? = null
     private var appliedOrientation: HudOrientation? = null
     private var receiverRegistered = false
     private val handler = Handler(Looper.getMainLooper())
@@ -116,7 +117,7 @@ class BatteryHudService : Service() {
         dotDrawable = null
         hudText = null
         layoutParams = null
-        appliedPocketMode = null
+        appliedThemeMode = null
         appliedOrientation = null
         super.onDestroy()
     }
@@ -181,7 +182,7 @@ class BatteryHudService : Service() {
         dotDrawable = dotBg
         hudText = text
         layoutParams = params
-        applyStylingToHud(AppThemeManager.isPocket(this), prefsStore.load().hudOrientation)
+        applyStylingToHud(AppThemeManager.load(this), prefsStore.load().hudOrientation)
         try {
             windowManager.addView(container, params)
         } catch (_: Exception) {
@@ -190,18 +191,26 @@ class BatteryHudService : Service() {
             dotDrawable = null
             hudText = null
             layoutParams = null
-            appliedPocketMode = null
+            appliedThemeMode = null
             appliedOrientation = null
         }
     }
 
-    private fun applyStylingToHud(isPocket: Boolean, orientation: HudOrientation) {
+    private fun applyStylingToHud(themeMode: AppThemeMode, orientation: HudOrientation) {
         val container = hudView ?: return
         val dot = dotView ?: return
         val text = hudText ?: return
         val density = resources.displayMetrics.density
+        val isPocket = themeMode == AppThemeMode.POCKET_INSTRUMENT
+        val isExpressive = themeMode == AppThemeMode.M3_EXPRESSIVE_BENTO
 
         if (isPocket) {
+            val dotSizePx = (6 * density).toInt().coerceAtLeast(1)
+            (dot.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                width = dotSizePx
+                height = dotSizePx
+                marginEnd = dotSizePx
+            }
             val padH = (10 * density).toInt()
             val padV = (5 * density).toInt()
             container.setPadding(padH, padV, padH, padV)
@@ -218,6 +227,32 @@ class BatteryHudService : Service() {
             text.fontFeatureSettings = "tnum"
             text.includeFontPadding = false
             text.setTextColor(Color.parseColor(COLOR_INK))
+            text.gravity = if (orientation == HudOrientation.VERTICAL) Gravity.START else Gravity.CENTER_VERTICAL
+        } else if (isExpressive) {
+            val dotSizePx = (7 * density).toInt().coerceAtLeast(1)
+            (dot.layoutParams as? LinearLayout.LayoutParams)?.apply {
+                width = dotSizePx
+                height = dotSizePx
+                marginEnd = dotSizePx
+            }
+            dotDrawable?.setColor(Color.parseColor(COLOR_EXP_INK_DIM))
+            val padH = (12 * density).toInt()
+            val padV = (6 * density).toInt()
+            container.setPadding(padH, padV, padH, padV)
+            container.elevation = 0f
+            container.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.parseColor(COLOR_EXP_CAPSULE_BG))
+                cornerRadius = 999f * density
+            }
+            dot.visibility = View.VISIBLE
+            text.textSize = 11.5f
+            text.typeface = runCatching { ResourcesCompat.getFont(this, R.font.inter_bold) }.getOrNull()
+                ?: runCatching { ResourcesCompat.getFont(this, R.font.inter) }.getOrNull()
+                ?: Typeface.DEFAULT_BOLD
+            text.fontFeatureSettings = "tnum"
+            text.includeFontPadding = false
+            text.setTextColor(Color.parseColor(COLOR_EXP_INK))
             text.gravity = if (orientation == HudOrientation.VERTICAL) Gravity.START else Gravity.CENTER_VERTICAL
         } else {
             val padH = (10 * density).toInt()
@@ -237,7 +272,7 @@ class BatteryHudService : Service() {
             text.setTextColor(ContextCompat.getColor(this, R.color.oled_ink))
             text.gravity = Gravity.CENTER
         }
-        appliedPocketMode = isPocket
+        appliedThemeMode = themeMode
         appliedOrientation = orientation
     }
 
@@ -245,7 +280,7 @@ class BatteryHudService : Service() {
         val prefs = prefsStore.load()
         val params = layoutParams ?: return
         val view = hudView ?: return
-        applyStylingToHud(AppThemeManager.isPocket(this), prefs.hudOrientation)
+        applyStylingToHud(AppThemeManager.load(this), prefs.hudOrientation)
         params.gravity = prefs.hudPosition.gravity
         try {
             windowManager.updateViewLayout(view, params)
@@ -256,10 +291,12 @@ class BatteryHudService : Service() {
 
     private fun updateHudText() {
         val prefs = prefsStore.load()
-        val isPocket = AppThemeManager.isPocket(this)
-        if (isPocket != appliedPocketMode || prefs.hudOrientation != appliedOrientation) {
-            applyStylingToHud(isPocket, prefs.hudOrientation)
+        val themeMode = AppThemeManager.load(this)
+        if (themeMode != appliedThemeMode || prefs.hudOrientation != appliedOrientation) {
+            applyStylingToHud(themeMode, prefs.hudOrientation)
         }
+        val isPocket = themeMode == AppThemeMode.POCKET_INSTRUMENT
+        val isExpressive = themeMode == AppThemeMode.M3_EXPRESSIVE_BENTO
         val sticky = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return
         val level = sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = sticky.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
@@ -306,6 +343,38 @@ class BatteryHudService : Service() {
             builder.append(sep)
             if (prefs.hudOrientation != HudOrientation.VERTICAL) {
                 builder.setSpan(ForegroundColorSpan(sepColor), sepStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+
+            val secStart = builder.length
+            builder.append(secondaryText)
+            builder.setSpan(ForegroundColorSpan(secondaryColor), secStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            hudText?.text = builder
+        } else if (isExpressive) {
+            val mintColor = Color.parseColor(COLOR_EXP_MINT)
+            val mutedColor = Color.parseColor(COLOR_EXP_INK_MUTED)
+            val dimColor = Color.parseColor(COLOR_EXP_INK_DIM)
+            val inkColor = Color.parseColor(COLOR_EXP_INK)
+            dotDrawable?.setColor(if (isCharging) mintColor else dimColor)
+
+            val secondaryText: String
+            val secondaryColor: Int
+            if (isCharging) {
+                secondaryText = watt ?: temp ?: if (status == BatteryManager.BATTERY_STATUS_FULL) "FULL" else "CHG"
+                secondaryColor = if (watt != null || temp == null) mintColor else mutedColor
+            } else {
+                secondaryText = temp ?: "IDLE"
+                secondaryColor = mutedColor
+            }
+
+            val builder = SpannableStringBuilder()
+            val pctText = "$percent%"
+            builder.append(pctText)
+            builder.setSpan(ForegroundColorSpan(inkColor), 0, pctText.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+
+            val sepStart = builder.length
+            builder.append(sep)
+            if (prefs.hudOrientation != HudOrientation.VERTICAL) {
+                builder.setSpan(ForegroundColorSpan(dimColor), sepStart, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
 
             val secStart = builder.length
@@ -362,6 +431,11 @@ class BatteryHudService : Service() {
         private const val COLOR_INK = "#FAFAFA"
         private const val COLOR_INK_MUTED = "#8E8E93"
         private const val COLOR_INK_DIM = "#52525B"
+        private const val COLOR_EXP_CAPSULE_BG = "#D9211F26"
+        private const val COLOR_EXP_MINT = "#B8F2E6"
+        private const val COLOR_EXP_INK = "#E6E0E9"
+        private const val COLOR_EXP_INK_MUTED = "#CAC4D0"
+        private const val COLOR_EXP_INK_DIM = "#938F99"
 
         fun sync(context: Context, enabled: Boolean) {
             val intent = Intent(context, BatteryHudService::class.java)
