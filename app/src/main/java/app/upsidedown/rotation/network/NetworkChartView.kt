@@ -113,7 +113,7 @@ class NetworkChartView @JvmOverloads constructor(
             else -> 1.4f * density
         }
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
+        if (isExpressive) strokeJoin = Paint.Join.ROUND
         color = secondaryColor
     }
     private val barPrimaryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -326,7 +326,7 @@ class NetworkChartView @JvmOverloads constructor(
 
         // Horizontal gridlines
         for (i in 0..3) {
-            if (isPocket && (i == 0 || i == 3)) continue
+            if ((isPocket || isExpressive) && (i == 0 || i == 3)) continue
             val y = plotTop + plotH * (i / 3f)
             canvas.drawLine(plotLeft, y, plotRight, y, gridPaint)
         }
@@ -356,7 +356,7 @@ class NetworkChartView @JvmOverloads constructor(
         canvas.drawText("0", plotLeft - 6f * density, plotBottom, textPaint)
 
         if (barMode) {
-            drawBars(canvas, visible, plotLeft, plotTop, plotW, plotH, plotBottom, minY, spanY)
+            drawBars(canvas, visible, plotLeft, plotTop, plotW, plotH, plotBottom, minY, spanY, wellRadius)
         } else {
             drawLineArea(canvas, visible, plotLeft, plotTop, plotRight, plotW, plotH, plotBottom, minY, spanY)
         }
@@ -383,7 +383,8 @@ class NetworkChartView @JvmOverloads constructor(
         plotH: Float,
         plotBottom: Float,
         minY: Double,
-        spanY: Double
+        spanY: Double,
+        wellRadius: Float
     ) {
         val innerTop = if (isPocket || isExpressive) plotTop + 4f * density else plotTop
         val innerBottom = if (isPocket || isExpressive) plotBottom - 3f * density else plotBottom
@@ -404,7 +405,7 @@ class NetworkChartView @JvmOverloads constructor(
 
         if (isExpressive) {
             wellClipPath.reset()
-            wellClipPath.addRoundRect(wellRect, 20f * density, 20f * density, Path.Direction.CW)
+            wellClipPath.addRoundRect(wellRect, wellRadius, wellRadius, Path.Direction.CW)
             canvas.save()
             canvas.clipPath(wellClipPath)
         }

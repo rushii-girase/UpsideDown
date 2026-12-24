@@ -101,7 +101,7 @@ class BatteryChartView @JvmOverloads constructor(
             else -> 1.4f * density
         }
         strokeCap = if (isPocket) Paint.Cap.BUTT else Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
+        if (isExpressive) strokeJoin = Paint.Join.ROUND
         color = tempColor
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -337,7 +337,7 @@ class BatteryChartView @JvmOverloads constructor(
         for (i in 0..2) {
             val frac = i / 2f
             val y = top + plotH * frac
-            if (!isPocket || i == 1) {
+            if (!(isPocket || isExpressive) || i == 1) {
                 canvas.drawLine(left, y, right, y, gridPaint)
             }
             val labelV = maxV - (maxV - minV) * frac
