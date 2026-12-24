@@ -266,7 +266,7 @@ class BatteryHudService : Service() {
             }
             dot.visibility = View.GONE
             text.textSize = 11.5f
-            text.typeface = ResourcesCompat.getFont(this, R.font.red_hat_display)
+            text.typeface = ResourcesCompat.getFont(this, R.font.outfit)
             text.fontFeatureSettings = "tnum"
             text.includeFontPadding = true
             text.setTextColor(ContextCompat.getColor(this, R.color.oled_ink))

@@ -345,7 +345,7 @@ object WidgetChartsBitmapRenderer {
         val displayFont = when {
             isExpressive -> ResourcesCompat.getFont(context, R.font.outfit_extrabold) ?: Typeface.DEFAULT_BOLD
             isPocket -> ResourcesCompat.getFont(context, R.font.space_grotesk) ?: Typeface.DEFAULT_BOLD
-            else -> ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+            else -> ResourcesCompat.getFont(context, R.font.outfit_extrabold) ?: Typeface.DEFAULT_BOLD
         }
         val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
@@ -384,12 +384,12 @@ object WidgetChartsBitmapRenderer {
         val displayFont = when {
             isExpressive -> ResourcesCompat.getFont(context, R.font.outfit_extrabold) ?: Typeface.DEFAULT_BOLD
             isPocket -> ResourcesCompat.getFont(context, R.font.space_grotesk) ?: Typeface.DEFAULT_BOLD
-            else -> ResourcesCompat.getFont(context, R.font.red_hat_display) ?: Typeface.DEFAULT_BOLD
+            else -> ResourcesCompat.getFont(context, R.font.outfit_extrabold) ?: Typeface.DEFAULT_BOLD
         }
         val labelFont = when {
             isExpressive -> ResourcesCompat.getFont(context, R.font.inter) ?: Typeface.DEFAULT_BOLD
             isPocket -> ResourcesCompat.getFont(context, R.font.jetbrains_mono) ?: Typeface.MONOSPACE
-            else -> ResourcesCompat.getFont(context, R.font.commissioner) ?: Typeface.DEFAULT_BOLD
+            else -> ResourcesCompat.getFont(context, R.font.inter) ?: Typeface.DEFAULT_BOLD
         }
 
         val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

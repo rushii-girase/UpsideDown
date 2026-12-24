@@ -30,7 +30,7 @@ class FlipClockView @JvmOverloads constructor(
             when {
                 isPocket -> R.font.space_grotesk
                 isExpressive -> R.font.outfit
-                else -> R.font.red_hat_display
+                else -> R.font.outfit
             }
         )
 

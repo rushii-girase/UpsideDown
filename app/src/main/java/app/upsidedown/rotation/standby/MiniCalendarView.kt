@@ -28,7 +28,7 @@ class MiniCalendarView @JvmOverloads constructor(
             ?: ResourcesCompat.getFont(context, R.font.jetbrains_mono)
         isExpressive -> AppThemeManager.resolveFont(context, R.attr.udFontBody)
             ?: ResourcesCompat.getFont(context, R.font.inter)
-        else -> ResourcesCompat.getFont(context, R.font.commissioner)
+        else -> ResourcesCompat.getFont(context, R.font.inter)
     }
     private val weekDays = listOf("S", "M", "T", "W", "T", "F", "S")
     private val todayRect = RectF()

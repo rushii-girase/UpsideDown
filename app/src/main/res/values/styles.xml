@@ -23,8 +23,8 @@
         <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
         <item name="colorSurfaceContainer">@color/surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
-        <item name="android:fontFamily">@font/commissioner</item>
-        <item name="fontFamily">@font/commissioner</item>
+        <item name="android:fontFamily">@font/inter</item>
+        <item name="fontFamily">@font/inter</item>
         <item name="android:statusBarColor">@color/surface</item>
         <item name="android:navigationBarColor">@color/surface</item>
         <item name="android:windowLightStatusBar">false</item>
@@ -54,9 +54,9 @@
         <item name="udSwitchTrackOn">@color/primary_container</item>
         <item name="udSwitchThumbOff">@color/outline</item>
         <item name="udSwitchThumbOn">@color/primary</item>
-        <item name="udFontDisplay">@font/red_hat_display</item>
-        <item name="udFontBody">@font/commissioner</item>
-        <item name="udFontMono">@font/commissioner</item>
+        <item name="udFontDisplay">@font/outfit</item>
+        <item name="udFontBody">@font/inter</item>
+        <item name="udFontMono">@font/inter</item>
         <item name="udCardCornerRadius">16dp</item>
         <item name="udButtonCornerRadius">16dp</item>
         <item name="udInnerCornerRadius">14dp</item>
@@ -551,9 +551,9 @@
         <item name="udSwitchTrackOn">@color/primary_container</item>
         <item name="udSwitchThumbOff">@color/oled_muted</item>
         <item name="udSwitchThumbOn">@color/primary</item>
-        <item name="udFontDisplay">@font/red_hat_display</item>
-        <item name="udFontBody">@font/commissioner</item>
-        <item name="udFontMono">@font/commissioner</item>
+        <item name="udFontDisplay">@font/outfit</item>
+        <item name="udFontBody">@font/inter</item>
+        <item name="udFontMono">@font/inter</item>
         <item name="udCardCornerRadius">16dp</item>
         <item name="udButtonCornerRadius">16dp</item>
         <item name="udInnerCornerRadius">14dp</item>
