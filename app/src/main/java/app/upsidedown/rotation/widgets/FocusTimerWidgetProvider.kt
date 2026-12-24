@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.standby.StandBySettingsActivity
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class FocusTimerWidgetProvider : AppWidgetProvider() {
 
@@ -47,11 +48,8 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
             val layoutRes = if (pill) R.layout.widget_focus_pill else R.layout.widget_focus_compact
 
             val views = RemoteViews(context.packageName, layoutRes)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive, isPill = pill)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
@@ -86,7 +84,8 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
                         remainingSeconds = remSec,
                         totalSeconds = focus.totalSeconds,
                         isRunning = active,
-                        accentColor = accentInt
+                        accentColor = accentInt,
+                        isExpressive = isExpressive
                     )
                 )
                 views.setTextViewText(R.id.focus_state_label, if (active) "FOCUSING" else "PAUSED")

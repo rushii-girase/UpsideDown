@@ -49,11 +49,8 @@ class DataWidgetProvider : AppWidgetProvider() {
             val slim = WidgetPolicy.isSlimHeight(minH, thresholdDp = 100)
             val layout = if (slim) R.layout.widget_data_slim else R.layout.widget_data_compact
             val views = RemoteViews(context.packageName, layout)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
             val totalStr = if (snapshot.hasUsageAccess) {
@@ -72,7 +69,8 @@ class DataWidgetProvider : AppWidgetProvider() {
                 BatteryArcBitmapRenderer.renderSplitBar(
                     pct,
                     accentInt,
-                    isPocket = AppThemeManager.isPocket(context)
+                    isPocket = AppThemeManager.isPocket(context),
+                    isExpressive = isExpressive
                 )
             )
 

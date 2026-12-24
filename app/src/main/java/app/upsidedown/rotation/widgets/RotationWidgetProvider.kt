@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.RotationControlActivity
 import app.upsidedown.rotation.rotation.RotationMode
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class RotationWidgetProvider : AppWidgetProvider() {
 
@@ -49,18 +50,22 @@ class RotationWidgetProvider : AppWidgetProvider() {
             val layout = if (wide) R.layout.widget_rotation_expanded else R.layout.widget_rotation_compact
             val views = RemoteViews(context.packageName, layout)
             val accentInt = Color.parseColor(style.accent.hex)
+            val isExpressive = AppThemeManager.isExpressive(context)
 
             if (wide) {
-                val bgRes = when (style.surface) {
-                    WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                    WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                    WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-                }
+                val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
                 views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             } else {
+                if (isExpressive) {
+                    views.setInt(
+                        R.id.widget_root,
+                        "setBackgroundResource",
+                        WidgetUpdater.resolveSurfaceBg(style, true, isPill = true)
+                    )
+                }
                 views.setTextViewText(R.id.widget_rot_mode, WidgetPolicy.shortModeLabel(snapshot.rotationMode))
                 views.setInt(R.id.widget_rot_icon, "setColorFilter", accentInt)
-                views.setInt(R.id.widget_rot_stop, "setColorFilter", Color.parseColor("#E07A5F"))
+                views.setInt(R.id.widget_rot_stop, "setColorFilter", Color.parseColor(if (isExpressive) "#FFD88A" else "#E07A5F"))
             }
 
             views.setOnClickPendingIntent(
@@ -96,17 +101,26 @@ class RotationWidgetProvider : AppWidgetProvider() {
             reqCode: Int
         ) {
             val active = mode == activeMode
+            val isExpressive = AppThemeManager.isExpressive(context)
             views.setInt(
                 viewId,
                 "setBackgroundResource",
-                if (active) R.drawable.bg_widget_chip_active else R.drawable.bg_widget_chip_inactive
+                if (isExpressive) {
+                    if (active) R.drawable.bg_widget_expressive_chip_on else R.drawable.bg_widget_expressive_chip_off
+                } else {
+                    if (active) R.drawable.bg_widget_chip_active else R.drawable.bg_widget_chip_inactive
+                }
             )
             views.setTextColor(
                 viewId,
-                ContextCompat.getColor(
-                    context,
-                    if (active) R.color.on_primary_container else R.color.on_surface_variant
-                )
+                if (isExpressive) {
+                    Color.parseColor(if (active) "#E6E0E9" else "#CAC4D0")
+                } else {
+                    ContextCompat.getColor(
+                        context,
+                        if (active) R.color.on_primary_container else R.color.on_surface_variant
+                    )
+                }
             )
             views.setOnClickPendingIntent(
                 viewId,

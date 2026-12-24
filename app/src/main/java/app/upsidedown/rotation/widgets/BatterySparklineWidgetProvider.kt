@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.BatteryActivity
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class BatterySparklineWidgetProvider : AppWidgetProvider() {
 
@@ -41,17 +42,21 @@ class BatterySparklineWidgetProvider : AppWidgetProvider() {
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_battery_sparkline)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(R.id.spark_icon, "setColorFilter", accentInt)
             views.setTextViewText(R.id.spark_percent, "${snapshot.batteryPercent}%")
             views.setTextViewText(R.id.spark_eta, snapshot.etaText)
-            views.setTextColor(R.id.spark_eta, if (snapshot.isCharging) accentInt else Color.parseColor("#E07A5F"))
+            views.setTextColor(
+                R.id.spark_eta,
+                when {
+                    snapshot.isCharging -> accentInt
+                    isExpressive -> Color.parseColor("#FFD88A")
+                    else -> Color.parseColor("#E07A5F")
+                }
+            )
             views.setTextViewText(R.id.spark_peak, "PEAK ${snapshot.peakWattageText}")
             views.setTextViewText(R.id.spark_temp, snapshot.tempText)
             views.setImageViewBitmap(
@@ -61,7 +66,8 @@ class BatterySparklineWidgetProvider : AppWidgetProvider() {
                     samples = snapshot.batteryHistory,
                     fallbackPercent = snapshot.batteryPercent,
                     isCharging = snapshot.isCharging,
-                    accentColor = accentInt
+                    accentColor = accentInt,
+                    isExpressive = isExpressive
                 )
             )
             views.setViewVisibility(

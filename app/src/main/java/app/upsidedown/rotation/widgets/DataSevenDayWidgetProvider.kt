@@ -10,6 +10,7 @@ import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.network.NetworkActivity
 import app.upsidedown.rotation.network.NetworkFormatPolicy
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class DataSevenDayWidgetProvider : AppWidgetProvider() {
 
@@ -42,11 +43,8 @@ class DataSevenDayWidgetProvider : AppWidgetProvider() {
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_data_7day)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setTextViewText(
@@ -57,7 +55,12 @@ class DataSevenDayWidgetProvider : AppWidgetProvider() {
             views.setTextColor(R.id.d7_hotspot_badge, accentInt)
             views.setImageViewBitmap(
                 R.id.d7_chart,
-                WidgetChartsBitmapRenderer.renderSevenDayBars(context, snapshot.dailyDataBuckets, accentInt)
+                WidgetChartsBitmapRenderer.renderSevenDayBars(
+                    context,
+                    snapshot.dailyDataBuckets,
+                    accentInt,
+                    isExpressive = isExpressive
+                )
             )
             val lblIds = intArrayOf(
                 R.id.d7_lbl_0, R.id.d7_lbl_1, R.id.d7_lbl_2, R.id.d7_lbl_3,

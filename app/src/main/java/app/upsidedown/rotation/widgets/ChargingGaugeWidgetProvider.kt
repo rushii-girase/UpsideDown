@@ -47,11 +47,8 @@ class ChargingGaugeWidgetProvider : AppWidgetProvider() {
             val layoutRes = if (slim) R.layout.widget_charging_slim else R.layout.widget_charging_compact
 
             val views = RemoteViews(context.packageName, layoutRes)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(R.id.chg_icon, "setColorFilter", accentInt)
@@ -72,7 +69,8 @@ class ChargingGaugeWidgetProvider : AppWidgetProvider() {
                 BatteryArcBitmapRenderer.renderProgressBar(
                     snapshot.batteryPercent,
                     accentInt,
-                    isPocket = AppThemeManager.isPocket(context)
+                    isPocket = AppThemeManager.isPocket(context),
+                    isExpressive = isExpressive
                 )
             )
             views.setOnClickPendingIntent(

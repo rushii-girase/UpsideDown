@@ -52,11 +52,8 @@ class StandByStripWidgetProvider : AppWidgetProvider() {
                 R.layout.widget_standby_compact
             }
             val views = RemoteViews(context.packageName, layoutRes)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
@@ -66,7 +63,13 @@ class StandByStripWidgetProvider : AppWidgetProvider() {
             val amPmStr = if (is24h) "" else SimpleDateFormat("a", Locale.US).format(now)
             views.setImageViewBitmap(
                 R.id.sb_clock_img,
-                WidgetChartsBitmapRenderer.renderClockText(context, timeStr, amPmStr, accentInt)
+                WidgetChartsBitmapRenderer.renderClockText(
+                    context,
+                    timeStr,
+                    amPmStr,
+                    accentInt,
+                    isExpressive = isExpressive
+                )
             )
             views.setTextViewText(R.id.sb_battery, "${snapshot.batteryPercent}%")
             views.setTextViewText(R.id.sb_state, if (snapshot.standByEnabled) "Monitor ON" else "Monitor OFF")
@@ -75,7 +78,8 @@ class StandByStripWidgetProvider : AppWidgetProvider() {
                 BatteryArcBitmapRenderer.renderToggleSwitch(
                     snapshot.standByEnabled,
                     accentInt,
-                    isPocket = AppThemeManager.isPocket(context)
+                    isPocket = AppThemeManager.isPocket(context),
+                    isExpressive = isExpressive
                 )
             )
             views.setTextColor(R.id.sb_launch_btn, accentInt)

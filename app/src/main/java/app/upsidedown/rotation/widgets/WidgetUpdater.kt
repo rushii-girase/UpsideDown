@@ -3,6 +3,7 @@ package app.upsidedown.rotation.widgets
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import app.upsidedown.rotation.R
 import java.util.concurrent.Executors
 
 object WidgetUpdater {
@@ -64,6 +65,23 @@ object WidgetUpdater {
         }
         QuickTileWidgetProvider.refreshAllTiles(context, manager, snapshot, style) { cls ->
             manager.getAppWidgetIds(ComponentName(context, cls))
+        }
+    }
+
+    internal fun resolveSurfaceBg(
+        style: WidgetStyleConfig,
+        isExpressive: Boolean,
+        isPill: Boolean = false
+    ): Int = if (isExpressive) {
+        when (style.surface) {
+            WidgetSurface.OLED -> R.drawable.bg_widget_expressive_surface_oled
+            WidgetSurface.DARK, WidgetSurface.ELEVATED -> R.drawable.bg_widget_expressive_surface
+        }
+    } else {
+        when (style.surface) {
+            WidgetSurface.DARK -> if (isPill) R.drawable.bg_widget_pill_shell else R.drawable.bg_widget_instrument
+            WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
+            WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
         }
     }
 

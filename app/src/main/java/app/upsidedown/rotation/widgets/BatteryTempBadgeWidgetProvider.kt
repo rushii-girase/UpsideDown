@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.BatteryActivity
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class BatteryTempBadgeWidgetProvider : AppWidgetProvider() {
 
@@ -40,11 +41,8 @@ class BatteryTempBadgeWidgetProvider : AppWidgetProvider() {
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_temp_badge)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_pill_shell
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive, isPill = true)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setTextViewText(R.id.tmp_value, snapshot.tempText)

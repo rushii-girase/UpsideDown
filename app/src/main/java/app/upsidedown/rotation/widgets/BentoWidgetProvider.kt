@@ -47,13 +47,10 @@ class BentoWidgetProvider : AppWidgetProvider() {
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_bento)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
-            views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             val isPocket = AppThemeManager.isPocket(context)
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
+            views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.bento_rot_icon, "setColorFilter", accentInt)
             views.setInt(R.id.bento_standby_icon, "setColorFilter", accentInt)
@@ -64,7 +61,12 @@ class BentoWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.bento_standby_state, if (snapshot.standByEnabled) "ON" else "OFF")
             views.setImageViewBitmap(
                 R.id.bento_standby_switch,
-                BatteryArcBitmapRenderer.renderToggleSwitch(snapshot.standByEnabled, accentInt, isPocket = isPocket)
+                BatteryArcBitmapRenderer.renderToggleSwitch(
+                    snapshot.standByEnabled,
+                    accentInt,
+                    isPocket = isPocket,
+                    isExpressive = isExpressive
+                )
             )
             views.setTextViewText(
                 R.id.bento_bat_value,
@@ -76,7 +78,12 @@ class BentoWidgetProvider : AppWidgetProvider() {
             )
             views.setImageViewBitmap(
                 R.id.bento_bat_bar,
-                BatteryArcBitmapRenderer.renderProgressBar(snapshot.batteryPercent, accentInt, isPocket = isPocket)
+                BatteryArcBitmapRenderer.renderProgressBar(
+                    snapshot.batteryPercent,
+                    accentInt,
+                    isPocket = isPocket,
+                    isExpressive = isExpressive
+                )
             )
             val dataText = if (snapshot.hasUsageAccess) {
                 NetworkFormatPolicy.formatBytes(snapshot.totalTodayBytes)

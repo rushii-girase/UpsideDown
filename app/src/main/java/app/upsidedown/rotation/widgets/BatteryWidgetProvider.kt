@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import androidx.core.graphics.ColorUtils
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.battery.BatteryActivity
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class BatteryWidgetProvider : AppWidgetProvider() {
 
@@ -47,11 +48,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             val wide = WidgetPolicy.isWideLayout(minW, thresholdDp = 240)
             val layout = if (wide) R.layout.widget_battery_expanded else R.layout.widget_battery_compact
             val views = RemoteViews(context.packageName, layout)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
             val accentInt = Color.parseColor(style.accent.hex)
@@ -60,7 +58,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 percent = snapshot.batteryPercent,
                 wattText = snapshot.wattageText,
                 isCharging = snapshot.isCharging,
-                accentColor = accentInt
+                accentColor = accentInt,
+                isExpressive = isExpressive
             )
             views.setImageViewBitmap(R.id.widget_bat_arc, bitmap)
 
@@ -74,11 +73,19 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 views.setInt(
                     R.id.widget_bat_speed,
                     "setBackgroundResource",
-                    if (isSignal) R.drawable.bg_widget_chip_active_signal else R.drawable.bg_widget_chip_active
+                    when {
+                        isExpressive -> R.drawable.bg_widget_expressive_chip_on
+                        isSignal -> R.drawable.bg_widget_chip_active_signal
+                        else -> R.drawable.bg_widget_chip_active
+                    }
                 )
                 views.setTextColor(
                     R.id.widget_bat_speed,
-                    if (isSignal) Color.parseColor("#FF7A61") else ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
+                    when {
+                        isExpressive -> Color.parseColor("#E6E0E9")
+                        isSignal -> Color.parseColor("#FF7A61")
+                        else -> ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
+                    }
                 )
             } else {
                 views.setTextViewText(R.id.widget_bat_meta, "${snapshot.tempText} · ${snapshot.healthText}")

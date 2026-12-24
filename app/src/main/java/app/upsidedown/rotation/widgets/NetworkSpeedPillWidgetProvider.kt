@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.network.NetworkActivity
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class NetworkSpeedPillWidgetProvider : AppWidgetProvider() {
 
@@ -40,17 +41,14 @@ class NetworkSpeedPillWidgetProvider : AppWidgetProvider() {
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_speed_pill)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_pill_shell
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive, isPill = true)
             val accentInt = Color.parseColor(style.accent.hex)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(
                 R.id.spd_dot,
                 "setColorFilter",
-                if (snapshot.transportLabel == "Offline") Color.parseColor("#E07A5F") else accentInt
+                if (snapshot.transportLabel == "Offline") Color.parseColor(if (isExpressive) "#FFD88A" else "#E07A5F") else accentInt
             )
             views.setTextViewText(R.id.spd_transport, snapshot.transportLabel.uppercase())
             views.setTextViewText(

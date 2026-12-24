@@ -94,11 +94,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
             val wideVis = if (isWide) View.VISIBLE else View.GONE
 
             val views = RemoteViews(context.packageName, R.layout.widget_smart_stack)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
             // Show only the active card panel
@@ -146,6 +143,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                         viewId,
                         "setBackgroundResource",
                         when {
+                            isExpressive && active -> R.drawable.bg_widget_expressive_chip_on
+                            isExpressive -> R.drawable.bg_widget_expressive_chip_off
                             !active -> R.drawable.bg_widget_chip_inactive
                             isSignal -> R.drawable.bg_widget_chip_active_signal
                             else -> R.drawable.bg_widget_chip_active
@@ -154,6 +153,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                     views.setTextColor(
                         viewId,
                         when {
+                            isExpressive && active -> Color.parseColor("#E6E0E9")
+                            isExpressive -> Color.parseColor("#CAC4D0")
                             !active -> Color.parseColor("#E0E3E3")
                             isSignal -> Color.parseColor("#FF7A61")
                             else -> ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
@@ -172,7 +173,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                 wattText = snapshot.wattageText,
                 isCharging = snapshot.isCharging,
                 accentColor = accentInt,
-                sizePx = 220
+                sizePx = 220,
+                isExpressive = isExpressive
             )
             views.setImageViewBitmap(R.id.stack_bat_arc, bitmap)
             views.setTextViewText(R.id.stack_bat_meta, "${snapshot.tempText} · ${snapshot.healthText}")
@@ -215,7 +217,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                 BatteryArcBitmapRenderer.renderSplitBar(
                     WidgetPolicy.mobileSharePercent(snapshot.mobileTodayBytes, snapshot.wifiTodayBytes),
                     accentInt,
-                    isPocket = AppThemeManager.isPocket(context)
+                    isPocket = AppThemeManager.isPocket(context),
+                    isExpressive = isExpressive
                 )
             )
 
@@ -228,7 +231,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                 BatteryArcBitmapRenderer.renderToggleSwitch(
                     snapshot.standByEnabled,
                     accentInt,
-                    isPocket = AppThemeManager.isPocket(context)
+                    isPocket = AppThemeManager.isPocket(context),
+                    isExpressive = isExpressive
                 )
             )
             views.setOnClickPendingIntent(
@@ -246,11 +250,19 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                 views.setInt(
                     R.id.stack_sb_launch_btn,
                     "setBackgroundResource",
-                    if (isSignal) R.drawable.bg_widget_chip_active_signal else R.drawable.bg_widget_chip_active
+                    when {
+                        isExpressive -> R.drawable.bg_widget_expressive_chip_on
+                        isSignal -> R.drawable.bg_widget_chip_active_signal
+                        else -> R.drawable.bg_widget_chip_active
+                    }
                 )
                 views.setTextColor(
                     R.id.stack_sb_launch_btn,
-                    if (isSignal) Color.parseColor("#FF7A61") else ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
+                    when {
+                        isExpressive -> Color.parseColor("#E6E0E9")
+                        isSignal -> Color.parseColor("#FF7A61")
+                        else -> ColorUtils.blendARGB(accentInt, Color.WHITE, 0.25f)
+                    }
                 )
                 views.setOnClickPendingIntent(
                     R.id.stack_sb_launch_btn,
@@ -265,7 +277,13 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
             val amPmStr = if (is24h) "" else SimpleDateFormat("a", Locale.US).format(now)
             views.setImageViewBitmap(
                 R.id.stack_clock_img,
-                WidgetChartsBitmapRenderer.renderClockText(context, timeStr, amPmStr, accentInt)
+                WidgetChartsBitmapRenderer.renderClockText(
+                    context,
+                    timeStr,
+                    amPmStr,
+                    accentInt,
+                    isExpressive = isExpressive
+                )
             )
             views.setTextColor(R.id.stack_clock_launch, accentInt)
             views.setOnClickPendingIntent(
@@ -288,7 +306,14 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
             )
             views.setImageViewBitmap(
                 R.id.stack_d7_chart,
-                WidgetChartsBitmapRenderer.renderSevenDayBars(context, snapshot.dailyDataBuckets, accentInt, widthPx = 420, heightPx = 150)
+                WidgetChartsBitmapRenderer.renderSevenDayBars(
+                    context,
+                    snapshot.dailyDataBuckets,
+                    accentInt,
+                    widthPx = 420,
+                    heightPx = 150,
+                    isExpressive = isExpressive
+                )
             )
             val d7LblIds = intArrayOf(
                 R.id.stack_d7_lbl_0, R.id.stack_d7_lbl_1, R.id.stack_d7_lbl_2, R.id.stack_d7_lbl_3,
@@ -315,7 +340,8 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
                     isCharging = snapshot.isCharging,
                     accentColor = accentInt,
                     widthPx = 420,
-                    heightPx = 150
+                    heightPx = 150,
+                    isExpressive = isExpressive
                 )
             )
             views.setViewVisibility(

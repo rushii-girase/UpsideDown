@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.network.HotspotAppUsageActivity
 import app.upsidedown.rotation.network.NetworkFormatPolicy
+import app.upsidedown.rotation.theme.AppThemeManager
 
 class HotspotWidgetProvider : AppWidgetProvider() {
 
@@ -47,11 +48,8 @@ class HotspotWidgetProvider : AppWidgetProvider() {
             val layoutRes = if (slim) R.layout.widget_hotspot_slim else R.layout.widget_hotspot_compact
 
             val views = RemoteViews(context.packageName, layoutRes)
-            val bgRes = when (style.surface) {
-                WidgetSurface.DARK -> R.drawable.bg_widget_instrument
-                WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
-                WidgetSurface.OLED -> R.drawable.bg_widget_surface_oled
-            }
+            val isExpressive = AppThemeManager.isExpressive(context)
+            val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             val accentInt = Color.parseColor(style.accent.hex)
             val active = snapshot.hotspotActive
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
@@ -59,7 +57,7 @@ class HotspotWidgetProvider : AppWidgetProvider() {
             views.setInt(
                 R.id.hs_dot,
                 "setColorFilter",
-                if (active) Color.parseColor("#8CD790") else Color.parseColor("#3F484A")
+                if (active) Color.parseColor(if (isExpressive) "#B8F2E6" else "#8CD790") else Color.parseColor("#3F484A")
             )
             views.setTextViewText(R.id.hs_state, if (active) "HOTSPOT ON" else "HOTSPOT OFF")
             views.setTextColor(R.id.hs_state, if (active) accentInt else Color.parseColor("#899294"))

@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.widget.RemoteViews
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.rotation.RotationMode
+import app.upsidedown.rotation.theme.AppThemeManager
 
 abstract class QuickTileWidgetProvider : AppWidgetProvider() {
 
@@ -40,17 +41,20 @@ abstract class QuickTileWidgetProvider : AppWidgetProvider() {
             style: WidgetStyleConfig
         ) {
             val views = RemoteViews(context.packageName, R.layout.widget_quick_tile)
+            val isExpressive = AppThemeManager.isExpressive(context)
             val accentInt = Color.parseColor(style.accent.hex)
-            val offColor = Color.parseColor("#8E8E93")
-            views.setInt(
-                R.id.widget_root,
-                "setBackgroundResource",
+            val offColor = Color.parseColor(if (isExpressive) "#CAC4D0" else "#8E8E93")
+            val onFgColor = if (isExpressive) Color.parseColor("#1D192B") else accentInt
+            val bgRes = if (isExpressive) {
+                if (spec.active) R.drawable.bg_widget_expressive_squircle_on else R.drawable.bg_widget_expressive_squircle_off
+            } else {
                 if (spec.active) R.drawable.bg_widget_squircle_on else R.drawable.bg_widget_squircle_off
-            )
+            }
+            views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setImageViewResource(R.id.tile_icon, spec.iconRes)
-            views.setInt(R.id.tile_icon, "setColorFilter", if (spec.active) accentInt else offColor)
+            views.setInt(R.id.tile_icon, "setColorFilter", if (spec.active) onFgColor else offColor)
             views.setTextViewText(R.id.tile_label, spec.label)
-            views.setTextColor(R.id.tile_label, if (spec.active) accentInt else offColor)
+            views.setTextColor(R.id.tile_label, if (spec.active) onFgColor else offColor)
             views.setOnClickPendingIntent(
                 R.id.widget_root,
                 WidgetActionReceiver.actionPendingIntent(context, spec.action, spec.reqCodeBase + appWidgetId)
