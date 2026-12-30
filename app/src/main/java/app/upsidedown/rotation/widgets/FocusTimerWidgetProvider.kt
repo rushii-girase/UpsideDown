@@ -45,12 +45,25 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
             val opts = manager.getAppWidgetOptions(appWidgetId)
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
             val pill = WidgetPolicy.isSlimHeight(minH)
+            manager.updateAppWidget(
+                appWidgetId,
+                buildRemoteViews(context, appWidgetId, snapshot, style, pill)
+            )
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig(),
+            pill: Boolean = false
+        ): RemoteViews {
             val layoutRes = if (pill) R.layout.widget_focus_pill else R.layout.widget_focus_compact
 
             val views = RemoteViews(context.packageName, layoutRes)
             val isExpressive = AppThemeManager.isExpressive(context)
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive, isPill = pill)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
             val focus = snapshot.focusState
@@ -104,7 +117,7 @@ class FocusTimerWidgetProvider : AppWidgetProvider() {
                 R.id.widget_root,
                 WidgetActionReceiver.activityPendingIntent(context, StandBySettingsActivity::class.java, 1580 + appWidgetId)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

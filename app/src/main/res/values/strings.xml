@@ -64,6 +64,7 @@
     <string name="notification_channel_description">Controls screen rotation while the controller is active.</string>
     <string name="notification_title">UpsideDown is active</string>
     <string name="notification_mode">Mode: %1$s</string>
+    <string name="qs_rotation_tile_label">Rotation</string>
     <string name="lock_current">Lock current</string>
     <string name="unknown_command">Unknown rotation control action.</string>
     <string name="invalid_mode">The requested rotation mode is invalid.</string>

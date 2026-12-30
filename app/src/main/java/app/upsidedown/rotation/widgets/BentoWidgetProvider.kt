@@ -46,12 +46,21 @@ class BentoWidgetProvider : AppWidgetProvider() {
             snapshot: WidgetSnapshot,
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
+            manager.updateAppWidget(appWidgetId, buildRemoteViews(context, appWidgetId, snapshot, style))
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig()
+        ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_bento)
             val isPocket = AppThemeManager.isPocket(context)
             val isExpressive = AppThemeManager.isExpressive(context)
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             views.setInt(R.id.bento_rot_icon, "setColorFilter", accentInt)
             views.setInt(R.id.bento_standby_icon, "setColorFilter", accentInt)
             views.setInt(R.id.bento_bat_icon, "setColorFilter", accentInt)
@@ -123,7 +132,7 @@ class BentoWidgetProvider : AppWidgetProvider() {
                 WidgetActionReceiver.activityPendingIntent(context, NetworkActivity::class.java, 544)
             )
 
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

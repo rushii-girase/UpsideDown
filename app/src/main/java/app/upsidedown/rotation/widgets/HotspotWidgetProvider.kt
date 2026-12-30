@@ -45,12 +45,25 @@ class HotspotWidgetProvider : AppWidgetProvider() {
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
             val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140)
             val slim = WidgetPolicy.isSlimHeight(minH) && WidgetPolicy.isWideLayout(minW, 200)
+            manager.updateAppWidget(
+                appWidgetId,
+                buildRemoteViews(context, appWidgetId, snapshot, style, slim)
+            )
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig(),
+            slim: Boolean = false
+        ): RemoteViews {
             val layoutRes = if (slim) R.layout.widget_hotspot_slim else R.layout.widget_hotspot_compact
 
             val views = RemoteViews(context.packageName, layoutRes)
             val isExpressive = AppThemeManager.isExpressive(context)
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             val active = snapshot.hotspotActive
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(R.id.hs_icon, "setColorFilter", if (active) accentInt else Color.parseColor("#6B7678"))
@@ -73,7 +86,7 @@ class HotspotWidgetProvider : AppWidgetProvider() {
                 R.id.widget_root,
                 WidgetActionReceiver.activityPendingIntent(context, HotspotAppUsageActivity::class.java, 1600 + appWidgetId)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

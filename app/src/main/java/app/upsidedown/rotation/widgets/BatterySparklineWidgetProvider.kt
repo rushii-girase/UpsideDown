@@ -41,10 +41,19 @@ class BatterySparklineWidgetProvider : AppWidgetProvider() {
             snapshot: WidgetSnapshot,
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
+            manager.updateAppWidget(appWidgetId, buildRemoteViews(context, appWidgetId, snapshot, style))
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig()
+        ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_battery_sparkline)
             val isExpressive = AppThemeManager.isExpressive(context)
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(R.id.spark_icon, "setColorFilter", accentInt)
             views.setTextViewText(R.id.spark_percent, "${snapshot.batteryPercent}%")
@@ -78,7 +87,7 @@ class BatterySparklineWidgetProvider : AppWidgetProvider() {
                 R.id.widget_root,
                 WidgetActionReceiver.activityPendingIntent(context, BatteryActivity::class.java, 1100 + appWidgetId)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

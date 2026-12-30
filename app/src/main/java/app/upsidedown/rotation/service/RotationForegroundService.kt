@@ -251,6 +251,13 @@ class RotationForegroundService : Service() {
             app.upsidedown.rotation.widgets.WidgetUpdater.refreshAll(this)
         } catch (_: Exception) {
         }
+        try {
+            android.service.quicksettings.TileService.requestListeningState(
+                this,
+                android.content.ComponentName(this, RotationTileService::class.java)
+            )
+        } catch (_: Exception) {
+        }
     }
 
     companion object {

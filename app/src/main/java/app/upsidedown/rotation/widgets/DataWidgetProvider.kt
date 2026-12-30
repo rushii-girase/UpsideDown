@@ -47,6 +47,19 @@ class DataWidgetProvider : AppWidgetProvider() {
             val minH = manager.getAppWidgetOptions(appWidgetId)
                 .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
             val slim = WidgetPolicy.isSlimHeight(minH, thresholdDp = 100)
+            manager.updateAppWidget(
+                appWidgetId,
+                buildRemoteViews(context, appWidgetId, snapshot, style, slim)
+            )
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig(),
+            slim: Boolean = false
+        ): RemoteViews {
             val layout = if (slim) R.layout.widget_data_slim else R.layout.widget_data_compact
             val views = RemoteViews(context.packageName, layout)
             val isExpressive = AppThemeManager.isExpressive(context)
@@ -61,7 +74,7 @@ class DataWidgetProvider : AppWidgetProvider() {
             val mobileStr = NetworkFormatPolicy.formatBytes(snapshot.mobileTodayBytes)
             val wifiStr = NetworkFormatPolicy.formatBytes(snapshot.wifiTodayBytes)
             val pct = WidgetPolicy.mobileSharePercent(snapshot.mobileTodayBytes, snapshot.wifiTodayBytes)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
 
             views.setTextViewText(R.id.widget_data_total, totalStr)
             views.setImageViewBitmap(
@@ -103,7 +116,7 @@ class DataWidgetProvider : AppWidgetProvider() {
                 R.id.widget_data_refresh,
                 WidgetActionReceiver.actionPendingIntent(context, WidgetActionReceiver.ACTION_REFRESH_DATA, 531)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

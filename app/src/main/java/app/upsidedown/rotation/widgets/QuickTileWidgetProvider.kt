@@ -40,9 +40,21 @@ abstract class QuickTileWidgetProvider : AppWidgetProvider() {
             spec: TileSpec,
             style: WidgetStyleConfig
         ) {
+            manager.updateAppWidget(
+                appWidgetId,
+                buildRemoteViews(context, appWidgetId, spec, style)
+            )
+        }
+
+        internal fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            spec: TileSpec,
+            style: WidgetStyleConfig
+        ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_quick_tile)
             val isExpressive = AppThemeManager.isExpressive(context)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             val offColor = Color.parseColor(if (isExpressive) "#CAC4D0" else "#8E8E93")
             val onFgColor = if (isExpressive) Color.parseColor("#1D192B") else accentInt
             val bgRes = if (isExpressive) {
@@ -59,7 +71,24 @@ abstract class QuickTileWidgetProvider : AppWidgetProvider() {
                 R.id.widget_root,
                 WidgetActionReceiver.actionPendingIntent(context, spec.action, spec.reqCodeBase + appWidgetId)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
+        }
+
+        fun buildPreviewRemoteViews(
+            context: Context,
+            providerClass: Class<*>,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig
+        ): RemoteViews? {
+            val provider: QuickTileWidgetProvider = when (providerClass) {
+                QuickTileAutoRotateProvider::class.java -> QuickTileAutoRotateProvider()
+                QuickTileFlipProvider::class.java -> QuickTileFlipProvider()
+                QuickTileBatteryHudProvider::class.java -> QuickTileBatteryHudProvider()
+                QuickTileNetworkHudProvider::class.java -> QuickTileNetworkHudProvider()
+                QuickTileStandByProvider::class.java -> QuickTileStandByProvider()
+                else -> return null
+            }
+            return buildRemoteViews(context, 0, provider.tileSpec(snapshot), style)
         }
 
         fun refreshAllTiles(

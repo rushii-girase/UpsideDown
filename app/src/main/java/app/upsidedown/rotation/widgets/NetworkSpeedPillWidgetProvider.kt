@@ -40,10 +40,19 @@ class NetworkSpeedPillWidgetProvider : AppWidgetProvider() {
             snapshot: WidgetSnapshot,
             style: WidgetStyleConfig = WidgetStyleConfig()
         ) {
+            manager.updateAppWidget(appWidgetId, buildRemoteViews(context, appWidgetId, snapshot, style))
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig()
+        ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_speed_pill)
             val isExpressive = AppThemeManager.isExpressive(context)
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive, isPill = true)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(
                 R.id.spd_dot,
@@ -63,7 +72,7 @@ class NetworkSpeedPillWidgetProvider : AppWidgetProvider() {
                 R.id.widget_root,
                 WidgetActionReceiver.activityPendingIntent(context, NetworkActivity::class.java, 2000 + appWidgetId)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

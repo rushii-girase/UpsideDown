@@ -46,7 +46,21 @@ class StandByStripWidgetProvider : AppWidgetProvider() {
         ) {
             val opts = manager.getAppWidgetOptions(appWidgetId)
             val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-            val layoutRes = if (WidgetPolicy.isWideLayout(minW, 220)) {
+            val wide = WidgetPolicy.isWideLayout(minW, 220)
+            manager.updateAppWidget(
+                appWidgetId,
+                buildRemoteViews(context, appWidgetId, snapshot, style, wide)
+            )
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig(),
+            wide: Boolean = true
+        ): RemoteViews {
+            val layoutRes = if (wide) {
                 R.layout.widget_standby_strip
             } else {
                 R.layout.widget_standby_compact
@@ -54,7 +68,7 @@ class StandByStripWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, layoutRes)
             val isExpressive = AppThemeManager.isExpressive(context)
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
             val now = Date()
@@ -96,7 +110,7 @@ class StandByStripWidgetProvider : AppWidgetProvider() {
                 R.id.widget_root,
                 WidgetActionReceiver.activityPendingIntent(context, StandBySettingsActivity::class.java, 1380 + appWidgetId)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

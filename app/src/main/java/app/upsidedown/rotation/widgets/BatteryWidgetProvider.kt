@@ -52,7 +52,7 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             val bitmap = BatteryArcBitmapRenderer.render(
                 context = context,
                 percent = snapshot.batteryPercent,

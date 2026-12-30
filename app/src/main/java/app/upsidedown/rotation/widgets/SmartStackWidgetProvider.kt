@@ -87,7 +87,7 @@ class SmartStackWidgetProvider : AppWidgetProvider() {
             val cards = store.loadStackCards(appWidgetId)
             val activeIdx = store.loadStackIndex(appWidgetId).coerceIn(0, cards.lastIndex)
             val activeCard = cards[activeIdx]
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             val opts = manager.getAppWidgetOptions(appWidgetId)
             val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 160)
             val isWide = WidgetPolicy.isWideLayout(minW, 240)

@@ -1,6 +1,10 @@
 package app.upsidedown.rotation.widgets
 
+import android.content.Context
 import android.content.SharedPreferences
+import android.graphics.Color
+import android.os.Build
+import androidx.core.content.ContextCompat
 
 enum class StackCardType(val label: String) {
     ROTATION("Rotation"),
@@ -24,6 +28,7 @@ data class FocusWidgetState(
 )
 
 enum class WidgetAccent(val label: String, val hex: String) {
+    DYNAMIC("Dynamic", "#D0BCFF"),
     TEAL("Teal", "#8DD2DC"),
     AMBER("Amber", "#F4B942"),
     ICE("Ice", "#7CC6FE"),
@@ -33,6 +38,13 @@ enum class WidgetAccent(val label: String, val hex: String) {
     LAVENDER("Lavender", "#D0BCFF"),
     MINT("Mint", "#B8F2E6"),
     WHITE("White", "#E0E3E3");
+
+    fun resolveColor(context: Context): Int =
+        if (this == DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ContextCompat.getColor(context, android.R.color.system_accent1_200)
+        } else {
+            Color.parseColor(hex)
+        }
 
     companion object {
         fun fromNameOrDefault(name: String?): WidgetAccent =

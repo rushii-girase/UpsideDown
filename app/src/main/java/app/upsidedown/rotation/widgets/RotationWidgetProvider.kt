@@ -49,7 +49,7 @@ class RotationWidgetProvider : AppWidgetProvider() {
             val wide = WidgetPolicy.isWideLayout(minW, thresholdDp = 230)
             val layout = if (wide) R.layout.widget_rotation_expanded else R.layout.widget_rotation_compact
             val views = RemoteViews(context.packageName, layout)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             val isExpressive = AppThemeManager.isExpressive(context)
 
             if (wide) {

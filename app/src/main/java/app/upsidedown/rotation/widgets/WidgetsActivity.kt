@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -16,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import app.upsidedown.rotation.R
 import app.upsidedown.rotation.network.NetworkFormatPolicy
 import app.upsidedown.rotation.theme.AppThemeManager
@@ -258,7 +260,7 @@ class WidgetsActivity : AppCompatActivity() {
 
     private fun renderPreview() {
         val style = store.loadGlobalStyle()
-        val accentInt = Color.parseColor(style.accent.hex)
+        val accentInt = style.accent.resolveColor(this)
         val bgRes = when (style.surface) {
             WidgetSurface.DARK -> R.drawable.bg_widget_instrument
             WidgetSurface.ELEVATED -> R.drawable.bg_widget_surface_elevated
@@ -358,30 +360,68 @@ class WidgetsActivity : AppCompatActivity() {
         val accentColor = AppThemeManager.resolveColor(this, R.attr.udAccent)
         val outlineColor = AppThemeManager.resolveColor(this, R.attr.udOutline)
 
-        // Accent Swatches
+        // Accent Swatches (include Dynamic on Android 12+ / API 31+)
         accentRow.removeAllViews()
         val swatchSize = (32 * density).toInt()
-        WidgetAccent.values().forEach { accent ->
+        val availableAccents = WidgetAccent.values().filter {
+            it != WidgetAccent.DYNAMIC || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        }
+        availableAccents.forEach { accent ->
             val selected = accent == style.accent
-            val swatch = View(this).apply {
-                background = GradientDrawable().apply {
-                    if (isPocket) {
-                        shape = GradientDrawable.RECTANGLE
-                        cornerRadius = 6f * density
-                    } else {
-                        shape = GradientDrawable.OVAL
+            val swatchColor = accent.resolveColor(this)
+            val swatch: View = if (accent == WidgetAccent.DYNAMIC) {
+                val labelColor = if (ColorUtils.calculateLuminance(swatchColor) > 0.4) {
+                    Color.parseColor("#1D192B")
+                } else {
+                    Color.WHITE
+                }
+                TextView(this).apply {
+                    text = "DYN"
+                    gravity = Gravity.CENTER
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f)
+                    if (monoFont != null) setTypeface(monoFont, Typeface.BOLD) else typeface = Typeface.DEFAULT_BOLD
+                    setTextColor(labelColor)
+                    background = GradientDrawable().apply {
+                        if (isPocket) {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = 6f * density
+                        } else {
+                            shape = GradientDrawable.OVAL
+                        }
+                        setColor(swatchColor)
+                        if (selected) setStroke((2.5f * density).toInt(), inkColor)
                     }
-                    setColor(Color.parseColor(accent.hex))
-                    if (selected) setStroke((2.5f * density).toInt(), inkColor)
+                    layoutParams = LinearLayout.LayoutParams((44 * density).toInt(), swatchSize).apply {
+                        marginEnd = (10 * density).toInt()
+                    }
+                    contentDescription = accent.label
+                    setOnClickListener {
+                        store.saveGlobalStyle(style.copy(accent = accent))
+                        WidgetUpdater.refreshAll(this@WidgetsActivity)
+                        renderAll()
+                    }
                 }
-                layoutParams = LinearLayout.LayoutParams(swatchSize, swatchSize).apply {
-                    marginEnd = (10 * density).toInt()
-                }
-                contentDescription = accent.label
-                setOnClickListener {
-                    store.saveGlobalStyle(style.copy(accent = accent))
-                    WidgetUpdater.refreshAll(this@WidgetsActivity)
-                    renderAll()
+            } else {
+                View(this).apply {
+                    background = GradientDrawable().apply {
+                        if (isPocket) {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = 6f * density
+                        } else {
+                            shape = GradientDrawable.OVAL
+                        }
+                        setColor(swatchColor)
+                        if (selected) setStroke((2.5f * density).toInt(), inkColor)
+                    }
+                    layoutParams = LinearLayout.LayoutParams(swatchSize, swatchSize).apply {
+                        marginEnd = (10 * density).toInt()
+                    }
+                    contentDescription = accent.label
+                    setOnClickListener {
+                        store.saveGlobalStyle(style.copy(accent = accent))
+                        WidgetUpdater.refreshAll(this@WidgetsActivity)
+                        renderAll()
+                    }
                 }
             }
             accentRow.addView(swatch)

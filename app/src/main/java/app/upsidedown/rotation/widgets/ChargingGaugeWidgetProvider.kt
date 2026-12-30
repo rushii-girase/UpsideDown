@@ -44,12 +44,25 @@ class ChargingGaugeWidgetProvider : AppWidgetProvider() {
             val minH = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
             val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140)
             val slim = WidgetPolicy.isSlimHeight(minH) && WidgetPolicy.isWideLayout(minW, 200)
+            manager.updateAppWidget(
+                appWidgetId,
+                buildRemoteViews(context, appWidgetId, snapshot, style, slim)
+            )
+        }
+
+        fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            snapshot: WidgetSnapshot,
+            style: WidgetStyleConfig = WidgetStyleConfig(),
+            slim: Boolean = false
+        ): RemoteViews {
             val layoutRes = if (slim) R.layout.widget_charging_slim else R.layout.widget_charging_compact
 
             val views = RemoteViews(context.packageName, layoutRes)
             val isExpressive = AppThemeManager.isExpressive(context)
             val bgRes = WidgetUpdater.resolveSurfaceBg(style, isExpressive)
-            val accentInt = Color.parseColor(style.accent.hex)
+            val accentInt = style.accent.resolveColor(context)
             views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
             views.setInt(R.id.chg_icon, "setColorFilter", accentInt)
             views.setTextViewText(
@@ -77,7 +90,7 @@ class ChargingGaugeWidgetProvider : AppWidgetProvider() {
                 R.id.widget_root,
                 WidgetActionReceiver.activityPendingIntent(context, BatteryActivity::class.java, 1200 + appWidgetId)
             )
-            manager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }
